@@ -1,0 +1,513 @@
+\documentclass[12pt,a4paper]{article}
+
+% --------------------------------------------------
+% PAQUETES
+% --------------------------------------------------
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{csquotes}
+\usepackage{pgfplots}
+
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{referencias.bib}
+% --------------------------------------------------
+% CONFIGURACIÓN GENERAL
+% --------------------------------------------------
+\pgfplotsset{compat=1.18}
+
+\geometry{
+    left=3cm,
+    right=3cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    pdftitle={Especificación de Requisitos de Software},
+    pdfauthor={Nombre del equipo}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15.4pt}
+
+% Columnas para tablas
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+
+\begin{document}
+% --------------------------------------------------
+% PORTADA
+% --------------------------------------------------
+\thispagestyle{empty}
+
+\begin{tikzpicture}[remember picture, overlay]
+    % Línea exterior más gruesa
+    \draw[line width=0.8pt] 
+        ([xshift=1.2cm, yshift=-1.2cm] current page.north west) 
+        rectangle 
+        ([xshift=-1.2cm, yshift=1.2cm] current page.south east);
+    % Línea interior delgada
+    \draw[line width=0.4pt] 
+        ([xshift=1.35cm, yshift=-1.35cm] current page.north west) 
+        rectangle 
+        ([xshift=-1.35cm, yshift=1.35cm] current page.south east);
+\end{tikzpicture}
+
+\begin{center}
+    \vspace*{0.2cm}
+    
+    % --- Recreación del Logo TEC (Si tienes la imagen, usa \includegraphics) ---
+    \includegraphics[scale=1, width=0.5\textwidth]{logoTec.jpg}\\
+    % --- Encabezado institucional ---
+    {\fontsize{12}{16}\selectfont \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}\\[0.3cm]
+    \textbf{Ingeniería en computación}}
+    
+    \vspace{3.5cm}
+    
+    % --- Título del curso y proyecto ---
+    {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
+    \fontsize{14.5}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
+    \fontsize{14}{17}\selectfont \textbf{Documento ERS}
+    
+    \vspace{4.0cm}
+    
+    % --- Estudiantes / Autores ---
+    {\fontsize{14}{18}\selectfont 
+    Fabian Agüero Monge\\[0.3cm]
+    Jafeth Pérez Mora\\[0.3cm]
+    Kevin Méndez Herrera}
+    
+    \vfill
+    
+    % --- Pie de página / Ubicación y Fecha ---
+    {\fontsize{12}{16}\selectfont 
+    Centro Acádemico de Alajuela\\[0.3cm]
+    \today}
+    
+    \vspace*{0.2cm}
+\end{center}
+\newpage
+% --------------------------------------------------
+% CONTROL DE VERSIONES
+% --------------------------------------------------
+\pagenumbering{roman}
+
+\section*{Control de versiones}
+\addcontentsline{toc}{section}{Control de versiones}
+
+\begin{longtable}{|L{0.12\textwidth}|L{0.18\textwidth}|L{0.32\textwidth}|L{0.26\textwidth}|}
+    \hline
+    \textbf{Versión} & \textbf{Fecha} &
+    \textbf{Descripción del cambio} & \textbf{Responsable} \\
+    \hline
+    1.0 & \today&
+    Creación inicial del documento. & Fabián Agüero Monge\\
+    \hline
+\end{longtable}
+
+\section*{Aprobaciones}
+\addcontentsline{toc}{section}{Aprobaciones}
+
+\begin{longtable}{|L{4cm}|L{4cm}|L{4cm}|}
+    \hline
+    \textbf{Nombre} & \textbf{Rol} & \textbf{Firma / aprobación} \\
+    \hline
+    Raquel Mora Rojas& Cliente / profesor & Pendiente \\
+    \hline
+\end{longtable}
+
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+% ==================================================
+% 1. INTRODUCCIÓN
+% ==================================================
+\section{Introducción}
+
+\subsection{Propósito}
+Este documento tiene como propósito describir con detalle los requisitos funcionales y no funcionales de la aplicación web \textit{CollectaCard} así como la trazabilidad de los mismos. Por tanto, su alcance se limita solo a estos aspectos.
+
+% ==================================================
+% 3. REQUISITOS ESPECÍFICOS
+% ==================================================
+\section{Requerimientos de software}
+
+Esta sección contiene los requisitos verificables que deberá satisfacer
+el sistema.
+
+% --------------------------------------------------
+% 3.2 REQUERIMIENTOS FUNCIONALES
+% --------------------------------------------------
+\subsection{Requerimientos funcionales}
+
+\subsection*{RF-01: Búsqueda de cartas por nombre}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-01
+    \item[Nombre:] Búsqueda de cartas por nombre
+    \item[Descripción:] El sistema deberá permitir al usuario buscar cartas de un TCG ingresando total o parcialmente el nombre de la carta.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] La aplicación está disponible y el usuario se encuentra en la pantalla principal o de búsqueda.
+    \item[Entradas:] Texto de búsqueda ingresado por el usuario.
+    \item[Proceso:] El sistema valida el texto ingresado, consulta la base de datos o la fuente externa de cartas y recupera las coincidencias.
+    \item[Salidas:] Lista de cartas que coinciden con la búsqueda, mostrando al menos nombre, imagen miniatura y expansión.
+    \item[Postcondiciones:] Los resultados quedan visibles y el usuario puede seleccionar cualquiera de ellos.
+    \item[Prioridad:] Alta
+    \item[Origen:] Historia de usuario: ``Como jugador, quiero buscar una carta por su nombre para consultar su precio''.
+    \item[Criterio de aceptación:] Al buscar un nombre existente, el sistema muestra los resultados correspondientes en menos de 2 segundos; si no hay coincidencias, muestra un mensaje indicándolo.
+\end{description}
+
+\subsection*{RF-02: Búsqueda de cartas por número de serie}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-02
+    \item[Nombre:] Búsqueda de cartas por número de serie 
+    \item[Descripción:] El sistema deberá permitir al usuario buscar cartas de un TCG ingresando el número de serie.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] La aplicación está disponible y el usuario se encuentra en la pantalla principal o de búsqueda.
+    \item[Entradas:] Texto de búsqueda ingresado por el usuario.
+    \item[Proceso:] El sistema valida el texto ingresado, consulta la base de datos o la fuente externa de cartas y recupera las coincidencias.
+    \item[Salidas:] Lista de cartas que coinciden con la búsqueda, mostrando al menos nombre, imagen miniatura y expansión.
+    \item[Postcondiciones:] Los resultados quedan visibles y el usuario puede seleccionar cualquiera de ellos.
+    \item[Prioridad:] Alta
+    \item[Origen:] Historia de usuario: ``Como jugador, quiero buscar una carta por su número de serie para consultar su precio''.
+    \item[Criterio de aceptación:] Al buscar un número de serie existente, el sistema muestra los resultados correspondientes en menos de 2 segundos; si no hay coincidencias, muestra un mensaje indicándolo.
+\end{description}
+
+\subsection*{RF-03: Selección de TCG}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-03
+    \item[Nombre:] Selección de TCG
+    \item[Descripción:] El sistema deberá permitir al usuario elegir el juego de cartas coleccionables (por ejemplo, Magic: The Gathering o Pokémon) sobre el cual desea realizar sus consultas.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] La aplicación está disponible y existen al menos un TCG soportado.
+    \item[Entradas:] TCG seleccionado por el usuario.
+    \item[Proceso:] El sistema establece el TCG elegido como filtro activo para las búsquedas posteriores.
+    \item[Salidas:] Interfaz actualizada indicando el TCG activo.
+    \item[Postcondiciones:] Las búsquedas realizadas devuelven únicamente cartas del TCG seleccionado.
+    \item[Prioridad:] Media
+    \item[Origen:] Historia de usuario: ``Como usuario, quiero elegir el TCG para ver solo cartas relevantes''.
+    \item[Criterio de aceptación:] Tras seleccionar un TCG, todos los resultados de búsqueda pertenecen exclusivamente a ese juego.
+\end{description}
+
+\subsection*{RF-04: Filtrado de resultados}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-04
+    \item[Nombre:] Filtrado de resultados
+    \item[Descripción:] El sistema deberá permitir al usuario refinar los resultados de búsqueda mediante filtros como expansión, rareza o tipo de carta.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] El usuario ha realizado una búsqueda que devolvió resultados.
+    \item[Entradas:] Uno o más criterios de filtrado seleccionados.
+    \item[Proceso:] El sistema aplica los filtros sobre la lista de resultados y actualiza la vista.
+    \item[Salidas:] Lista de cartas que cumplen con los filtros aplicados.
+    \item[Postcondiciones:] Los filtros permanecen activos hasta que el usuario los modifique o elimine.
+    \item[Prioridad:] Media
+    \item[Origen:] Historia de usuario: ``Como coleccionista, quiero filtrar por expansión y rareza para encontrar una versión específica''.
+    \item[Criterio de aceptación:] Al aplicar un filtro, todos los resultados mostrados cumplen con el criterio seleccionado.
+\end{description}
+
+\subsection*{RF-05: Visualización de detalles de la carta}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-05
+    \item[Nombre:] Visualización de detalles de la carta
+    \item[Descripción:] El sistema deberá mostrar una vista individual con la información detallada de la carta seleccionada.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] El usuario ha seleccionado una carta de la lista de resultados.
+    \item[Entradas:] Identificador de la carta seleccionada.
+    \item[Proceso:] El sistema recupera los datos de la carta y los presenta en la vista de detalle.
+    \item[Salidas:] Vista con nombre, imagen, expansión, rareza, tipo y demás atributos disponibles de la carta.
+    \item[Postcondiciones:] El usuario permanece en la vista de detalle con acceso a la gráfica de precios.
+    \item[Prioridad:] Alta
+    \item[Origen:] Historia de usuario: ``Como usuario, quiero ver los detalles de una carta para identificarla correctamente''.
+    \item[Criterio de aceptación:] La vista de detalle muestra todos los atributos definidos de la carta y su imagen sin errores de carga.
+\end{description}
+
+\subsection*{RF-06: Consulta del precio actual de mercado}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-06
+    \item[Nombre:] Consulta del precio actual de mercado
+    \item[Descripción:] El sistema deberá mostrar el precio de mercado más reciente de la carta seleccionada.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] El usuario se encuentra en la vista de detalle de una carta y existe un precio registrado para ella.
+    \item[Entradas:] Identificador de la carta.
+    \item[Proceso:] El sistema obtiene el último precio disponible y lo presenta con su moneda y fecha de actualización.
+    \item[Salidas:] Precio actual de mercado con formato de moneda y fecha de la última actualización.
+    \item[Postcondiciones:] El precio actual queda visible en la vista de detalle.
+    \item[Prioridad:] Alta
+    \item[Origen:] Historia de usuario: ``Como comprador, quiero conocer el precio actual de una carta para decidir si me conviene''.
+    \item[Criterio de aceptación:] El precio mostrado coincide con el último valor almacenado para esa carta e indica la fecha de actualización.
+\end{description}
+
+\subsection*{RF-07: Visualización del historial de precios}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-07
+    \item[Nombre:] Visualización del historial de precios
+    \item[Descripción:] El sistema deberá mostrar la evolución del precio de mercado de la carta a lo largo del tiempo mediante una gráfica.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] El usuario se encuentra en la vista de detalle de una carta que cuenta con registros históricos de precio.
+    \item[Entradas:] Identificador de la carta.
+    \item[Proceso:] El sistema recupera los registros históricos de precio y genera una gráfica con fechas en el eje horizontal y precios en el vertical.
+    \item[Salidas:] Gráfica del historial de precios con ejes y valores legibles.
+    \item[Postcondiciones:] La gráfica permanece visible y disponible para su consulta.
+    \item[Prioridad:] Alta
+    \item[Origen:] Historia de usuario: ``Como inversionista, quiero ver cómo ha cambiado el precio de una carta para identificar tendencias''.
+    \item[Criterio de aceptación:] La gráfica se carga en menos de 3 segundos y refleja correctamente los registros históricos almacenados; si no hay historial, se muestra un mensaje en lugar de una gráfica vacía.
+\end{description}
+
+\subsection*{RF-08: Actualización periódica de precios}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-08
+    \item[Nombre:] Actualización periódica de precios
+    \item[Descripción:] El sistema deberá obtener y almacenar automáticamente los precios de las cartas desde la fuente de datos externa de forma periódica.
+    \item[Actor involucrado:] Sistema externo (API de precios)
+    \item[Precondiciones:] La API externa está disponible y se cuenta con las credenciales o permisos necesarios.
+    \item[Entradas:] Datos de precio proporcionados por la API externa.
+    \item[Proceso:] El sistema ejecuta una tarea programada que consulta los precios, los valida y los registra junto con la fecha de captura.
+    \item[Salidas:] Nuevos registros de precio almacenados en la base de datos.
+    \item[Postcondiciones:] El historial de cada carta incluye el precio más reciente obtenido.
+    \item[Prioridad:] Alta
+    \item[Origen:] Necesidad del negocio: mantener un historial de precios actualizado.
+    \item[Criterio de aceptación:] Al menos una vez al día se registra un nuevo precio por carta; si la API falla, el error queda registrado y se conservan los datos previos.
+\end{description}
+
+\subsection*{RF-09: Manejo de errores y datos no disponibles}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-09
+    \item[Nombre:] Manejo de errores y datos no disponibles
+    \item[Descripción:] El sistema deberá informar al usuario mediante mensajes claros cuando una búsqueda no arroje resultados, una carta no tenga datos de precio o la fuente externa no esté disponible.
+    \item[Actor involucrado:] Usuario
+    \item[Precondiciones:] Ocurre una condición de error o ausencia de datos durante el uso de la aplicación.
+    \item[Entradas:] Evento de error o ausencia de datos.
+    \item[Proceso:] El sistema detecta la condición, registra el evento y determina el mensaje apropiado.
+    \item[Salidas:] Mensaje informativo comprensible para el usuario, sin detalles técnicos.
+    \item[Postcondiciones:] La aplicación sigue funcionando y el usuario puede continuar navegando.
+    \item[Prioridad:] Media
+    \item[Origen:] Requisito de calidad: solidez y tolerancia a fallos.
+    \item[Criterio de aceptación:] Ante cualquiera de las tres condiciones, se muestra un mensaje claro y la aplicación no se cierra ni muestra errores técnicos.
+\end{description}
+
+
+% --------------------------------------------------
+% 3.3 RENDIMIENTO
+% --------------------------------------------------
+\subsection{Requisitos no funcionales}
+\begin{longtable}{|L{0.10\textwidth}|L{0.32\textwidth}|L{0.15\textwidth}|L{0.22\textwidth}|}
+    \hline
+    \textbf{ID} & \textbf{Requisito} &
+    \textbf{Métrica} & \textbf{Condición} \\
+    \hline
+    \endhead
+
+    % ---------- Rendimiento ----------
+    RNF-01 & El sistema deberá responder a las búsquedas de cartas por nombre. &
+    Tiempo de respuesta & Máximo 2 segundos con conexión estable \\
+    \hline
+    RNF-02 & El sistema deberá soportar usuarios concurrentes sin degradación notable. &
+    Usuarios concurrentes & Al menos 100 usuarios \\
+    \hline
+    RNF-03 & El sistema deberá cargar la gráfica del historial de precios. &
+    Tiempo de carga & Máximo 3 segundos \\
+    \hline
+    RNF-04 & El sistema deberá cargar la vista de detalle de una carta. &
+    Tiempo de carga & Máximo 3 segundos, incluida la imagen \\
+    \hline
+
+    % ---------- Solidez ----------
+    RNF-05 & El sistema deberá manejar entradas inválidas (búsquedas vacías, caracteres especiales o cartas inexistentes) sin cerrarse. &
+    Porcentaje de entradas inválidas manejadas &
+    100\% con mensaje claro, sin errores técnicos visibles \\
+    \hline
+    RNF-06 & El sistema deberá indicar cuando una carta no tiene historial de precios. &
+    Casos sin datos con mensaje informativo &
+    100\% de los casos, sin mostrar gráficas vacías \\
+    \hline
+
+    % ---------- Tolerancia a fallos ----------
+    RNF-07 & El sistema deberá mantener su disponibilidad. &
+    Disponibili-dad mensual & Mínimo 95\% \\
+    \hline
+    RNF-08 & El sistema deberá mostrar los últimos datos almacenados cuando la API externa no responda. &
+    Datos disponibles en caché &
+    Últimos datos con una antigüedad máxima de 24 horas \\
+    \hline
+    RNF-09 & El sistema deberá registrar los errores ocurridos durante su operación. &
+    Errores registrados &
+    100\% de los errores con fecha, hora y descripción \\
+    \hline
+
+    % ---------- Usabilidad ----------
+    RNF-10 & El sistema deberá permitir encontrar una carta y ver su historial de precios con pocos pasos. &
+    Número de clics &
+    Máximo 3 clics desde la pantalla principal \\
+    \hline
+    RNF-11 & El sistema deberá adaptarse a distintos tamaños de pantalla. &
+    Dispositivos compatibles &
+    Móvil, tablet y escritorio sin pérdida de funcionalidad \\
+    \hline
+    RNF-12 & El sistema deberá mostrar los precios con formato y moneda claros. &
+    Precios con formato correcto &
+    100\% de los precios con símbolo y código de moneda (USD) \\
+    \hline
+
+    % ---------- Compatibilidad ----------
+    RNF-13 & El sistema deberá funcionar en los navegadores web más utilizados. &
+    Navegadores compatibles &
+    Últimas dos versiones de Chrome, Firefox, Safari y Edge \\
+    \hline
+
+    % ---------- Seguridad ----------
+    RNF-14 & El sistema deberá proteger la comunicación entre el cliente y el servidor. &
+    Conexiones cifradas &
+    100\% de las conexiones mediante HTTPS \\
+    \hline
+    RNF-15 & El sistema deberá validar los datos de entrada del usuario. &
+    Entradas validadas &
+    100\% de los campos de entrada \\
+    \hline
+
+    % ---------- Mantenibilidad ----------
+    RNF-16 & El sistema deberá estar diseñado de forma modular para facilitar la incorporación de nuevos TCG. &
+    Cambios necesarios para agregar un TCG &
+    Sin modificar la lógica central de la aplicación \\
+    \hline
+
+    % ---------- Actualización de datos ----------
+    RNF-17 & El sistema deberá actualizar los precios de las cartas. &
+    Frecuencia de actualización &
+    Al menos una vez cada 24 horas \\
+    \hline
+\end{longtable}
+
+% ==================================================
+% 4. TRAZABILIDAD
+% ==================================================
+\section{Trazabilidad de requerimientos}
+
+Relacionar los requisitos con sus fuentes y con los artefactos de diseño
+y pruebas que permitan verificar su implementación.
+
+\begin{longtable}{|L{0.09\textwidth}|L{0.18\textwidth}|L{0.18\textwidth}|L{0.18\textwidth}|L{0.18\textwidth}|}
+    \hline
+    \textbf{ID} & \textbf{Fuente} & \textbf{Diseño} &
+    \textbf{Prueba asociada} & \textbf{Estado} \\
+    \hline
+    \endhead
+
+    % ---------- Requisitos funcionales ----------
+    RF-01 & Historia de usuario: búsqueda de carta por nombre & Módulo de búsqueda &
+    PU-01, PS-01 & Pendiente \\
+    \hline
+    RF-02 & Historia de usuario: búsqueda de carta por número de serie & Módulo de búsqueda, validador de entradas &
+    PU-14, PS-14 & Pendiente \\
+    \hline
+    RF-03 & Historia de usuario: elegir TCG & Módulo de búsqueda, selector de TCG &
+    PU-02, PS-02 & Pendiente \\
+    \hline
+    RF-04 & Historia de usuario: filtrar por expansión y rareza & Módulo de búsqueda, componente de filtros &
+    PU-03, PS-03 & Pendiente \\
+    \hline
+    RF-05 & Historia de usuario: ver detalles de carta & Módulo de detalle de carta &
+    PU-04, PS-04 & Pendiente \\
+    \hline
+    RF-06 & Historia de usuario: consultar precio actual & Módulo de detalle de carta, servicio de precios &
+    PU-05, PI-01 & Pendiente \\
+    \hline
+    RF-07 & Historia de usuario: ver historial de precios & Módulo de gráficas, servicio de precios &
+    PU-06, PI-02, PS-05 & Pendiente \\
+    \hline
+    RF-08 & Historia de usuario: cambiar rango de tiempo & Módulo de gráficas &
+    PU-07, PS-06 & Pendiente \\
+    \hline
+    RF-09 & Necesidad del negocio: historial actualizado & Tarea programada, cliente de API externa, base de datos &
+    PI-03, PI-04 & Pendiente \\
+    \hline
+    RF-10 & Requisito de calidad: solidez y tolerancia a fallos & Manejador de errores, registro de eventos &
+    PU-08, PS-07 & Pendiente \\
+    \hline
+
+    % ---------- Requisitos no funcionales ----------
+    RNF-01 & Requisito de rendimiento & Módulo de búsqueda, base de datos &
+    PR-01 & Pendiente \\
+    \hline
+    RNF-02 & Requisito de rendimiento & Servidor de aplicación &
+    PR-02 & Pendiente \\
+    \hline
+    RNF-03 & Requisito de rendimiento & Módulo de gráficas, servicio de precios &
+    PR-03 & Pendiente \\
+    \hline
+    RNF-04 & Requisito de rendimiento & Módulo de detalle de carta &
+    PR-04 & Pendiente \\
+    \hline
+    RNF-05 & Requisito de calidad: solidez & Validador de entradas, manejador de errores &
+    PU-09, PS-08 & Pendiente \\
+    \hline
+    RNF-06 & Requisito de calidad: solidez & Módulo de gráficas &
+    PU-10, PS-09 & Pendiente \\
+    \hline
+    RNF-07 & Requisito de calidad: tolerancia a fallos & Infraestructura de alojamiento &
+    PR-05 (monitoreo) & Pendiente \\
+    \hline
+    RNF-08 & Requisito de calidad: tolerancia a fallos & Caché, cliente de API externa &
+    PI-05 & Pendiente \\
+    \hline
+    RNF-09 & Requisito de calidad: tolerancia a fallos & Registro de eventos (logger) &
+    PU-11 & Pendiente \\
+    \hline
+    RNF-10 & Requisito de calidad: usabilidad & Interfaz de usuario, navegación &
+    PS-10 & Pendiente \\
+    \hline
+    RNF-11 & Requisito de calidad: usabilidad & Interfaz de usuario (diseño responsivo) &
+    PS-11 & Pendiente \\
+    \hline
+    RNF-12 & Requisito de calidad: usabilidad & Componentes de precio y gráfica &
+    PU-12 & Pendiente \\
+    \hline
+    RNF-13 & Requisito de calidad: compatibilidad & Interfaz de usuario &
+    PS-12 & Pendiente \\
+    \hline
+    RNF-14 & Requisito de calidad: seguridad & Configuración del servidor (HTTPS) &
+    PS-13 & Pendiente \\
+    \hline
+    RNF-15 & Requisito de calidad: seguridad & Validador de entradas &
+    PU-13 & Pendiente \\
+    \hline
+    RNF-16 & Requisito de calidad: mantenibilidad & Arquitectura modular, cliente de API por TCG &
+    Revisión de código, PI-06 & Pendiente \\
+    \hline
+    RNF-17 & Requisito de calidad: actualización de datos & Tarea programada &
+    PI-03 & Pendiente \\
+    \hline
+\end{longtable}
+
+\nocite{*}
+\printbibliography
+
+\end{document}

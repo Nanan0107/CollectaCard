@@ -1,0 +1,173 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{pgfplots}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{lmodern}
+\usepackage{csquotes}
+
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{referencias.bib}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+\setlength{\headheight}{13.08pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\pgfplotsset{compat=1.18}
+
+\begin{document}
+\thispagestyle{empty}
+
+% --- Marco doble exterior ---
+\begin{tikzpicture}[remember picture, overlay]
+    % Línea exterior más gruesa
+    \draw[line width=0.8pt] 
+        ([xshift=1.2cm, yshift=-1.2cm] current page.north west) 
+        rectangle 
+        ([xshift=-1.2cm, yshift=1.2cm] current page.south east);
+    % Línea interior delgada
+    \draw[line width=0.4pt] 
+        ([xshift=1.35cm, yshift=-1.35cm] current page.north west) 
+        rectangle 
+        ([xshift=-1.35cm, yshift=1.35cm] current page.south east);
+\end{tikzpicture}
+
+\begin{center}
+    \vspace*{0.2cm}
+    
+    % --- Recreación del Logo TEC (Si tienes la imagen, usa \includegraphics) ---
+    \includegraphics[scale=1, width=0.5\textwidth]{logoTec.jpg}\\
+    % --- Encabezado institucional ---
+    {\fontsize{13}{16}\selectfont \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}\\[0.3cm]
+    \textbf{Ingeniería en computación}}
+    
+    \vspace{3.5cm}
+    
+    % --- Título del curso y proyecto ---
+    {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
+    \fontsize{16}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
+    \fontsize{14}{17}\selectfont \textbf{Documento de visión}
+    
+    \vspace{4.0cm}
+    
+    % --- Estudiantes / Autores ---
+    {\fontsize{14}{18}\selectfont 
+    Fabian Agüero Monge\\[0.3cm]
+    Jafeth Pérez Mora\\[0.3cm]
+    Kevin Méndez Herrera}
+    
+    \vfill
+    
+    % --- Pie de página / Ubicación y Fecha ---
+    {\fontsize{13}{16}\selectfont 
+    Centro Acádemico de Alajuela\\[0.3cm]
+    \today}
+    
+    \vspace*{0.2cm}
+\end{center}
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introducción}
+\subsection{Objetivo}
+Este documento tiene como función definir el alcance y el objetivo de alto nivel del programa a desarrollar para el proyecto, así como una declaración clara del problema y una propuesta de solución.
+
+\subsection{Alcance}
+Este documento servirá como un informe de 5 páginas detallando los siguientes aspectos:
+\begin{itemize}
+  \item Descripción del problema. 
+  \item Solución propuesta. 
+  \item Descripción breve del producto
+  \item Funcionalidades principales del producto.
+  \item Identificación de actores y roles.
+  \item Restricciones del producto
+\end{itemize}
+
+Este documento forma parte del conjunto de artefactos de documentación del proyecto. Los demás aspectos como lo son arquitectura, modelado de datos, requerimientos y el diseño de interfaces se encuentran documentados en sus respectivos documentos complementarios. 
+
+\subsection{Definiciones}
+
+\begin{itemize}
+  \item TCG: Trading Card Game. Juego de mesa en el que los participantes compiten utilizando mazos personalizados construidos a partir de cartas individuales que se coleccionan, se intercambian y se adquieren.
+  \item Set/Expansión: Conjunto oficial de cartas lanzado de forma simultánea por la compañía editora
+  \item Scalper: Persona que compra bienes de alta demanda o edición limitada (no limitado a los TCG) al precio original para revenderlos posteriormente a un precio muy inflado cuando se agotan.
+  \item Grading: Proceso donde una compañía tercera puntúa una carta según su condición física. Este proceso aumenta o disminuye el valor de mercado de una carta.
+  \item Rotación: Proceso en el que cartas o sets más antiguos dejan de ser legales en el formato competitivo principal. Se realiza para fomentar la estrategia y evitar la dominancia de un mazo por largos periodos de tiempo.
+
+\end{itemize}
+
+\section{Contexto}
+\subsection{Definición del problema}
+Los jugadores y coleccionistas de TCG enfrentan dificultades al intentar tomar decisiones informadas de compra y venta, ya que los precios de las cartas fluctúan constantemente según factores como la demanda competitiva, las rotaciones de formato, las nuevas expansiones y la escasez. Aunque se puedan revisar manualmente los precios de una carta en plataformas como Ebay o Facebook Marketplace, el acceso al historial de precios de una carta suele ser limitado o disperso entre las mismas, lo que obliga a los usuarios a comparar datos manualmente y a basarse en la intuición. Esta falta de visibilidad sobre las tendencias de mercado provoca que los usuarios compren cartas a precios inflados, vendan a destiempo o pierdan oportunidades de inversión. 
+\subsection{Solución propuesta}
+Basándose en el problema anterior, se propone desarrollar una aplicación que centralice la consulta de precios actuales e históricos de cartas de distintos TCG, presentando la información de forma clara y accesible para facilitar el análisis y la toma de decisiones.
+
+\section{Visión del producto}
+\subsection{Descripción del producto}
+CollectaCard es una aplicación web para fans de los TCG que podrá ser accesible desde el navegador sin necesidad de descarga.
+\subsection{Funcionalidades principales}
+La aplicación tiene como funcionalidad principal ofrecer un buscador para cartas TCG que permita ver el precio histórico  de mercado y los detalles de cada una de estas. El usuario podrá buscar la carta por medio del nombre del personaje en la carta o por su número de serie y de esta manera facilitar la compra/venta de la misma. Como funcionalidad añadida, el usuario podrá registrar su colección de cartas para así facilitar su visualización y monitorear el valor de las mismas.
+\subsection{Usuarios identificados}
+Para la aplicación se identificaron 3 tipos de usuarios principales:
+\begin{itemize}
+  \item Jugadores del TCG: Personas que juegan al TCG de forma casual o competitiva. Acceden a la aplicación para consultar precios de cartas que piensan incluir en sus mazos o para revisar la disponibilidad de cartas altamente demandadas debido a las rotaciones del formato competitivo.
+  \item Coleccionistas: Personas que no juegan al TCG pero coleccionan cartas de este. Acceden a la aplicación para consultar precios de cartas de interés ya sea por la salida de un nuevo set, favoritismo hacia un personaje o popularidad de una carta.
+  \item Revendedores: Pequeños negocios o personas que compran sets y cartas para revenderlas. Acceden a la aplicación para realizar intercambios, verificar el valor de cartas que lograron obtener en un set o para revisar si es buen tiempo para publicar un producto.
+\end{itemize}
+Se definió un criterio de éxito en común para los tres usuarios: Encontrar la carta que estaban buscando y revisar su valor de mercado.
+\subsection{Restricciones}
+Para el desarrollo de la aplicación se identificaron las siguientes restricciones:\\[0.2cm]
+Restricciones técnicas:
+\begin{itemize}
+  \item El sistema debe ser una aplicación web accesible desde navegadores modernos sin requerir instalación. 
+  \item La aplicación dependerá de fuentes externas para mostrar el precio y la información de las cartas por lo que su alcance estará sujeto a las fuentes.
+\end{itemize}
+Restricciones de datos:
+\begin{itemize}
+  \item Algunas cartas pueden tener información incompleta.
+  \item Los precios se mostrarán únicamente en dólares sin conversión en tiempo real.
+\end{itemize}
+Restricciones legales:
+\begin{itemize}
+  \item Este proyecto es independiente y no está afiliado a ninguna empresa creadora de los TCG por lo que la app no tendrá fines comerciales.
+\end{itemize}
+Restricciones de tiempo y recursos:
+\begin{itemize}
+  \item El presupuesto es nulo por lo que el equipo priorizará APIs gratuitas.
+  \item Debido al tiempo, solo se soportará las franquicia de Pokémon
+\end{itemize}
+
+\subsection{Criterios de aceptación del producto}
+Los criterios de aceptación que deberán cumplirse para que el producto se considere terminado son los siguientes: 
+
+\begin{itemize}
+    \item Los requisitos funcionales aprobados deberán superar sus pruebas.
+    \item Los requisitos no funcionales deberán verificarse mediante las
+    métricas establecidas.
+    \item No deberán existir defectos críticos pendientes de resolución,
+    según los criterios acordados.
+    \item Los interesados deberán revisar y aprobar los resultados.
+\end{itemize}
+\nocite{*}
+\printbibliography
+
+\end{document}

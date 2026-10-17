@@ -1,0 +1,9 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Control de versiones}{\es@scroman {i}}{Doc-Start}%
+\contentsline {section}{Aprobaciones}{\es@scroman {i}}{table.1}%
+\contentsline {section}{\numberline {1}Introducción}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Propósito}{1}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Requerimientos de software}{1}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Requerimientos funcionales}{1}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Requisitos no funcionales}{8}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Trazabilidad de requerimientos}{10}{section.3}%
