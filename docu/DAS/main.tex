@@ -163,44 +163,71 @@ Mediante este enfoque, ninguna decisión técnica o implementación en la arquit
 
 El diseño de las interfaces responde a los requerimientos de usabilidad y adaptabilidad, garantizando que el sistema sea accesible desde navegadores modernos en dispositivos móviles, tablets y escritorio (RNF-11).
 
-\subsection{Pantallas Principales}
+\subsection{Pantallas Principales (Mockups)}
 
-A continuación, se presentan los prototipos (mockups) de las interfaces principales del sistema:
-
-% PLANTILLA PARA MOCKUP 1: DASHBOARD
+% --- 1. Pantalla de Autenticación ---
 \begin{figure}[H]
     \centering
-    % CAMBIA "nombre_de_tu_imagen1.png" por el nombre real de tu archivo subido
-    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen1.png}
-    \caption{Prototipo visual: Dashboard y Navegación Principal}
-    \label{fig:ui_dashboard}
+    \includegraphics[width=0.8\textwidth]{login.png}
+    \caption{Mockup - Pantalla de Inicio de Sesión (Login)}
 \end{figure}
 
-% PLANTILLA PARA MOCKUP 2: LISTADO / RESULTADOS
+
 \begin{figure}[H]
     \centering
-    % CAMBIA "nombre_de_tu_imagen2.png" por el nombre real de tu archivo subido
-    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen2.png}
-    \caption{Prototipo visual: Listado de resultados y filtrado}
-    \label{fig:ui_listado}
+    \includegraphics[width=0.8\textwidth]{login_ campo_vacio.png}
+    \caption{Mockup - Pantalla de Inicio de Sesión con campo vacio)}
 \end{figure}
 
-% PLANTILLA PARA MOCKUP 3: DETALLE DE CARTA
+% --- 2. Vistas Principales (Dashboard y Catálogo) ---
 \begin{figure}[H]
     \centering
-    % CAMBIA "nombre_de_tu_imagen3.png" por el nombre real de tu archivo subido
-    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen3.png}
-    \caption{Prototipo visual: Vista de Detalle y Gráfica de Historial}
-    \label{fig:ui_detalle}
+    \includegraphics[width=0.8\textwidth]{inicio.png}
+    \caption{Mockup - Pantalla de Inicio Principal}
 \end{figure}
 
-% PLANTILLA PARA MOCKUP 4: LOGIN
 \begin{figure}[H]
     \centering
-    % CAMBIA "nombre_de_tu_imagen4.png" por el nombre real de tu archivo subido
-    % \includegraphics[width=0.6\textwidth]{nombre_de_tu_imagen4.png}
-    \caption{Prototipo visual: Autenticación de Usuarios}
-    \label{fig:ui_login}
+    \includegraphics[width=0.8\textwidth]{catalogo.png}
+    \caption{Mockup - Catálogo de Cartas, Resultados y Filtros}
+\end{figure}
+
+% --- 3. Estados del Catálogo (Carga y Errores) ---
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{catalogo_cargando.png}
+    \caption{Mockup - Estado de Carga: Buscando en el Catálogo}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{aviso_sin_resultados.png}
+    \caption{Mockup - Estado Vacío: Sin Resultados de Búsqueda}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{aviso_fuente_no_disponible.png}
+    \caption{Mockup - Estado de Error: Fuente Externa No Disponible}
+\end{figure}
+
+% --- 4. Vistas de Detalle de Carta ---
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{detalle_de_carta.png}
+    \caption{Mockup - Vista de Detalle de la Carta y Gráfica de Precios}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{detalle_cargando_grafica.png}
+    \caption{Mockup - Estado de Carga: Obteniendo Gráfica Histórica}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{detalle_sin_datos_historicos.png}
+    \caption{Mockup - Estado Vacío: Carta sin Datos Históricos Registrados}
 \end{figure}
 
 \subsection{Integración de Skills de UI/UX}
