@@ -1,12 +1,12 @@
 # Fdb version 4
-["biber main"] 1792204502.47586 "main.bcf" "main.bbl" "main" 1792262990.46263 0
-  "main.bcf" 1792262990.37482 132943 9d04fdc673f4884ce5a008adaad98500 "pdflatex"
+["biber main"] 1792204502.47586 "main.bcf" "main.bbl" "main" 1792373933.49362 0
+  "main.bcf" 1792373933.41244 132943 9d04fdc673f4884ce5a008adaad98500 "pdflatex"
   "referencias.bib" 1792204501.47026 232 df2c14eca1167fdceafe585eeb2dab57 ""
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1792262989.45432 "main.tex" "main.pdf" "main" 1792262990.4629 0
+["pdflatex"] 1792373932.53919 "main.tex" "main.pdf" "main" 1792373933.49389 0
   "/etc/texmf/web2c/texmf.cnf" 1746127484.60147 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbi1440.tfm" 1136768653 3072 4dda4299ed0d9dcf48c6a8bcfdc499fc ""
@@ -247,12 +247,12 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1772471417.47293 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1772471493 8214886 ea8fa19d9278da2463f80c695fdba877 ""
   "logoTec.jpg" 1792201262.00138 3745 f18500f69a6cdf9640af8bf38ee131b7 ""
-  "main.aux" 1792262990.37182 2125 50daed13aa4bec2b3ad95cd03e36a3d9 "pdflatex"
+  "main.aux" 1792373933.41044 2126 bdda4b28f87a67799a549ef11ad1deee "pdflatex"
   "main.bbl" 1792204502.99424 3120 07cb810aa1d2be4a6f011c3c5b1fa4d8 "biber main"
-  "main.out" 1792262990.37382 1217 257734bb7120ac8028e1766b93d1075e "pdflatex"
-  "main.run.xml" 1792262990.37582 2360 e823dede0fdb354f7eff64774b1cfad0 "pdflatex"
-  "main.tex" 1792262988.34986 23883 69e7fb7d32043985b3ff2f55c456ee99 ""
-  "main.toc" 1792262990.37582 667 66f4788c5d1757b4ee20eaa488f34cc8 "pdflatex"
+  "main.out" 1792373933.41144 1217 257734bb7120ac8028e1766b93d1075e "pdflatex"
+  "main.run.xml" 1792373933.41244 2360 e823dede0fdb354f7eff64774b1cfad0 "pdflatex"
+  "main.tex" 1792373931.38748 30404 24b0c172203e1054976f8cefb0b69069 ""
+  "main.toc" 1792373933.41344 668 e5d18357bbd004af8658f6a04200287f "pdflatex"
   (generated)
   "main.aux"
   "main.bcf"

@@ -314,7 +314,53 @@ el sistema.
     \item[Criterio de aceptación:] Ante cualquiera de las tres condiciones, se muestra un mensaje claro y la aplicación no se cierra ni muestra errores técnicos.
 \end{description}
 
+\subsection*{RF-10: Inicio de sesión de usuario}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-10
+    \item[Nombre:] Inicio de sesión de usuario
+    \item[Descripción:] El sistema deberá permitir a un usuario registrado autenticarse mediante su correo electrónico y contraseña para acceder a las funcionalidades restringidas de la aplicación, e informar mediante mensajes claros cuando las credenciales sean incorrectas, la cuenta no exista o el servicio de autenticación no esté disponible.
+    \item[Actor involucrado:] Usuario registrado
+    \item[Precondiciones:] El usuario posee una cuenta registrada y activa en el sistema, y se encuentra en la página de inicio de sesión sin una sesión activa.
+    \item[Entradas:] Correo electrónico y contraseña ingresados por el usuario.
+    \item[Proceso:] El sistema valida el formato de los campos, verifica las credenciales contra la base de datos, genera una sesión segura (token o cookie de sesión) si son correctas, registra el intento de acceso (exitoso o fallido) y bloquea temporalmente la cuenta tras un número máximo de intentos fallidos consecutivos.
+    \item[Salidas:] Redirección a la página principal o panel del usuario en caso de éxito; en caso contrario, un mensaje informativo comprensible (por ejemplo, ``Correo o contraseña incorrectos'') sin revelar qué campo es erróneo ni detalles técnicos.
+    \item[Postcondiciones:] Si la autenticación es exitosa, el usuario queda con una sesión activa y puede acceder a las secciones protegidas; si falla, no se crea ninguna sesión y el usuario puede reintentar o recuperar su contraseña.
+    \item[Prioridad:] Alta
+    \item[Origen:] Requisito de seguridad: control de acceso y protección de la información del usuario.
+    \item[Criterio de aceptación:] Con credenciales válidas, el usuario accede a su cuenta; con credenciales inválidas, campos vacíos o falla del servicio, se muestra un mensaje claro, no se crea sesión, no se exponen errores técnicos y la aplicación continúa funcionando.
+\end{description}
 
+\subsection*{RF-11: Registro de usuario}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-11
+    \item[Nombre:] Registro de usuario
+    \item[Descripción:] El sistema deberá permitir a un visitante crear una cuenta nueva proporcionando sus datos básicos, e informar mediante mensajes claros cuando los datos sean inválidos, el correo ya esté registrado o el servicio de registro no esté disponible.
+    \item[Actor involucrado:] Visitante (usuario sin cuenta)
+    \item[Precondiciones:] El visitante se encuentra en la página de registro y no tiene una sesión activa.
+    \item[Entradas:] Nombre, correo electrónico, contraseña y confirmación de contraseña ingresados por el visitante.
+    \item[Proceso:] El sistema valida el formato de los campos, verifica que el correo no exista previamente, comprueba que la contraseña cumpla la política de seguridad (longitud y complejidad mínima) y que coincida con su confirmación, almacena la contraseña de forma cifrada (hash), crea la cuenta y registra el evento.
+    \item[Salidas:] Mensaje de confirmación de cuenta creada y redirección a la página de inicio de sesión o al panel del usuario; en caso de error, un mensaje informativo comprensible (por ejemplo, ``El correo ya está registrado'' o ``La contraseña no cumple los requisitos'') sin detalles técnicos.
+    \item[Postcondiciones:] Si el registro es exitoso, existe una nueva cuenta activa en el sistema y el usuario puede iniciar sesión; si falla, no se crea ninguna cuenta y el visitante puede corregir los datos y reintentar.
+    \item[Prioridad:] Alta
+    \item[Origen:] Requisito funcional base: gestión de cuentas y control de acceso.
+    \item[Criterio de aceptación:] Con datos válidos y un correo no registrado, se crea la cuenta y se notifica al usuario; con datos inválidos, correo duplicado o falla del servicio, se muestra un mensaje claro, no se crea la cuenta, la contraseña nunca se almacena en texto plano y la aplicación continúa funcionando.
+\end{description}
+
+\subsection*{RF-12: Cierre de sesión de usuario}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-12
+    \item[Nombre:] Cierre de sesión de usuario
+    \item[Descripción:] El sistema deberá permitir al usuario autenticado finalizar su sesión de forma segura en cualquier momento, e informar mediante mensajes claros cuando la sesión haya expirado o no pueda cerrarse correctamente.
+    \item[Actor involucrado:] Usuario autenticado
+    \item[Precondiciones:] El usuario tiene una sesión activa en el sistema.
+    \item[Entradas:] Solicitud de cierre de sesión mediante la opción correspondiente de la interfaz (o expiración automática de la sesión por inactividad).
+    \item[Proceso:] El sistema invalida el token o cookie de sesión en el servidor y en el cliente, elimina los datos de sesión almacenados localmente, registra el evento y redirige al usuario a una página pública.
+    \item[Salidas:] Redirección a la página de inicio o de inicio de sesión con un mensaje de confirmación (por ejemplo, ``Has cerrado sesión correctamente''); si la sesión había expirado, un mensaje indicando que debe iniciar sesión nuevamente, sin detalles técnicos.
+    \item[Postcondiciones:] No existe una sesión activa para el usuario, las secciones protegidas dejan de ser accesibles (incluso usando el botón ``atrás'' del navegador) y el usuario puede volver a iniciar sesión.
+    \item[Prioridad:] Alta
+    \item[Origen:] Requisito de seguridad: protección de la cuenta y de la información del usuario.
+    \item[Criterio de aceptación:] Tras cerrar sesión, el token queda invalidado, el acceso a secciones protegidas es rechazado y se redirige al usuario a una página pública con un mensaje claro; ante una sesión expirada o un fallo del servicio, la aplicación no se cierra ni muestra errores técnicos.
+\end{description}
 % --------------------------------------------------
 % 3.3 RENDIMIENTO
 % --------------------------------------------------
@@ -449,8 +495,11 @@ y pruebas que permitan verificar su implementación.
     RF-09 & Necesidad del negocio: historial actualizado & Tarea programada, cliente de API externa, base de datos &
     PI-03, PI-04 & Pendiente \\
     \hline
-    RF-10 & Requisito de calidad: solidez y tolerancia a fallos & Manejador de errores, registro de eventos &
-    PU-08, PS-07 & Pendiente \\
+    RF-10 & Requisito de seguridad: control de acceso y protección de la información del usuario & Módulo de autenticación, gestor de sesiones, registro de eventos & PU-09, PU-10, PS-08 & Pendiente \\
+    \hline
+    RF-11 & Requisito funcional base: gestión de cuentas y control de acceso & Módulo de registro de usuarios, validador de datos, servicio de cifrado de contraseñas & PU-11, PU-12, PS-09 & Pendiente \\
+    \hline
+    RF-12 & Requisito de seguridad: protección de la cuenta y de la información del usuario & Gestor de sesiones, controlador de cierre de sesión, registro de eventos & PU-13, PS-10 & Pendiente \\
     \hline
 
     % ---------- Requisitos no funcionales ----------
