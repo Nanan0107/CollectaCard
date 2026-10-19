@@ -1,0 +1,262 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+% Configuración de márgenes
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+% Configuración de encabezados y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CollectaCard - Documento de Arquitectura de Software (DAS)}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==================== PORTADA OFICIAL ====================
+\begin{titlepage}
+    \centering
+    {\large \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}} \\[0.5cm]
+    {\large Escuela de Computación} \\[0.2cm]
+    {\large Ingeniería en Computación} \\[1.5cm]
+    
+    % Logo institucional
+    % \includegraphics[width=3.5cm]{logo.png} \\[1.5cm]
+
+    {\huge \textbf{CollectaCard}} \\[0.5cm]
+    {\Large \textbf{Documento de Arquitectura de Software (DAS)}} \\[2cm]
+
+    \textbf{Etapa 1: Análisis y Arquitectura del Sistema} \\[2.5cm]
+
+    \textbf{Integrantes:} \\[0.3cm]
+    Kevin Méndez \\[0.2cm]
+    Jafeth Pérez \\[0.2cm]
+    Fabian Agüero \\[2.5cm]
+
+    \vfill
+    {\large Costa Rica} \\[0.3cm]
+    {\large \today}
+\end{titlepage}
+
+\newpage
+
+% ==================== ÍNDICE / TABLA DE CONTENIDO ====================
+\tableofcontents
+\newpage
+
+% ==================== SECCIÓN 1 ====================
+\section{Arquitectura del Sistema}
+
+\subsection{Justificación del Estilo Arquitectónico}
+El sistema CollectaCard utiliza una \textbf{Arquitectura Multicapa (Monolito Modular)}, seleccionada formalmente en el ADR-001. Esta arquitectura divide el sistema en una capa de presentación (Frontend en React), una capa de lógica de negocio y servicios (Backend en Flask) y una capa de acceso a datos (Neon PostgreSQL). Se justifica porque permite una separación clara de responsabilidades sin introducir la latencia de red, la complejidad de despliegue y los sobrecostos operativos que tendría una arquitectura de microservicios, adecuándose perfectamente al plazo de 9 semanas y al tamaño del equipo de desarrollo.
+
+\subsection{Componentes, Cohesión y Acoplamiento}
+El sistema garantiza \textbf{alta cohesión} al agrupar funciones relacionadas en módulos específicos dentro del contenedor de Flask:
+\begin{itemize}
+    \item \textbf{Controladores (API REST):} Única responsabilidad de recibir peticiones HTTP/JSON del cliente y enrutarlas a la lógica correspondiente.
+    \item \textbf{Servicio de Catálogo de Cartas:} Encargado exclusivamente de las consultas y el filtrado del catálogo de Pokémon TCG.
+    \item \textbf{Servicio de Precios e Historial:} Dedicado a procesar y servir los datos financieros y las tendencias de mercado.
+    \item \textbf{Flujo ETL:} Aislado de las peticiones en tiempo real de los usuarios; se encarga únicamente de la sincronización asíncrona de datos en segundo plano.
+\end{itemize}
+
+El \textbf{bajo acoplamiento} se demuestra mediante el uso estricto de la Capa de Acceso a Datos (ORM). Los servicios de negocio no ejecutan consultas SQL directas ni conocen la estructura física de la base de datos subyacente; interactúan a través de interfaces abstractas. Además, el Frontend y el Backend están completamente desacoplados, comunicándose de forma agnóstica mediante una API REST sobre HTTPS.
+
+\newpage
+
+% ==================== SECCIÓN 2 ====================
+\section{Diagramas C4}
+
+\subsection{C4 - Nivel 1: Diagrama de Contexto}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{SDProyC4-1.png}
+    \caption{Diagrama de Contexto del Sistema (C4 - Nivel 1) - CollectaCard}
+    \label{fig:c4_n1}
+\end{figure}
+
+\subsection{C4 - Nivel 2: Diagrama de Contenedores}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{SDProyC4-2.png}
+    \caption{Diagrama de Contenedores (C4 - Nivel 2) - CollectaCard}
+    \label{fig:c4_n2}
+\end{figure}
+
+\subsection{C4 - Nivel 3: Diagrama de Componentes}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{SDProyC4-3.png}
+    \caption{Diagrama de Componentes del Backend (C4 - Nivel 3) - CollectaCard}
+    \label{fig:c4_n3}
+\end{figure}
+
+\newpage
+
+% ==================== SECCIÓN 3 ====================
+\section{Modelo de Datos (Diagrama ER)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{SDProyDER.png}
+    \caption{Diagrama Entidad-Relación - CollectaCard}
+    \label{fig:der}
+\end{figure}
+
+\newpage
+
+% ==================== SECCIÓN 4 ====================
+\section{Descripción del Flujo ETL}
+
+El sistema implementa un flujo automatizado diseñado para cumplir con la actualización periódica de precios (RF-08).
+
+\begin{itemize}
+    \item \textbf{Fuente (Source):} API Externa de Precios TCG (Ej. TCGplayer API).
+    \item \textbf{Extracción (Extract):} Tarea programada en el servidor que solicita diariamente los valores de mercado actualizados mediante peticiones HTTP a la fuente externa.
+    \item \textbf{Transformación (Transform):} Limpia las respuestas JSON, estandariza todos los valores numéricos, fija la moneda a dólares estadounidenses (USD) y adjunta la marca de tiempo correspondiente (\texttt{fecha\_actualizacion}).
+    \item \textbf{Validaciones:} Verifica que el precio de mercado no sea nulo, vacío ni negativo antes de procesarlo.
+    \item \textbf{Carga (Load):} Inserta los registros limpios en la tabla \texttt{HISTORICOPRECIOS} de la base de datos relacional Neon PostgreSQL.
+    \item \textbf{Manejo de Errores:} Si la fuente externa no responde o devuelve un código de error, el flujo captura la excepción, registra el error en las bitácoras del sistema (RNF-09) y aborta la inserción para ese lote, manteniendo intactos los datos del día anterior.
+\end{itemize}
+
+\newpage
+
+% ==================== SECCIÓN 5 ====================
+\section{Spec-Driven Development (SDD) y ADRs}
+
+\subsection{Enfoque Spec-Driven Development (SDD)}
+El desarrollo del proyecto \textbf{CollectaCard} se rige bajo la metodología \textit{Spec-Driven Development} (SDD), garantizando que todos los componentes de diseño, arquitectura y lógica de negocio estén estrictamente derivados y justificados por las especificaciones formales definidas en el Documento de Visión y el Documento de Especificación de Requerimientos de Software (ERS).
+
+Mediante este enfoque, ninguna decisión técnica o implementación en la arquitectura multicapa se ejecuta de forma aislada. La trazabilidad se mantiene de manera bidireccional entre los requerimientos funcionales (\textit{RF-01} a \textit{RF-09}), los requerimientos no funcionales (\textit{RNF}) y los componentes del sistema (Frontend en React, Backend en Flask y Base de Datos en Neon PostgreSQL).
+
+\subsection{Architecture Decision Records (ADRs)}
+
+\subsubsection*{ADR-001: Adopción del Estilo Arquitectónico Multicapa (Monolito Modular)}
+\begin{itemize}
+    \item \textbf{Estatus:} Aprobado
+    \item \textbf{Decisión:} Seleccionar una \textbf{Arquitectura Multicapa (Monolito Modular)}, dividiendo el sistema en una capa de cliente (Frontend), una capa de servidor API (Backend) y una capa de almacenamiento (Base de Datos Relacional).
+\end{itemize}
+
+\subsubsection*{ADR-002: Selección del Framework Web Backend (Flask / Python)}
+\begin{itemize}
+    \item \textbf{Estatus:} Aprobado
+    \item \textbf{Decisión:} Utilizar \textbf{Flask (Python)} como framework para construir la API RESTful del backend y gestionar el flujo ETL de sincronización de precios.
+\end{itemize}
+
+\subsubsection*{ADR-003: Selección del Motor y Proveedor de Base de Datos}
+\begin{itemize}
+    \item \textbf{Estatus:} Aprobado
+    \item \textbf{Decisión:} Adoptar \textbf{Neon.com (PostgreSQL)} como el motor y servicio administrado de base de datos relacional.
+\end{itemize}
+
+\newpage
+
+% ==================== SECCIÓN 6 ====================
+\section{Diseño UI/UX}
+
+El diseño de las interfaces responde a los requerimientos de usabilidad y adaptabilidad, garantizando que el sistema sea accesible desde navegadores modernos en dispositivos móviles, tablets y escritorio (RNF-11).
+
+\subsection{Pantallas Principales}
+
+A continuación, se presentan los prototipos (mockups) de las interfaces principales del sistema:
+
+% PLANTILLA PARA MOCKUP 1: DASHBOARD
+\begin{figure}[H]
+    \centering
+    % CAMBIA "nombre_de_tu_imagen1.png" por el nombre real de tu archivo subido
+    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen1.png}
+    \caption{Prototipo visual: Dashboard y Navegación Principal}
+    \label{fig:ui_dashboard}
+\end{figure}
+
+% PLANTILLA PARA MOCKUP 2: LISTADO / RESULTADOS
+\begin{figure}[H]
+    \centering
+    % CAMBIA "nombre_de_tu_imagen2.png" por el nombre real de tu archivo subido
+    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen2.png}
+    \caption{Prototipo visual: Listado de resultados y filtrado}
+    \label{fig:ui_listado}
+\end{figure}
+
+% PLANTILLA PARA MOCKUP 3: DETALLE DE CARTA
+\begin{figure}[H]
+    \centering
+    % CAMBIA "nombre_de_tu_imagen3.png" por el nombre real de tu archivo subido
+    % \includegraphics[width=0.8\textwidth]{nombre_de_tu_imagen3.png}
+    \caption{Prototipo visual: Vista de Detalle y Gráfica de Historial}
+    \label{fig:ui_detalle}
+\end{figure}
+
+% PLANTILLA PARA MOCKUP 4: LOGIN
+\begin{figure}[H]
+    \centering
+    % CAMBIA "nombre_de_tu_imagen4.png" por el nombre real de tu archivo subido
+    % \includegraphics[width=0.6\textwidth]{nombre_de_tu_imagen4.png}
+    \caption{Prototipo visual: Autenticación de Usuarios}
+    \label{fig:ui_login}
+\end{figure}
+
+\subsection{Integración de Skills de UI/UX}
+
+A continuación, se documentan las habilidades aplicadas al diseño de interfaces:
+
+\vspace{0.3cm}
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+Elemento & \textbf{Descripción} \\
+\midrule
+Skill & Responsive Design y Accesibilidad visual \\
+Propósito & Garantizar que el dashboard y gráficas sean legibles en pantallas pequeñas y presentar los formatos de moneda claramente (RNF-11, RNF-12). \\
+Entrada & Vistas de la aplicación y componentes de visualización de datos. \\
+Salida & Reglas de CSS Media Queries y uso de paletas de colores con alto contraste. \\
+Integración & Capa de presentación (Frontend React). \\
+Evidencia & Las tarjetas de resultados se adaptan a 1 columna en móviles; las gráficas ajustan su escala automáticamente. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+Elemento & \textbf{Descripción} \\
+\midrule
+Skill & Diseño de Prevención y Manejo de Errores \\
+Propósito & Evitar frustración del usuario cuando la API externa falla o las búsquedas son inválidas (RNF-05). \\
+Entrada & Errores de red, búsquedas sin resultados, o cartas sin historial. \\
+Salida & Mensajes de retroalimentación amigables en la UI, sin exponer códigos de error técnicos. \\
+Integración & Componentes de validación de formularios en el Frontend. \\
+Evidencia & Visualización de un mensaje informativo (``No hay datos históricos disponibles'') en lugar de gráficas vacías. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+
+% ==================== SECCIÓN 7 ====================
+\section{Agente de Software}
+Cada proyecto debe incorporar un agente diseñado específicamente para el dominio. Para \textit{CollectaCard}, se estructuró el siguiente agente integrado conceptualmente al modelo de negocio:
+
+\begin{itemize}
+    \item \textbf{Nombre:} Agente Analista de Tendencias CollectaCard.
+    \item \textbf{Propósito:} Analizar las fluctuaciones históricas para identificar si una carta está en su pico de valor o en una caída, apoyando la toma de decisiones de compra y venta.
+    \item \textbf{Rol:} Asesor financiero de coleccionables TCG.
+    \item \textbf{Entradas:} Registros de la tabla \texttt{HISTORICOPRECIOS} de una carta específica (precios y fechas de los últimos 30 días).
+    \item \textbf{Herramientas:} Motor de análisis matemático y estadístico básico integrado en el Backend (Flask / Python).
+    \item \textbf{Acciones:} Calcula la varianza y el porcentaje de aumento o disminución del precio en el periodo determinado comparando el valor inicial con el actual.
+    \item \textbf{Salidas:} Un indicador visual y de texto en la interfaz de detalle de la carta (ejemplo: ``Tendencia al alza: +15\% - Buen momento para vender'').
+    \item \textbf{Restricciones:} Solo procesa tendencias si la carta seleccionada cuenta con al menos 5 registros históricos almacenados en la base de datos.
+    \item \textbf{Integración:} Se expone como parte de la respuesta del \textit{endpoint} en la API REST, el cual el Frontend consume y renderiza automáticamente al cargar la vista de detalle.
+\end{itemize}
+\end{document}
