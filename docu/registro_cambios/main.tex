@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage{tikz}
+
+\geometry{left=2cm,right=2cm,top=2.3cm,bottom=2.3cm}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue,
+    pdftitle={Registro de cambios v1.0 -> v1.1 - CollectaCard}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{CollectaCard -- Registro de cambios v1.0 $\rightarrow$ v1.1}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{ok}{HTML}{1A7F37}
+\definecolor{parcial}{HTML}{B45309}
+\definecolor{pend}{HTML}{BD2641}
+\definecolor{cab}{HTML}{EAF1FB}
+\newcommand{\ok}{\textcolor{ok}{\textbf{Atendida}}}
+\newcommand{\parcial}{\textcolor{parcial}{\textbf{Parcial}}}
+\newcommand{\pend}{\textcolor{pend}{\textbf{Pendiente}}}
+
+% Tabla antes/ahora: columnas Elemento | Antes (v1.0) | Ahora (v1.1) | Obs.
+\newenvironment{cambios}{%
+\small
+\begin{longtable}{|L{0.15\textwidth}|L{0.32\textwidth}|L{0.37\textwidth}|L{0.07\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Elemento} & \textbf{Antes (v1.0)} & \textbf{Ahora (v1.1)} & \textbf{Obs.} \\
+    \hline
+    \endhead
+}{\end{longtable}\normalsize}
+\newcommand{\cambio}[4]{#1 & #2 & #3 & #4 \\ \hline}
+
+% Comparación de imágenes antes/ahora
+\newcommand{\comparar}[3]{%
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+  \includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{antes/mockups/#1}\\[2pt]
+  {\small\textbf{Antes (v1.0)}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+  \IfFileExists{../DAS/mockups/#2}{\includegraphics[width=\linewidth,height=0.32\textheight,keepaspectratio]{../DAS/mockups/#2}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1cm}Pendiente de exportar\vspace{1cm}}}}\\[2pt]
+  {\small\textbf{Ahora (vigente)}}
+\end{minipage}
+\caption{#3}
+\end{figure}}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.45\textwidth]{logoTec.jpg}\\[0.6cm]
+    {\large \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}}\\[0.2cm]
+    {\large Ingeniería en Computación -- Diseño de Software}\\[2.5cm]
+    {\huge \textbf{CollectaCard}}\\[0.5cm]
+    {\LARGE \textbf{Registro de cambios}}\\[0.3cm]
+    {\Large Etapa 1: versión 1.0 $\rightarrow$ versión 1.1}\\[2.5cm]
+    Fabián Agüero Monge\\[0.2cm]
+    Jafeth Pérez Mora\\[0.2cm]
+    Kevin Méndez Herrera\\
+    \vfill
+    {\large Centro Académico de Alajuela}\\[0.3cm]
+    {\large 15 de noviembre de 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================================================
+\section{Propósito y cómo leer este documento}
+% ==================================================
+Este documento registra cada corrección aplicada a los artefactos de la Etapa 1 después de la retroalimentación recibida (nota 58,3/100). Para cada cambio se indica qué decía la versión entregada (v1.0), qué dice la versión corregida (v1.1) y qué observación de la revisión atiende.
+
+\textbf{Identificadores de observación.} Las observaciones de la revisión se numeran \textbf{R\textit{s}.\textit{n}}, donde \textit{s} es la sección de la retroalimentación (1 Visión, 2 Requerimientos funcionales, 3 No funcionales, 4 Modelo de datos, 5 Arquitectura, 6 UI/UX, 7 ETL y agente, 8 SDD/ADR/Git, 9 Redacción) y \textit{n} el orden de la viñeta dentro de esa sección.
+
+\textbf{Artefactos y versiones.}
+\begin{longtable}{|L{0.38\textwidth}|L{0.12\textwidth}|L{0.42\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Artefacto} & \textbf{Versión} & \textbf{Ubicación en el repositorio} \\ \hline
+    Documento de visión & 1.0 $\rightarrow$ 1.1 & \texttt{docu/docu\_vision/main.tex} \\ \hline
+    ERS & 1.0 $\rightarrow$ 1.1 & \texttt{docu/ers/main.tex} \\ \hline
+    Historias de usuario y casos de uso & nuevo, 1.0 & \texttt{docu/historias\_casos/main.tex} \\ \hline
+    DAS & 1.0 $\rightarrow$ 1.1 & \texttt{docu/DAS/main.tex} y \texttt{seccion\_uiux.tex} \\ \hline
+    Prototipo (Figma) & 1.0 $\rightarrow$ 1.1 $\rightarrow$ 1.2 & Sección ``Pantallas v1.2 (estilo vigente)''; la v1.1 y la v1.0 se conservan \\ \hline
+    Bibliografía & compartida & \texttt{docu/referencias.bib} \\ \hline
+    Material de la v1.0 & archivado & \texttt{docu/registro\_cambios/antes/} \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Decisiones de alcance tomadas por el equipo}
+% ==================================================
+Varias observaciones dependían de una decisión de alcance. El equipo decidió:
+\begin{enumerate}
+    \item \textbf{Solo Pokémon TCG.} Se elimina toda referencia a otros TCG como funcionalidad (R1.1).
+    \item \textbf{Colección personal mínima dentro del MVP}: agregar o quitar cartas, con variante y cantidad, y valor total estimado. Quedan fuera la condición física, la privacidad configurable y las colecciones compartidas (R1.2). Esta decisión justifica la existencia de las cuentas.
+    \item \textbf{Producto informativo}: no compra, vende ni intermedia; no se monetiza; no recomienda comprar o vender. Los revendedores lo usan como fuente de información (R1.3, R7.8).
+    \item \textbf{Fronteras de acceso}: la búsqueda, los precios, el historial y la tendencia son públicos; la colección requiere sesión. La recuperación de contraseña queda fuera de alcance (R1.5, R6.9).
+    \item \textbf{Fuente de datos: API de Pokémon TCG (pokemontcg.io)}, usada sin clave. Al verificarla se encontró que está \emph{deprecada} (no acepta nuevas cuentas; claves vigentes hasta el 1 de marzo de 2027). Se mantiene para el periodo del curso, detrás de una interfaz sustituible, y el riesgo se documenta en el ADR-004 (R5.3, R7.1).
+\end{enumerate}
+
+% ==================================================
+\section{Matriz de cumplimiento de la retroalimentación}
+% ==================================================
+{\small
+\begin{longtable}{|L{0.06\textwidth}|L{0.4\textwidth}|L{0.33\textwidth}|L{0.11\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{ID} & \textbf{Observación (resumen)} & \textbf{Dónde se atiende} & \textbf{Estado} \\ \hline
+    \endhead
+    \multicolumn{4}{|l|}{\textbf{1. Visión y alcance}} \\ \hline
+    R1.1 & Contradicción Pokémon / varios TCG & Visión §3.5--3.6; ERS RF-03; DAS ADR-004; Figma & \ok \\ \hline
+    R1.2 & Alcance de ``registrar su colección'' & Visión §3.2; ERS RF-15 a RF-17; DAS modelo; Figma P-06 & \ok \\ \hline
+    R1.3 & ``Sin fines comerciales'' frente a revendedores & Visión §3.1, §3.3 y restricciones legales & \ok \\ \hline
+    R1.4 & Definir ``precio de mercado'' & Visión §1.3; ERS RF-06; DAS diccionario & \ok \\ \hline
+    R1.5 & Qué funciones requieren cuenta & Visión §3.4; ERS §1.4 & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{2. Requerimientos funcionales y trazabilidad}} \\ \hline
+    R2.1 & RF-08 mal referenciado en la matriz & ERS: nuevo RF-13 y matriz corregida & \ok \\ \hline
+    R2.2 & Trazabilidad de RF-10 a RF-12; DAS decía RF-01 a RF-09 & ERS §3; DAS §7.1 (RF-01 a RF-17) & \ok \\ \hline
+    R2.3 & Historias de usuario como artefacto & Nuevo documento: HU-01 a HU-16 & \ok \\ \hline
+    R2.4 & Diagrama y descripción de casos de uso & Nuevo documento: diagrama y CU-01 a CU-08 & \ok \\ \hline
+    R2.5 & No consultar la API externa al buscar; caché y fallas & ERS ``catálogo local''; RF-01, RF-09; DAS C4-2 & \ok \\ \hline
+    R2.6 & Duplicados y unicidad del número de serie & ERS RF-02; DAS restricción \texttt{UNIQUE(id\_expansion, numero)} & \ok \\ \hline
+    R2.7 & RF-09 mezcla escenarios & ERS RF-09: escenarios E1 a E4 & \ok \\ \hline
+    R2.8 & ``Contraseña cifrada (hash)'' & ERS RF-11: hash Argon2id & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{3. Requerimientos no funcionales}} \\ \hline
+    R3.1 & RNF-02 sin carga, datos, latencia ni ambiente & ERS RNF-02 y ambiente de pruebas & \ok \\ \hline
+    R3.2 & Cálculo de disponibilidad y antigüedad visible & ERS RNF-07, RNF-08, RNF-17 & \ok \\ \hline
+    R3.3 & Bitácoras sin datos sensibles & ERS RNF-09 & \ok \\ \hline
+    R3.4 & Definir ``clic'' y pantalla de inicio & ERS RNF-10 & \ok \\ \hline
+    R3.5 & Validación responsive, accesibilidad y moneda & ERS RNF-11, RNF-12, nuevo RNF-18 & \ok \\ \hline
+    R3.6 & ``Últimas dos versiones'' & ERS RNF-13 & \ok \\ \hline
+    R3.7 & HTTPS no sustituye la autorización & ERS nuevo RNF-19; DAS §8 & \ok \\ \hline
+    R3.8 & RNF-01 repite RF-01 & ERS: el tiempo solo vive en RNF-01 & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{4. Modelo de datos}} \\ \hline
+    R4.1 & Clave natural de la carta & DAS §4.2 & \ok \\ \hline
+    R4.2 & Semántica y unicidad de ColeccionUsuario & DAS: \texttt{COLECCION\_ITEMS} con PK compuesta & \ok \\ \hline
+    R4.3 & Unicidad, formatos, precisión, moneda, zona horaria, nulos & DAS diccionario de datos & \ok \\ \hline
+    R4.4 & Conservación del historial y duplicados & DAS: \texttt{activa}, \texttt{RESTRICT}, restricción única & \ok \\ \hline
+    R4.5 & Procedencia del precio & DAS: fuente, variante, moneda, fechas & \ok \\ \hline
+    R4.6 & Sesiones o tokens & DAS: tabla \texttt{SESIONES} & \ok \\ \hline
+    R4.7 & Legibilidad del ER y diccionario & DAS: ER en página horizontal y diccionario & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{5. Arquitectura C4 y ADR}} \\ \hline
+    R5.1 & Afirmación incorrecta sobre la latencia de red & DAS §2.1 & \ok \\ \hline
+    R5.2 & Agente ausente en C4-3 & DAS C4-3: componente AGT & \ok \\ \hline
+    R5.3 & Fuente externa no confirmada & DAS ADR-004 y §5.1 & \ok \\ \hline
+    R5.4 & ``El ORM abstrae completamente'' & DAS §2.2: decisión prevista con reglas verificables & \ok \\ \hline
+    R5.5 & C4-1 ilegible, con texto superpuesto & DAS: C4 rehechos en TikZ & \ok \\ \hline
+    R5.6 & Ejecución del ETL en los niveles 2 y 3 & DAS: contenedor Worker ETL, C4-3 del ETL, ADR-005 & \ok \\ \hline
+    R5.7--5.9 & ADR-001 a ADR-003 incompletos & DAS §7.2: formato completo & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{6. UI/UX}} \\ \hline
+    R6.1 & Contraste y lectura & Figma v1.2; DAS tabla de contraste (todo texto 4.5:1 o más) & \ok \\ \hline
+    R6.2 & Exceso de amarillo & Amarillo solo como acento (estados activos, botón secundario); superficies neutras cálidas & \ok \\ \hline
+    R6.3 & Densidad de resultados & Línea de expansión, número y rareza; encabezado de resultados & \ok \\ \hline
+    R6.4 & Evidencia responsive & Frames M-02, M-03 y T-03 & \ok \\ \hline
+    R6.5 & Evidencia de accesibilidad & Estados de foco y error en Figma; pantalla P-07 con orden de tabulación, roles y nombres accesibles; plan PA-01/PA-02. La verificación sobre la aplicación se hace en la Etapa 2 & \parcial \\ \hline
+    R6.6 & Errores como modales genéricos & Avisos en línea E1 a E4 & \ok \\ \hline
+    R6.7 & Carga sin texto & Texto de estado con \texttt{aria-live} & \ok \\ \hline
+    R6.8 & Gráfica sin rótulos ni alternativa & Gráfica v2 y tabla equivalente & \ok \\ \hline
+    R6.9 & Enlaces de login sin destino & Se quitó la recuperación; se agregó P-05 & \ok \\ \hline
+    R6.10 & Fuente de imágenes y respaldo & Pie con atribución; carta ``Sin imagen'' & \ok \\ \hline
+    R6.11 & Consistencia del símbolo \$ & Formato \texttt{US\$ 0.00} en todas las pantallas & \ok \\ \hline
+    R6.12 & Agente no visible & Indicador de tendencia en el detalle & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{7. ETL y agente}} \\ \hline
+    R7.1 & Fuente verificada & ADR-004 (con hallazgo de deprecación) & \ok \\ \hline
+    R7.2 & Planificación, reintentos, límite de tasa, recuperación & DAS §5.2--5.3 & \ok \\ \hline
+    R7.3 & Transaccionalidad y duplicados & DAS: transacción por página e inserción idempotente & \ok \\ \hline
+    R7.4 & Métricas de ejecución & DAS: tabla \texttt{EJECUCIONES\_ETL}, \texttt{/salud} & \ok \\ \hline
+    R7.5 & Mapeo, decimales, moneda y zona horaria & DAS §5.5 y diccionario & \ok \\ \hline
+    R7.6--7.7 & Fórmulas, ventana, mínimos y atípicos & DAS §6.1 & \ok \\ \hline
+    R7.8 & ``Buen momento para vender'' & Indicador descriptivo con leyenda & \ok \\ \hline
+    R7.9 & Validación del agente y estados de la UI & DAS §6 (PU-12); Figma P-03b & \ok \\ \hline
+    R7.10 & Separar el agente de la API de precios & Endpoint propio \texttt{/tendencia} & \ok \\ \hline
+    \multicolumn{4}{|l|}{\textbf{8. SDD, ADR, Git y documentación}} \\ \hline
+    R8.1 & Versionar cambios & Control de versiones en cada documento; este registro & \ok \\ \hline
+    R8.2 & Matriz completa e IDs consistentes & ERS §3 & \ok \\ \hline
+    R8.3 & ADR completos & DAS §7.2 & \ok \\ \hline
+    R8.4 & Evidencia de Git y participación de todo el equipo & Enlace al repositorio en el DAS; la participación depende de los commits de cada integrante & \pend \\ \hline
+    R8.5 & Fuentes primarias con fecha y afirmación que respaldan & \texttt{referencias.bib} con campo \texttt{addendum} & \ok \\ \hline
+    R8.6 & Registro de uso de IA y prototipo sin registro & Sección~\ref{sec:ia}; DAS §9 (acceso al prototipo) & \parcial \\ \hline
+    \multicolumn{4}{|l|}{\textbf{9. Redacción y presentación}} \\ \hline
+    R9.1 & Ortografía, concordancia y terminología & Documentos reescritos y términos normalizados (sección~\ref{sec:redaccion}) & \ok \\ \hline
+\end{longtable}
+}
+
+% ==================================================
+\section{Cambios por artefacto}
+% ==================================================
+
+\subsection{Documento de visión (1.0 $\rightarrow$ 1.1)}
+\begin{cambios}
+\cambio{Control de versiones}{No existía.}{Tabla con las versiones 1.0 y 1.1.}{R8.1}
+\cambio{Alcance del documento}{``Informe de 5 páginas''; remitía a documentos complementarios sin nombrarlos.}{Lista de artefactos de la Etapa 1, incluido el nuevo documento de historias y casos de uso. Este documento prevalece ante contradicciones.}{R1.1}
+\cambio{Definiciones}{TCG, set, scalper, grading, rotación.}{Se agregan: Pokémon TCG, número de carta (no único sin la expansión), variante de impresión, \textbf{precio de mercado} (campo \texttt{market} de TCGplayer en USD, sin condición física ni envío), fuente de precios, colección personal y tendencia.}{R1.4, R2.6}
+\cambio{Problema y solución}{Precios de ``distintos TCG''.}{Centrados en Pokémon TCG; cada precio indica fuente, variante y fecha.}{R1.1}
+\cambio{Descripción del producto}{``Aplicación web para fans de los TCG''.}{Aplicación web \textbf{informativa}: no compra, vende ni intermedia; no recomienda; no se monetiza.}{R1.3}
+\cambio{Funcionalidades}{Buscador, precio histórico; ``registrar su colección'' como funcionalidad añadida, sin detalle.}{Siete funcionalidades numeradas, incluidas la tendencia descriptiva y la colección mínima (agregar, quitar, variante, cantidad, valor estimado).}{R1.2}
+\cambio{Usuarios}{Revendedores acceden ``para realizar intercambios''.}{Perfiles de uso (no roles); los revendedores usan la aplicación como fuente de información; las transacciones ocurren fuera.}{R1.3}
+\cambio{Fronteras de acceso}{No existían.}{Tabla: qué es público y qué requiere sesión.}{R1.5}
+\cambio{Restricciones técnicas}{``Dependerá de fuentes externas''.}{Fuente concreta (pokemontcg.io), su deprecación y la mitigación.}{R5.3}
+\cambio{Restricciones de datos}{Información incompleta; solo dólares.}{Se agregan: solo inglés, el historial empieza con la primera captura, las cartas sin precio se indican.}{R1.4}
+\cambio{Restricciones legales}{``No tendrá fines comerciales''.}{Sin afiliación, sin monetización ni transacciones, sin asesoría financiera, atribución de la fuente.}{R1.3}
+\cambio{Tiempo y recursos}{``Solo se soportará las franquicia de Pokémon''.}{``Solo se soporta la franquicia Pokémon TCG'' (concordancia corregida).}{R9.1}
+\cambio{Fuera de alcance}{No existía.}{Otros TCG, condición o idioma, conversión de moneda, compraventa, recomendaciones, recuperación de contraseña, colecciones compartidas.}{R1.1, R1.2}
+\cambio{Criterios de aceptación}{Genéricos.}{Se define qué es un defecto crítico.}{R8.2}
+\cambio{Referencias}{Wikipedia, Cambridge, TCGplayer (impresas con \texttt{\textbackslash nocite\{*\}}).}{Bibliografía compartida, con fuentes técnicas y la afirmación que respalda cada una.}{R8.5}
+\end{cambios}
+
+\subsection{ERS (1.0 $\rightarrow$ 1.1)}
+
+\subsubsection*{Generales}
+\begin{cambios}
+\cambio{Introducción}{Solo propósito.}{Propósito, alcance (Pokémon TCG), definiciones (visitante, usuario registrado, \textbf{catálogo local}) y fronteras de acceso por requisito.}{R1.5, R2.5}
+\cambio{Origen de los RF}{Frase de historia citada en el campo ``Origen''.}{Referencia a la historia (HU-xx) del documento de historias de usuario.}{R2.3}
+\cambio{Tiempos en los RF}{RF-01 y RF-02 exigían ``menos de 2 segundos'', igual que RNF-01.}{Los RF remiten a RNF-01 y RNF-03; el tiempo se especifica una sola vez.}{R3.8}
+\end{cambios}
+
+\subsubsection*{Requisitos funcionales}
+\begin{cambios}
+\cambio{RF-01}{Busca en ``la base de datos o la fuente externa''.}{Busca solo en el catálogo local, sin distinguir mayúsculas ni tildes; entrada de 2 a 50 caracteres; criterio verificable con un ejemplo.}{R2.5}
+\cambio{RF-02}{``Número de serie'' como identificador.}{``Número de carta'' (\texttt{N} o \texttt{N/T}) acotable por expansión, porque solo es único dentro de ella; criterio con \texttt{4/102}.}{R2.6}
+\cambio{RF-03}{Selección de TCG (Magic o Pokémon).}{\textbf{Reemplazado} por la selección de variante de impresión, porque cada variante tiene precio distinto.}{R1.1, R1.4}
+\cambio{RF-04}{Filtros por expansión, rareza o tipo.}{Igual, con tipos concretos y el escenario E1 cuando no hay coincidencias.}{R2.7}
+\cambio{RF-05}{Detalle de la carta.}{Se agregan el número, las variantes, la atribución y una imagen de respaldo.}{R6.10}
+\cambio{RF-06}{Precio con moneda y fecha.}{Precio con fuente, variante, moneda, fecha y aviso de antigüedad si supera 24 h.}{R1.4, R3.2}
+\cambio{RF-07}{Gráfica con ejes legibles.}{Gráfica con ejes rotulados y \textbf{tabla equivalente}; con menos de 2 registros, escenario E2.}{R6.8}
+\cambio{RF-08}{Tarea programada genérica; actor ``API de precios''.}{Actor: planificador; fuente concreta; sin duplicados; registro de ejecución.}{R7.2--7.4}
+\cambio{RF-09}{Tres condiciones mezcladas como ``errores''.}{Tabla de escenarios E1 a E4: qué se muestra, si es error, qué se registra y la acción siguiente.}{R2.7}
+\cambio{RF-10}{Bloqueo tras ``un número máximo'' de intentos; postcondición: ``recuperar su contraseña''.}{Bloqueo tras 5 intentos durante 15 minutos; sin recuperación de contraseña.}{R6.9}
+\cambio{RF-11}{``Almacena la contraseña de forma cifrada (hash)''.}{Hash Argon2id; nunca cifrado reversible; contraseña de 8 a 64 caracteres.}{R2.8}
+\cambio{RF-12}{Invalida el token.}{Revoca la sesión en el servidor; expira tras 30 minutos de inactividad; responde 401.}{R3.7}
+\cambio{RF-13}{No existía (``cambiar rango'' aparecía como RF-08 en la matriz).}{\textbf{Nuevo}: cambio de rango temporal (7, 30, 90 días o todo).}{R2.1}
+\cambio{RF-14}{No existía (el agente solo estaba en el DAS).}{\textbf{Nuevo}: indicador descriptivo de tendencia, sin recomendaciones.}{R7.8, R6.12}
+\cambio{RF-15 a RF-17}{No existían (colección sin requisitos).}{\textbf{Nuevos}: agregar, consultar con valor estimado, y modificar o quitar.}{R1.2}
+\end{cambios}
+
+\subsubsection*{Requisitos no funcionales}
+\begin{cambios}
+\cambio{Condiciones de medición}{No definidas.}{Párrafo de ambiente de pruebas (infraestructura, datos semilla, p95, herramienta).}{R3.1}
+\cambio{RNF-01}{Búsqueda en máximo 2 s ``con conexión estable''.}{p95 $\leq$ 2 s con 20 usuarios concurrentes y 200 búsquedas.}{R3.1, R3.8}
+\cambio{RNF-02}{Al menos 100 usuarios ``sin degradación notable''.}{Mezcla de operaciones, duración, p95 $\leq$ 3 s, menos de 1\,\% de errores y degradación aceptable con 150 usuarios.}{R3.1}
+\cambio{RNF-03, RNF-04}{Máximo 3 s.}{p95 o medición en el navegador, con condiciones.}{R3.1}
+\cambio{RNF-05, RNF-06}{100\,\% de los casos.}{Conjuntos de prueba definidos.}{R3.1}
+\cambio{RNF-07}{Disponibilidad mensual $\geq$ 95\,\%.}{Fórmula, monitor cada 5 min, endpoint de salud y arranque en frío.}{R3.2}
+\cambio{RNF-08}{Datos en caché de hasta 24 h.}{Todo precio muestra su fecha y, si supera 24 h, un aviso de antigüedad.}{R3.2}
+\cambio{RNF-09}{100\,\% de errores con descripción.}{Niveles, eventos de seguridad, \textbf{datos excluidos} (contraseñas, hashes, tokens, correo completo) y retención de 30 días.}{R3.3}
+\cambio{RNF-10}{Máximo 3 clics.}{Define el punto de partida y qué cuenta como interacción.}{R3.4}
+\cambio{RNF-11}{Móvil, tableta y escritorio.}{360, 768 y 1280 px y zoom al 200\,\%, completando CU-01 a CU-07.}{R3.5}
+\cambio{RNF-12}{Símbolo y código USD.}{Formato exacto \texttt{US\$ 1,234.50}; el usuario no elige la moneda.}{R3.5, R6.11}
+\cambio{RNF-13}{Últimas dos versiones.}{A la fecha de ejecución de las pruebas, con plataformas; versiones registradas en el plan de pruebas.}{R3.6}
+\cambio{RNF-14}{100\,\% HTTPS.}{TLS 1.2 o superior, redirección y HSTS; se aclara que no sustituye la autorización.}{R3.7}
+\cambio{RNF-16}{Modularidad para ``nuevos TCG''.}{Sustitución de la fuente de datos mediante la interfaz \texttt{FuenteDePrecios} (riesgo de cierre de la API).}{R1.1, R5.3}
+\cambio{RNF-17}{Actualizar al menos cada 24 h (duplicaba RF-08).}{Frescura medible: $\geq$ 95\,\% de las cartas con precio de antigüedad $\leq$ 48 h.}{R3.8}
+\cambio{RNF-18}{No existía.}{\textbf{Nuevo}: accesibilidad WCAG 2.2 AA (contraste, teclado, foco, nombres accesibles, \texttt{aria-live}, tabla equivalente).}{R3.5, R6.5}
+\cambio{RNF-19}{No existía.}{\textbf{Nuevo}: control de sesiones y endpoints (401/404, cookie \texttt{HttpOnly}/\texttt{Secure}/\texttt{SameSite}, CSRF).}{R3.7}
+\end{cambios}
+
+\subsubsection*{Matriz de trazabilidad}
+\begin{cambios}
+\cambio{Columnas}{Fuente, diseño, prueba, estado.}{Origen (HU), caso de uso, componente del C4, pantalla de Figma, pruebas y estado.}{R8.2}
+\cambio{RF-03}{``Elegir TCG'', selector de TCG.}{Variante, CU-02, P-03.}{R1.1}
+\cambio{RF-08}{``Historia de usuario: cambiar rango de tiempo'', módulo de gráficas.}{Necesidad del sistema, CU-08, ETL.}{R2.1}
+\cambio{RF-09}{``Necesidad del negocio: historial actualizado'' (desfasado una fila).}{HU-10, escenarios E1 a E4.}{R2.1}
+\cambio{IDs de prueba}{Repetidos (por ejemplo, PU-09 en RF-10 y RNF-05).}{Numeración única por tipo (PU, PI, PS, PR, PA).}{R8.2}
+\cambio{Estado}{``Pendiente''.}{``Especificado'', con ciclo Especificado $\rightarrow$ Implementado $\rightarrow$ Verificado.}{R8.1}
+\end{cambios}
+
+\subsection{Historias de usuario y casos de uso (nuevo)}
+\begin{cambios}
+\cambio{Historias}{Solo frases dentro del campo ``Origen'' de algunos RF.}{HU-01 a HU-16 con formato ``Como…, quiero…, para…'', prioridad MoSCoW y criterios Dado/Cuando/Entonces.}{R2.3}
+\cambio{Diagrama de casos de uso}{No existía.}{Actores (visitante, usuario registrado, planificador, API), CU-01 a CU-08, herencia de actores y \guillemotleft extend\guillemotright.}{R2.4}
+\cambio{Especificaciones}{No existían.}{CU-01 a CU-08 con actor, requisitos, precondiciones, flujo principal, alternativas y postcondiciones.}{R2.4}
+\cambio{Trazabilidad}{---}{Tabla HU $\rightarrow$ CU $\rightarrow$ RF/RNF.}{R8.2}
+\end{cambios}
+
+\subsection{DAS (1.0 $\rightarrow$ 1.1)}
+\begin{cambios}
+\cambio{Justificación del estilo}{El monolito evita ``la latencia de red''.}{Evita la latencia y la complejidad \emph{entre microservicios}; la frontera navegador--servidor sigue teniendo latencia y fallas.}{R5.1}
+\cambio{Acoplamiento}{``Los servicios no ejecutan consultas SQL directas ni conocen la estructura física'' (afirmado).}{Decisión prevista con reglas verificables: interfaces de repositorio nombradas y análisis de importaciones en la integración continua.}{R5.4}
+\cambio{C4 nivel 1}{Mermaid; etiquetas superpuestas; sistema externo genérico ``API Externa de Precios TCG''.}{TikZ en vertical, etiquetas sin superposición; sistema externo ``API de Pokémon TCG''.}{R5.5}
+\cambio{C4 nivel 2}{``Servidor Backend y ETL'' en un mismo contenedor.}{Contenedores separados API REST y Worker ETL, más el planificador (GitHub Actions); la API no llama a la fuente.}{R5.6, R2.5}
+\cambio{C4 nivel 3}{Relaciones densas y cruzadas; sin agente; ``Agente y Flujo ETL'' mezclados.}{Componentes de la API (CTRL, CAT, PRE, AGT, AUT, COL, REP, LOG) en filas, sin cruces, con tabla de responsabilidades; C4 nivel 3 propio del Worker ETL.}{R5.2, R5.6}
+\cambio{Modelo ER}{4 entidades; \texttt{float} para el precio; sin unicidad; \texttt{tipo\_usuario} sin uso; \texttt{id\_coleccion} ambiguo.}{7 entidades (se agregan EXPANSIONES, SESIONES y EJECUCIONES\_ETL); \texttt{numeric(10,2)}; restricciones únicas; \texttt{COLECCION\_ITEMS} con PK compuesta; se elimina \texttt{tipo\_usuario}; se agrega el correo único.}{R4.1--R4.6}
+\cambio{Diccionario de datos}{No existía.}{Tipo, nulabilidad y restricciones de cada atributo; convenciones de UTC y decimales.}{R4.3, R4.7}
+\cambio{ETL: fuente}{``API Externa de Precios TCG (Ej. TCGplayer API)''.}{API de Pokémon TCG v2, endpoint, límites y volumen calculado.}{R7.1}
+\cambio{ETL: operación}{Diario; aborta el lote ante un error.}{Límite de tasa, tiempos de espera, reintentos con espera exponencial, transacción por página, reanudación, idempotencia y desactivación de cartas.}{R7.2, R7.3}
+\cambio{ETL: observabilidad}{Solo bitácora.}{Tabla de ejecuciones, notificación de fallas y \texttt{/salud}.}{R7.4}
+\cambio{ETL: mapeo}{No existía.}{Tabla de mapeo campo a campo.}{R7.5}
+\cambio{Agente: rol y salida}{``Asesor financiero''; ``Buen momento para vender''.}{``Analista descriptivo''; salida con valores usados, periodo y la leyenda ``no es una recomendación''.}{R7.8}
+\cambio{Agente: cálculo}{``Varianza'' y comparación del primer y el último registro.}{Exclusión de atípicos por IQR, medianas de los extremos, variación, umbral de clasificación, mínimo, máximo y coeficiente de variación.}{R7.6, R7.7}
+\cambio{Agente: integración}{Dentro de la respuesta del endpoint de detalle.}{Endpoint propio \texttt{/tendencia}, calculado al vuelo, con pruebas PU-12.}{R7.10, R7.9}
+\cambio{SDD}{Trazabilidad de ``RF-01 a RF-09''.}{RF-01 a RF-17 y RNF-01 a RNF-19, ciclo de estados y uso de Git.}{R2.2}
+\cambio{ADR-001 a ADR-003}{Solo estado y decisión.}{Contexto, alternativas, decisión y consecuencias; el ADR-003 incluye los límites del plan gratuito de Neon y sus mitigaciones.}{R5.7--R5.9}
+\cambio{ADR-004}{No existía.}{Fuente de datos, con su deprecación y el plan de contingencia.}{R5.3}
+\cambio{ADR-005}{No existía.}{El ETL como proceso separado en GitHub Actions.}{R5.6}
+\cambio{Seguridad}{No existía como sección.}{Transporte, autenticación, autorización, CSRF, entradas y bitácoras.}{R3.7}
+\cambio{UI/UX}{10 capturas de escritorio; ``evidencia'' declarada sin pruebas; la imagen \texttt{aviso\_sin\_resultados.png} no coincidía con el archivo real (\texttt{aviso\_ sin\_resultados.png}), por lo que el \texttt{.tex} no compilaba tal como estaba.}{17 pantallas v1.1 (incluye móvil y tableta), tabla de contraste medido, plan de verificación de accesibilidad, imágenes con nombres sin espacios.}{R6.*}
+\cambio{Portada}{Logo comentado; nombres incompletos.}{Logo institucional, nombres completos y versión.}{R9.1}
+\end{cambios}
+
+\textbf{Diagramas de la v1.0, como referencia} (las versiones nuevas están en el DAS v1.1, sección 3 y 4):
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{antes/SDProyC4-1.png}\hfill
+\includegraphics[width=0.48\textwidth]{antes/SDProyC4-3.png}
+\caption{Antes: C4 nivel 1 con etiquetas superpuestas (izquierda) y C4 nivel 3 con relaciones cruzadas y sin agente (derecha).}
+\end{figure}
+
+\subsection{Prototipo en Figma (1.0 $\rightarrow$ 1.1)}
+\begin{cambios}
+\cambio{Organización}{Una página de pantallas.}{La v1.0 se conserva como ``Pantallas v1.0 (entregada)''; nueva página ``Pantallas v1.1 (corregidas)'' con un frame de notas.}{R8.1}
+\cambio{Paleta}{12 variables; amarillo en paneles y gráfica.}{6 variables nuevas (texto secundario, verde de alza, fondos suaves, línea); el amarillo solo en estados activos.}{R6.1, R6.2}
+\cambio{Componentes nuevos}{---}{Aviso en línea (3 tipos), Selector de rango, Selector de variante, Indicador de tendencia (4 estados), Gráfica de precios v2 (4 estados), Gráfica compacta, Tabla de precios, Botones, Barra lateral v1.1, Carta v1.1 (con ``Sin imagen''), Barra superior móvil.}{R6.*}
+\cambio{Catálogo}{Precios \texttt{\$ 18.500}; sin resumen de resultados.}{\texttt{US\$ 185.00}; línea con expansión, número y rareza; encabezado con cantidad y filtros activos.}{R6.3, R6.11}
+\cambio{Estados}{Modales rojos con ``ACEPTAR''; spinner sin texto.}{Avisos en línea E1 a E4 con acción útil; carga con texto.}{R6.6, R6.7}
+\cambio{Detalle}{``PRECIO \$ 1.250''; gráfica amarilla con años sin rótulos.}{Variante, precio con procedencia, rango, gráfica rotulada con tooltip, tabla equivalente, tendencia y botón de colección.}{R6.8, R6.12}
+\cambio{Cuenta}{Login amarillo con ``¿Olvidaste tu contraseña?'' sin destino.}{Login neutro sin recuperación; estado de error; pantalla Crear cuenta.}{R6.9}
+\cambio{Colección}{Solo un ítem de menú, sin pantalla.}{Pantalla Mi colección completa.}{R1.2}
+\cambio{Responsive}{Solo escritorio.}{Catálogo y detalle en 390 px; detalle en 768 px.}{R6.4}
+\cambio{Marca y datos}{Sin atribución.}{Pie con aviso de no afiliación y atribución de la fuente.}{R6.10}
+\end{cambios}
+
+\textbf{Iteración de diseño v1.1 $\rightarrow$ v1.2 (vigente).} Después de corregir las observaciones (v1.1), el equipo pidió una pasada de diseño que recuperara la personalidad de la v1.0. La v1.2 está en la sección ``Pantallas v1.2 (estilo vigente)'' de Figma; la v1.1 y la v1.0 se conservan.
+
+\begin{cambios}
+\cambio{Navegación}{Menú hamburguesa más barra lateral con panel ``Ir a'' (v1.0 y v1.1).}{Una sola barra superior azul con logo, buscador, ``Catálogo'', ``Mi colección'' y cuenta; filtros como columna del catálogo.}{R6.2}
+\cambio{Cartas}{Ilustraciones con ataques inventados en español.}{Espacio para la imagen real de la API (63\,$\times$\,88) con brillo holográfico suave y estados de carga y ``sin imagen'' (opción A).}{R6.10}
+\cambio{Sistema de diseño}{Valores fijos; estilos de texto solo en la v1.0.}{10 estilos de texto \texttt{v1.2/\ldots}, variables de espaciado (4--48 px) y radio, estilos de foco, elevación y sombra dura.}{R6.1}
+\cambio{Estados de interacción}{No existían.}{Botones (hover, foco, deshabilitado), campos (foco, error con mensaje) y tarjetas con foco.}{R6.5}
+\cambio{Personalidad}{v1.0: amarillo dominante y contornos gruesos; v1.1: neutra.}{Término medio: navegación azul con borde amarillo, sombra dura de 3 px en elementos destacados, escenario amarillo para la carta, bandas crema con trama de puntos, etiquetas de color por tipo y mascotas (Squirtle, Psyduck) solo en login, colección y estado vacío.}{R6.2}
+\cambio{Móvil}{Tarjetas reducidas en 2 columnas (texto pequeño).}{Lista con miniatura y texto a tamaño normal.}{R6.3, R6.4}
+\cambio{Escenario de la carta}{Amarillo (como el marco de la v1.0); luego se probó azul.}{Vitrina clara: superficie blanca con borde fino, sombra pequeña, trama tenue y un destello amarillo. Un marco de color competía con la carta; las cartas reales tienen bordes amarillos, plateados u otros y deben resaltar sobre fondo neutro.}{R6.2}
+\cambio{Neutros y enlace activo}{Fondo gris claro, crema y pastel frío mezclados; enlace activo en amarillo sobre azul (4.5:1).}{Fondo cálido único (\texttt{\#FBF8F2}); etiquetas de tipo menos saturadas; enlace activo en blanco con barra amarilla (6.8:1).}{R6.1}
+\cambio{Prototipo interactivo}{Pantallas sin conexiones; ``Presentar'' no permitía recorrer el flujo.}{45 interacciones y 4 puntos de inicio (escritorio, errores y carga, precio desactualizado, móvil); estados de carga con avance automático.}{R8.6}
+\cambio{Anotaciones de accesibilidad}{No existían.}{Pantalla P-07: orden de tabulación, rol y nombre accesible de cada elemento del detalle.}{R6.5}
+\end{cambios}
+
+\comparar{catalogo.png}{p02_catalogo.png}{Catálogo: paneles laterales neutros, precios en \texttt{US\$} y encabezado de resultados.}
+\comparar{aviso_sin_resultados.png}{p02b_sin_resultados.png}{Sin resultados: el modal bloqueante se reemplaza por un aviso en línea que conserva la búsqueda.}
+\comparar{detalle_de_carta.png}{p03_detalle.png}{Detalle: variante, precio con procedencia, gráfica rotulada, rango y tendencia descriptiva.}
+\comparar{login.png}{p04_login.png}{Inicio de sesión: superficie neutra y sin enlace de recuperación fuera de alcance.}
+
+\subsection{Repositorio}
+\begin{cambios}
+\cambio{Archivos generados}{\texttt{.aux}, \texttt{.log}, \texttt{.synctex.gz} y otros auxiliares versionados.}{\texttt{.gitignore} para los auxiliares de LaTeX; deben retirarse del índice con \texttt{git rm -{}-cached} al confirmar los cambios.}{R8.4}
+\cambio{Bibliografía}{Un \texttt{referencias.bib} por documento, con entradas duplicadas.}{\texttt{docu/referencias.bib} compartido.}{R8.5}
+\cambio{DAS}{Solo en la rama \texttt{rama-jafeth}.}{Integrado en \texttt{docu/DAS} junto con los demás documentos.}{R8.4}
+\cambio{Material v1.0}{---}{Archivado en \texttt{docu/registro\_cambios/antes/}.}{R8.1}
+\end{cambios}
+
+% ==================================================
+\section{Redacción y terminología}
+\label{sec:redaccion}
+% ==================================================
+\begin{itemize}
+    \item Errores corregidos: ``las franquicia'' $\rightarrow$ ``la franquicia''; ``Centro Acádemico'' $\rightarrow$ ``Centro Académico''; ``Fabian'' $\rightarrow$ ``Fabián''; ``existen al menos un TCG'' (eliminado junto con RF-03); ``fecha actualizacion'' $\rightarrow$ \texttt{fecha\_fuente} y \texttt{capturado\_en}; ``historial de precio'' $\rightarrow$ ``historial de precios''; ``Disponibili-dad'' (corte forzado) eliminado; ``Pokémon'' con tilde en todos los documentos.
+    \item Términos normalizados: \emph{carta}, \emph{expansión}, \emph{número de carta} (en lugar de ``número de serie''), \emph{variante}, \emph{precio de mercado}, \emph{fuente de precios}, \emph{colección personal}, \emph{tendencia}, \emph{Agente Analista de Tendencias}, \emph{ERS} (Especificación de Requerimientos de Software).
+    \item Identificadores con formato uniforme: \texttt{RF-01}, \texttt{RNF-01}, \texttt{HU-01}, \texttt{CU-01}, \texttt{ADR-001}, \texttt{P-01}.
+    \item Títulos de secciones e índices regenerados a partir de la estructura de cada documento.
+\end{itemize}
+
+% ==================================================
+\section{Pendientes y limitaciones conocidas}
+% ==================================================
+\begin{longtable}{|L{0.3\textwidth}|L{0.62\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Pendiente} & \textbf{Detalle y responsable} \\ \hline
+    \endhead
+    Evidencia de participación en Git (R8.4) & Cada integrante debe tener commits propios y descriptivos; hasta ahora los commits de \texttt{main} aparecen con un solo autor. Equipo. \\ \hline
+    Registro de uso de IA de la v1.0 (R8.6) & Completar la fila correspondiente de la sección~\ref{sec:ia} con las herramientas usadas en la entrega original. Equipo. \\ \hline
+    Acceso al prototipo sin registro (R8.6) & Configurar el enlace de Figma como ``Cualquiera con el enlace puede ver'' y exportar el PDF de pantallas y el video del flujo. Equipo. \\ \hline
+    Capturas del prototipo (resuelto) & Las 17 pantallas v1.2 están exportadas en \texttt{docu/DAS/mockups/} e incluidas en el DAS; las 14 pantallas v1.1 están respaldadas en \texttt{registro\_cambios/v1.1/mockups/}. \\ \hline
+    Evidencia de accesibilidad en la aplicación (R6.5) & Ejecutar PA-01 y PA-02 cuando exista la interfaz (Etapa 2). \\ \hline
+    Proveedor de alojamiento & Elegir el proveedor de la API y del frontend en la Etapa 2 y registrarlo como ADR-006. \\ \hline
+    Contingencia de la fuente & Confirmar si TCGdex ofrece precios, como alternativa gratuita a la API de Pokémon TCG. \\ \hline
+    Compilación (resuelto) & Los cinco documentos compilan con \texttt{latexmk -pdf} (requiere \texttt{biber} y \texttt{texlive-langspanish}). Se agregó la opción \texttt{es-noquoting} a \texttt{babel}: los atajos \texttt{<<}/\texttt{>>} del español impedían al estilo APA de \texttt{biblatex} modificar \texttt{\textbackslash @makecaption}. Las comillas se escriben directamente (« »), por lo que no se pierde nada. \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Registro de uso de inteligencia artificial}
+\label{sec:ia}
+% ==================================================
+{\small
+\begin{longtable}{|L{0.13\textwidth}|L{0.16\textwidth}|L{0.26\textwidth}|L{0.33\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Herramienta} & \textbf{Propósito} & \textbf{Resultado, modificaciones y validación} \\ \hline
+    \endhead
+    Claude Code (modelo Claude Opus 5.5), 15/11/2026 & Aplicar las correcciones de la revisión de la Etapa 1 & Con ayuda del equipo dejar la Etapa 1 completamente corregida a partir del documento de retroalimentación; decisiones de alcance tomadas por el equipo: solo Pokémon, colección mínima, producto informativo, cuenta solo para la colección, fuente pokemontcg.io; además de corregir el Figma y crear este registro en LaTeX. & Reescribió la visión, la ERS y el DAS; creó el documento de historias y casos de uso, los diagramas TikZ, las pantallas v1.1 en Figma y este registro. Verificó la documentación de la API de Pokémon TCG, Scrydex, TCGdex, Neon y OWASP (y encontró la deprecación de la API), calculó los contrastes y las métricas del ejemplo de tendencia, y compiló cada documento para revisar errores y diagramas. \textbf{Validación pendiente del equipo}: revisar el contenido, confirmar las decisiones técnicas propuestas (Argon2id, GitHub Actions, umbrales del agente, parámetros de los RNF) y aprobar la versión 1.1. \\ \hline
+    \emph{Por completar} & \emph{Uso de IA en la entrega v1.0} & \emph{Por completar} & \emph{Por completar por el equipo.} \\ \hline
+\end{longtable}
+}
+
+\end{document}
