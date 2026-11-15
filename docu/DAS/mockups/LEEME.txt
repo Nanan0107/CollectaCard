@@ -1,0 +1,28 @@
+Capturas del prototipo v1.2 (Figma: archivo "CollectaCard – Mockup", página
+"Pantallas v1.1 (corregidas)", sección "Pantallas v1.2 (estilo vigente)").
+
+Cómo exportar: selecciona los 17 frames que empiezan con "v1.2 ·" (ya tienen
+configurada la exportación PNG 1x), usa "Export" y guarda cada archivo aquí con
+el nombre de la columna derecha (reemplaza los existentes, que son de la v1.1;
+la v1.1 está respaldada en docu/registro_cambios/v1.1/mockups/).
+
+Frame en Figma                                                      -> archivo
+v1.2 · Inicio (1366)                                                -> p01_inicio.png
+v1.2 · Catálogo (1366)                                              -> p02_catalogo.png
+v1.2 · Sin resultados (E1) con mascota                              -> p02b_sin_resultados.png
+v1.2 · Catálogo cargando (1366)                                     -> p02c_cargando.png
+v1.2 · Catálogo: error del servidor E4 (1366)                       -> p02d_error.png
+v1.2 · Detalle de carta (1366)                                      -> p03_detalle.png
+v1.2 · Detalle: variante sin historial E2 (1366)                    -> p03b_sin_historial.png
+v1.2 · Detalle: precio desactualizado E3 y error de gráfica E4      -> p03c_desactualizado_error.png
+v1.2 · Detalle: cargando historial (1366)                           -> p03d_cargando.png
+v1.2 · Detalle: historial como tabla (1366)                         -> p03e_tabla.png
+v1.2 · Iniciar sesión — foco y error (1366)                         -> p04_login.png
+v1.2 · Crear cuenta (1366)                                          -> p05_registro.png
+v1.2 · Mi colección (1366)                                          -> p06_coleccion.png
+v1.2 · Catálogo (móvil 390)                                         -> m02_catalogo_movil.png
+v1.2 · Detalle de carta (móvil 390)                                 -> m03_detalle_movil.png
+v1.2 · Detalle de carta (tableta 768)                               -> t03_detalle_tableta.png
+v1.2 · Anotaciones de accesibilidad (Detalle)                       -> p07_accesibilidad.png
+
+p04b_login_error.png es de la v1.1: en la v1.2 el estado de error está dentro de p04_login.png.

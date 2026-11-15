@@ -1,0 +1,631 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{csquotes}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc,backgrounds}
+
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{../referencias.bib}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CollectaCard -- Documento de Arquitectura de Software (DAS)}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black,
+    pdftitle={Documento de Arquitectura de Software - CollectaCard}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------- Estilos C4 (notación de Simon Brown) ----------------
+\definecolor{c4person}{HTML}{08427B}
+\definecolor{c4system}{HTML}{1168BD}
+\definecolor{c4container}{HTML}{438DD5}
+\definecolor{c4component}{HTML}{85BBF0}
+\definecolor{c4external}{HTML}{8A8A8A}
+\tikzset{
+  c4/.style={draw, rounded corners=4pt, align=center, text width=#1, inner sep=5pt, font=\footnotesize, line width=0.6pt},
+  c4/.default=3.4cm,
+  person/.style={c4=#1, fill=c4person, text=white, draw=c4person!80!black, rounded corners=12pt},
+  person/.default=3.4cm,
+  system/.style={c4=#1, fill=c4system, text=white, draw=c4system!80!black},
+  system/.default=3.4cm,
+  container/.style={c4=#1, fill=c4container, text=white, draw=c4container!80!black},
+  container/.default=3.4cm,
+  component/.style={c4=#1, fill=c4component, text=black, draw=c4component!70!black},
+  component/.default=3.4cm,
+  external/.style={c4=#1, fill=c4external, text=white, draw=c4external!80!black},
+  external/.default=3.4cm,
+  database/.style={cylinder, shape border rotate=90, aspect=0.18, draw=c4container!80!black, fill=c4container, text=white, align=center, text width=#1, inner sep=4pt, font=\footnotesize, line width=0.6pt},
+  database/.default=3.2cm,
+  boundary/.style={draw, dashed, rounded corners=6pt, inner sep=12pt, line width=0.6pt, gray!70!black},
+  rel/.style={-{Stealth[length=6pt]}, line width=0.6pt, gray!40!black},
+  rlabel/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt, text=black},
+}
+% Etiqueta de elemento C4: \cfour{Nombre}{Tipo}{Descripción}
+\newcommand{\cfour}[3]{\textbf{#1}\\[-1pt]{\scriptsize[#2]}\\[2pt]{\scriptsize #3}}
+
+% ---------------- Estilos ER ----------------
+\tikzset{
+  entity/.style={draw, line width=0.6pt, inner sep=0pt, fill=white, font=\scriptsize},
+  erl/.style={line width=0.6pt},
+  card/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt},
+}
+% Entidad: \entidad{nodo}{posición}{TÍTULO}{filas tabular}
+\newcommand{\entidad}[4]{\node[entity, anchor=north] (#1) at (#2) {%
+  \begin{tabular}{@{\,}l@{\quad}l@{\,}}
+  \rowcolor{c4container!30}\multicolumn{2}{@{}c@{}}{\strut\textbf{#3}}\\
+  \hline
+  #4
+  \end{tabular}};}
+
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.45\textwidth]{logoTec.jpg}\\[0.6cm]
+    {\large \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}} \\[0.3cm]
+    {\large Ingeniería en Computación} \\[0.2cm]
+    {\large Diseño de Software} \\[2cm]
+
+    {\huge \textbf{CollectaCard}} \\[0.5cm]
+    {\Large \textbf{Documento de Arquitectura de Software (DAS)}} \\[0.4cm]
+    {\large Versión 1.1 (corregida)} \\[1.5cm]
+
+    \textbf{Etapa 1: Análisis y Arquitectura del Sistema} \\[2cm]
+
+    Fabián Agüero Monge \\[0.2cm]
+    Jafeth Pérez Mora \\[0.2cm]
+    Kevin Méndez Herrera \\
+
+    \vfill
+    {\large Centro Académico de Alajuela} \\[0.3cm]
+    {\large \today}
+\end{titlepage}
+
+\section*{Control de versiones}
+\addcontentsline{toc}{section}{Control de versiones}
+\begin{longtable}{|L{0.1\textwidth}|L{0.15\textwidth}|L{0.47\textwidth}|L{0.18\textwidth}|}
+    \hline
+    \textbf{Versión} & \textbf{Fecha} & \textbf{Descripción del cambio} & \textbf{Responsable} \\
+    \hline
+    1.0 & 18/10/2026 & Versión entregada en la Etapa 1. & Equipo \\
+    \hline
+    1.1 & 15/11/2026 & Corrección según la retroalimentación: alcance Pokémon TCG; fuente de datos confirmada (API de Pokémon TCG); justificación de arquitectura corregida; diagramas C4 rehechos (contenedor Worker ETL y componente Agente explícitos); modelo de datos con restricciones y diccionario; ETL operativo; agente descriptivo con fórmulas; ADR completos y nuevos ADR-004 y ADR-005; diseño UI/UX corregido y responsivo (prototipo v1.2); repositorio. Detalle en el \emph{Registro de cambios v1.0 $\rightarrow$ v1.1}. & Equipo \\
+    \hline
+\end{longtable}
+
+\tableofcontents
+\newpage
+
+% ==================== 1. INTRODUCCIÓN ====================
+\section{Introducción}
+Este documento describe la arquitectura de \textit{CollectaCard}: su estilo, sus contenedores y componentes (modelo C4 \parencite{c4model}), el modelo de datos, el flujo ETL de actualización de precios, el agente de software, las decisiones de arquitectura (ADR) y el diseño de la interfaz. Toda decisión aquí descrita se deriva del \emph{Documento de visión v1.1} y de la \emph{ERS v1.1}; la columna ``Componentes'' de la matriz de trazabilidad de la ERS usa los identificadores de componentes de la sección~\ref{sec:c4-3}.
+
+\textbf{Alcance arquitectónico.} El sistema cubre solo Pokémon TCG, consulta pública de catálogo y precios, y una colección personal mínima que requiere cuenta. Las consultas de los usuarios se responden siempre desde la base de datos propia; la fuente externa solo la consulta el proceso ETL.
+
+% ==================== 2. ARQUITECTURA ====================
+\section{Arquitectura del sistema}
+
+\subsection{Estilo arquitectónico: monolito modular en capas}
+CollectaCard usa una \textbf{arquitectura en capas implementada como monolito modular} (ADR-001): una capa de presentación (aplicación web en React), una capa de servicios (API REST en Flask, desplegada como una sola unidad con módulos internos separados) y una capa de datos (PostgreSQL administrado por Neon). La actualización de precios se ejecuta como un proceso aparte que reutiliza el mismo código de dominio (ADR-005).
+
+Se eligió frente a microservicios porque, con un equipo de tres personas y un plazo de 9 semanas, separar el backend en servicios independientes agregaría comunicación por red \emph{entre servicios}, despliegues múltiples y fallas parciales que habría que manejar, sin un beneficio que el alcance justifique. Esta elección elimina la latencia y la complejidad entre microservicios, pero \textbf{no} elimina la latencia de red entre el navegador y el servidor: el frontend y el backend se comunican por HTTPS, por lo que el frontend debe manejar tiempos de espera y fallas de red (escenario E4 de RF-09).
+
+\subsection{Componentes, cohesión y acoplamiento}
+Cada módulo del backend agrupa una sola responsabilidad (cohesión alta). Los detalles de cada componente se describen en la sección~\ref{sec:c4-3}.
+
+El acoplamiento bajo es una \textbf{decisión de diseño prevista}, que se verificará en la Etapa 2 con estas reglas comprobables en el código:
+\begin{itemize}
+    \item Los controladores solo llaman servicios; nunca acceden a repositorios ni a la base de datos.
+    \item \sloppy Los servicios dependen de interfaces de repositorio (\texttt{RepositorioCartas}, \texttt{RepositorioPrecios}, \texttt{RepositorioUsuarios}, \texttt{RepositorioColeccion}, \texttt{RepositorioSesiones}), no de SQLAlchemy directamente. Las consultas a la base de datos se concentran en las implementaciones de esos repositorios.
+    \item El ETL depende de la interfaz \texttt{FuenteDePrecios}; la API de Pokémon TCG es una implementación de esa interfaz (RNF-16).
+    \item El frontend solo conoce el contrato de la API REST (rutas y JSON), no la estructura de la base de datos.
+\end{itemize}
+Estas reglas se revisarán con un análisis de importaciones entre paquetes (por ejemplo, \texttt{import-linter}) en la integración continua.
+
+% ==================== 3. C4 ====================
+\section{Diagramas C4}
+
+\subsection{Nivel 1: Diagrama de contexto}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2.2cm]
+  \node[person=5.2cm] (user) {\cfour{Persona usuaria}{Persona}{Visitante o usuario registrado: jugador, coleccionista o revendedor que consulta precios de Pokémon TCG.}};
+  \node[system=5.2cm, below=of user] (cc) {\cfour{CollectaCard}{Sistema de software}{Aplicación web informativa: busca cartas, muestra precio actual, historial y tendencia, y guarda la colección personal.}};
+  \node[external=5.2cm, below=of cc] (api) {\cfour{API de Pokémon TCG}{Sistema externo}{pokemontcg.io. Provee catálogo, imágenes y precios de TCGplayer en USD.}};
+  \draw[rel] (user) -- node[rlabel, right=4pt]{Consulta cartas y gestiona su colección\\{[HTTPS]}} (cc);
+  \draw[rel] (cc) -- node[rlabel, right=4pt]{Descarga catálogo y precios una vez al día\\{[REST/JSON sobre HTTPS]}} (api);
+\end{tikzpicture}
+\caption{C4 nivel 1 -- Contexto. Las imágenes de las cartas se cargan en el navegador desde las URL que entrega la fuente.}
+\label{fig:c4-1}
+\end{figure}
+
+\subsection{Nivel 2: Diagrama de contenedores}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.3cm and 1.5cm]
+  \node[person=3.6cm] (user) {\cfour{Persona usuaria}{Persona}{Usa la aplicación desde un navegador.}};
+  \node[container=3.9cm, below=1.6cm of user] (web) {\cfour{Aplicación web}{Contenedor: React + Vite (SPA)}{Pantallas de búsqueda, detalle, gráfica, cuenta y colección. Archivos estáticos servidos por HTTPS.}};
+  \node[container=3.6cm, right=2.2cm of web] (api) {\cfour{API REST}{Contenedor: Python 3 + Flask}{Lógica de negocio, autenticación, colección y agente de tendencias. Solo lee y escribe en la base de datos propia.}};
+  \node[database=3.2cm, below=1.7cm of api] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL 16, Neon]}\\[2pt]{\scriptsize Catálogo, historial de precios, usuarios, sesiones, colecciones y ejecuciones ETL.}};
+  \node[container=3.6cm, left=2.2cm of db] (etl) {\cfour{Worker ETL}{Contenedor: proceso Python programado}{Ejecutado a diario por el planificador (GitHub Actions). Proceso separado de la API; reutiliza el paquete de dominio.}};
+  \node[external=3.4cm, below=1.6cm of etl] (src) {\cfour{API de Pokémon TCG}{Sistema externo}{Catálogo y precios TCGplayer (USD).}};
+  \node[external=3.0cm, right=2.0cm of src] (gha) {\cfour{Planificador}{GitHub Actions (cron)}{Inicia el worker a las 03:00 UTC y guarda su bitácora.}};
+
+  \begin{scope}[on background layer]
+    \node[boundary, fit=(web)(api)(db)(etl), label={[font=\footnotesize\bfseries, anchor=north west]north west:CollectaCard [sistema]}] {};
+  \end{scope}
+
+  \draw[rel] (user) -- node[rlabel, right, pos=0.3]{Usa [HTTPS]} (web);
+  \draw[rel] (web) -- node[rlabel, above]{Llama} node[rlabel, below]{[JSON/HTTPS]} (api);
+  \draw[rel] (api) -- node[rlabel, right]{Lee y escribe\\{[SQL/TLS]}} (db);
+  \draw[rel] (etl) -- node[rlabel, above]{Escribe catálogo,\\precios y ejecuciones} node[rlabel, below]{[SQL/TLS]} (db);
+  \draw[rel] (etl) -- node[rlabel, left]{Descarga páginas\\{[REST/HTTPS]}} (src);
+  \draw[rel] (gha) -- node[rlabel, right=2pt, pos=0.45]{Ejecuta a diario} (etl);
+\end{tikzpicture}
+\caption{C4 nivel 2 -- Contenedores. La API REST nunca llama a la fuente externa; solo el Worker ETL lo hace.}
+\label{fig:c4-2}
+\end{figure}
+
+\textbf{Despliegue.} La aplicación web se publica como archivos estáticos y la API REST en un servidor de aplicaciones con HTTPS; el proveedor de alojamiento de ambos se decidirá en la Etapa 2 (decisión pendiente, con los requisitos de soportar HTTPS, variables de entorno secretas y un endpoint de salud para RNF-07). La base de datos está en Neon (ADR-003) y el worker se ejecuta en GitHub Actions (ADR-005).
+
+\subsection{Nivel 3: Componentes de la API REST}
+\label{sec:c4-3}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.0cm and 0.6cm]
+  \node[container=3.4cm] (web) {\cfour{Aplicación web}{Contenedor: React}{Consume la API.}};
+  \node[component=4.2cm, below=1.1cm of web] (ctrl) {\cfour{Controladores REST (CTRL)}{Flask Blueprints}{Validan la entrada, verifican la sesión y delegan en los servicios. Incluye \texttt{/salud}.}};
+  \node[component=2.7cm, below left=1.4cm and 0.3cm of ctrl.south] (cat) {\cfour{Catálogo (CAT)}{Módulo Python}{Búsqueda por nombre o número, filtros y detalle.}};
+  \node[component=2.7cm, left=0.6cm of cat] (aut) {\cfour{Autenticación y Sesiones (AUT)}{Módulo Python}{Registro, sesión, bloqueo, Argon2id.}};
+  \node[component=2.7cm, below right=1.4cm and 0.3cm of ctrl.south] (pre) {\cfour{Precios e Historial (PRE)}{Módulo Python}{Precio actual, antigüedad e historial.}};
+  \node[component=2.7cm, right=0.6cm of pre] (col) {\cfour{Colección (COL)}{Módulo Python}{Agregar, modificar, quitar y valor estimado.}};
+  \node[component=3.4cm, below=1.5cm of $(cat.south)!0.5!(pre.south)$] (rep) {\cfour{Repositorios (REP)}{SQLAlchemy 2}{Únicos que ejecutan consultas a la base de datos.}};
+  \node[component=2.7cm] (log) at (aut |- rep) {\cfour{Registro de eventos (LOG)}{logging de Python}{Niveles y enmascaramiento (RNF-09).}};
+  \node[component=2.7cm] (agt) at (col |- rep) {\cfour{Agente Analista de Tendencias (AGT)}{Módulo Python}{Tendencia descriptiva (sección~\ref{sec:agente}).}};
+  \node[database=3.0cm, below=1.1cm of rep] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL, Neon]}};
+
+  \begin{scope}[on background layer]
+    \node[boundary, fit=(ctrl)(aut)(col)(log)(agt)(rep), label={[font=\footnotesize\bfseries, anchor=north west]north west:API REST [contenedor: Flask]}] {};
+  \end{scope}
+
+  \draw[rel] (web) -- node[rlabel, right]{JSON/HTTPS} (ctrl);
+  \foreach \c in {aut,cat,pre,col} \draw[rel] (ctrl.south) -- (\c.north);
+  \draw[rel] (ctrl.east) -| node[rlabel, pos=0.2, above]{GET /tendencia} ([xshift=0.45cm]col.east) |- (agt.east);
+  \draw[rel] (col.west) -- (pre.east);
+  \foreach \c in {aut,cat,pre,col} \draw[rel] (\c.south) -- (rep.north);
+  \draw[rel] (agt.west) -- node[rlabel, above]{historial} (rep.east);
+  \draw[rel, dashed] (aut.south) -- (log.north);
+  \draw[rel] (rep) -- node[rlabel, right]{SQL/TLS} (db);
+\end{tikzpicture}
+\caption{C4 nivel 3 -- Componentes de la API REST. COL consulta a PRE el último precio para calcular el valor de la colección. Todos los componentes escriben en LOG; por legibilidad solo se dibuja la relación de AUT (eventos de seguridad).}
+\label{fig:c4-3}
+\end{figure}
+
+\begin{longtable}{|L{0.25\textwidth}|L{0.68\textwidth}|}
+    \hline
+    \textbf{Componente} & \textbf{Responsabilidad y requisitos} \\
+    \hline
+    \endhead
+    CTRL -- Controladores REST & Rutas \texttt{/api/cartas}, \texttt{/api/cartas/\{id\}}, \texttt{/api/cartas/\{id\}/precios}, \texttt{/api/cartas/\{id\}/tendencia}, \texttt{/api/auth/*}, \texttt{/api/coleccion}, \texttt{/salud}. Validan parámetros (RNF-15), exigen sesión en rutas protegidas (RNF-19) y traducen errores a respuestas sin detalles técnicos (RF-09). \\
+    \hline
+    CAT -- Servicio de Catálogo & RF-01, RF-02, RF-04, RF-05. Búsqueda en el catálogo local con índices por nombre normalizado y por (expansión, número). \\
+    \hline
+    PRE -- Precios e Historial & RF-03, RF-06, RF-07, RF-13. Precio actual con antigüedad (RNF-08) e historial por variante y rango. \\
+    \hline
+    AGT -- Agente Analista de Tendencias & RF-14. Endpoint propio, separado del detalle, para que su cálculo no retrase la carga del precio. Se calcula al vuelo (no se persiste). \\
+    \hline
+    AUT -- Autenticación y Sesiones & RF-10, RF-11, RF-12. Hash Argon2id, sesiones en servidor, bloqueo por intentos, token CSRF. \\
+    \hline
+    COL -- Servicio de Colección & RF-15, RF-16, RF-17. Siempre filtra por el usuario de la sesión (RNF-19). \\
+    \hline
+    REP -- Repositorios & Única capa que conoce SQLAlchemy y el esquema físico. \\
+    \hline
+    LOG -- Registro de eventos & RNF-09. Formato JSON, niveles, enmascaramiento de correos y exclusión de secretos. \\
+    \hline
+\end{longtable}
+
+\subsection{Nivel 3: Componentes del Worker ETL}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.0cm and 0.9cm]
+  \node[external=2.8cm] (gha) {\cfour{Planificador}{GitHub Actions}{cron diario}};
+  \node[component=3.0cm, right=1.2cm of gha] (orq) {\cfour{Orquestador ETL (ETL)}{Módulo Python}{Paginación, límite de tasa, reintentos, reanudación y métricas.}};
+  \node[component=3.0cm, right=1.2cm of orq] (fue) {\cfour{Adaptador de fuente (FUE)}{implementa FuenteDePrecios}{Cliente HTTP de la API de Pokémon TCG.}};
+  \node[external=2.6cm, right=1.0cm of fue] (src) {\cfour{API de Pokémon TCG}{Sistema externo}{}};
+  \node[component=3.0cm, below=1.1cm of orq] (val) {\cfour{Validador y normalizador}{Módulo Python}{Valida precios y los convierte a Decimal en USD.}};
+  \node[component=3.0cm, right=1.2cm of val] (rep) {\cfour{Repositorios (REP)}{SQLAlchemy 2, compartidos}{Upsert de cartas, inserción idempotente de precios, ejecuciones.}};
+  \node[database=2.6cm, right=1.0cm of rep] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL, Neon]}};
+
+  \begin{scope}[on background layer]
+    \node[boundary, fit=(orq)(fue)(val)(rep), label={[font=\footnotesize\bfseries, anchor=north west]north west:Worker ETL [contenedor]}] {};
+  \end{scope}
+  \draw[rel] (gha) -- node[rlabel, above]{inicia} (orq);
+  \draw[rel] (orq) -- node[rlabel, above]{pide página} (fue);
+  \draw[rel] (fue) -- node[rlabel, above]{HTTPS} (src);
+  \draw[rel] (orq) -- (val);
+  \draw[rel] (val) -- node[rlabel, above]{registros} (rep);
+  \draw[rel] (rep) -- node[rlabel, above]{SQL} (db);
+\end{tikzpicture}
+\caption{C4 nivel 3 -- Componentes del Worker ETL.}
+\label{fig:c4-3-etl}
+\end{figure}
+
+% ==================== 4. DATOS ====================
+\begin{landscape}
+\section{Modelo de datos}
+\subsection{Diagrama entidad-relación}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \entidad{usr}{0,0}{USUARIOS}{%
+    \underline{id\_usuario} & bigint PK \\
+    nombre & varchar(40) \\
+    correo & varchar(254) UQ \\
+    password\_hash & text \\
+    intentos\_fallidos & smallint \\
+    bloqueado\_hasta & timestamptz \\
+    creado\_en & timestamptz \\}
+  \entidad{ses}{0,-6.2}{SESIONES}{%
+    \underline{id\_sesion} & bigint PK \\
+    id\_usuario & bigint FK \\
+    token\_hash & char(64) UQ \\
+    csrf\_hash & char(64) \\
+    creada\_en & timestamptz \\
+    ultimo\_uso & timestamptz \\
+    revocada\_en & timestamptz \\}
+  \entidad{col}{7.2,0}{COLECCION\_ITEMS}{%
+    \underline{id\_usuario} & bigint PK, FK \\
+    \underline{id\_carta} & varchar(40) PK, FK \\
+    \underline{variante} & variante PK \\
+    cantidad & int (1--999) \\
+    agregado\_en & timestamptz \\
+    actualizado\_en & timestamptz \\}
+  \entidad{car}{14.4,0}{CARTAS}{%
+    \underline{id\_carta} & varchar(40) PK \\
+    id\_expansion & varchar(20) FK \\
+    numero & varchar(10) \\
+    nombre & varchar(120) \\
+    nombre\_busqueda & varchar(120) \\
+    supertipo & varchar(20) \\
+    subtipos & text[] \\
+    rareza & varchar(40) \\
+    url\_imagen\_peq & text \\
+    url\_imagen\_gde & text \\
+    activa & boolean \\
+    actualizada\_en & timestamptz \\}
+  \entidad{exp}{21.4,0}{EXPANSIONES}{%
+    \underline{id\_expansion} & varchar(20) PK \\
+    nombre & varchar(80) \\
+    serie & varchar(80) \\
+    total\_impreso & smallint \\
+    fecha\_lanzamiento & date \\}
+  \entidad{his}{14.4,-7.4}{HISTORICO\_PRECIOS}{%
+    \underline{id\_precio} & bigint PK \\
+    id\_carta & varchar(40) FK \\
+    variante & variante \\
+    fuente & varchar(20) \\
+    precio\_mercado & numeric(10,2) \\
+    precio\_bajo & numeric(10,2) \\
+    precio\_alto & numeric(10,2) \\
+    moneda & char(3) \\
+    fecha\_fuente & date \\
+    capturado\_en & timestamptz \\
+    id\_ejecucion & bigint FK \\}
+  \entidad{etl}{7.2,-7.4}{EJECUCIONES\_ETL}{%
+    \underline{id\_ejecucion} & bigint PK \\
+    inicio / fin & timestamptz \\
+    estado & varchar(10) \\
+    ultima\_pagina & int \\
+    procesadas & int \\
+    insertadas / omitidas & int \\
+    fallidas & int \\
+    mensaje\_error & text \\}
+
+  % Relaciones (1 a N)
+  \draw[erl] (usr.south) -- node[card, pos=0.12]{1} node[card, pos=0.85]{0..N} node[font=\scriptsize, right, pos=0.5]{tiene} (ses.north);
+  \draw[erl] ([yshift=-0.75cm]usr.north east) -- node[card, pos=0.12]{1} node[card, pos=0.88]{0..N} node[font=\scriptsize, above, pos=0.5]{posee} ([yshift=-0.75cm]col.north west);
+  \draw[erl] ([yshift=-1.05cm]car.north west) -- node[card, pos=0.12]{1} node[card, pos=0.88]{0..N} node[font=\scriptsize, above, pos=0.5]{aparece en} ([yshift=-1.05cm]col.north east);
+  \draw[erl] ([yshift=-0.75cm]exp.north west) -- node[card, pos=0.12]{1} node[card, pos=0.88]{1..N} node[font=\scriptsize, above, pos=0.5]{contiene} ([yshift=-0.75cm]car.north east);
+  \draw[erl] (car.south) -- node[card, pos=0.12]{1} node[card, pos=0.85]{0..N} node[font=\scriptsize, right, pos=0.5]{registra} (his.north);
+  \draw[erl] ([yshift=-0.75cm]etl.north east) -- node[card, pos=0.12]{1} node[card, pos=0.88]{0..N} node[font=\scriptsize, above, pos=0.5]{inserta} ([yshift=-0.75cm]his.north west);
+\end{tikzpicture}}
+\caption{Diagrama entidad-relación. PK = llave primaria (subrayada), FK = llave foránea, UQ = único. \texttt{variante} es un tipo enumerado.}
+\label{fig:er}
+\end{figure}
+
+\end{landscape}
+
+\subsection{Decisiones del modelo}
+\begin{itemize}
+    \item \textbf{Identidad de una carta.} La llave primaria es el identificador de la fuente (por ejemplo, \texttt{base1-4}), que codifica expansión y número. Además se impone la restricción única natural \texttt{UNIQUE(id\_expansion, numero)}, de modo que una reimpresión en otra expansión es otra carta y no colisiona. Como la fuente solo publica cartas en inglés, el idioma no forma parte de la llave; si en el futuro se agregan idiomas, se añadirá a la restricción. Las variantes de impresión no son cartas distintas: se registran en el precio y en la colección.
+    \item \textbf{Colección.} \texttt{COLECCION\_ITEMS} es una entidad asociativa: cada fila es una carta \emph{poseída} en una variante, no una colección completa. Su llave primaria compuesta (\texttt{id\_usuario}, \texttt{id\_carta}, \texttt{variante}) garantiza un único elemento por carta y variante (RF-15). Cada usuario tiene una sola colección implícita. La condición física queda fuera de alcance.
+    \item \textbf{Historial sin duplicados.} \texttt{UNIQUE(id\_carta, variante, fuente, fecha\_fuente)} impide guardar dos veces el mismo precio publicado por la fuente, lo que hace idempotentes los reintentos del ETL.
+    \item \textbf{Conservación del historial.} Las cartas no se borran: si una carta desaparece de la fuente, se marca \texttt{activa = false} y su historial se conserva. Las llaves foráneas hacia \texttt{CARTAS} usan \texttt{ON DELETE RESTRICT}.
+    \item \textbf{Procedencia del precio.} Cada registro guarda la fuente (\texttt{tcgplayer}), la variante, la moneda, la fecha que publica la fuente y el momento de captura.
+    \item \textbf{Sesiones.} Se persisten en \texttt{SESIONES} para poder revocarlas al cerrar sesión (RF-12). Solo se guarda el hash SHA-256 del identificador de sesión y del token CSRF; el valor original solo existe en la cookie del navegador.
+    \item \textbf{Contraseñas.} Solo se guarda el hash Argon2id (formato PHC, que incluye sal y parámetros); nunca la contraseña ni un valor recuperable.
+\end{itemize}
+
+\subsection{Diccionario de datos}
+Convenciones: todas las fechas y horas se almacenan en UTC (\texttt{timestamptz}); los importes usan \texttt{numeric(10,2)} (nunca \texttt{float}); ``Nulo'' indica si el atributo admite valores nulos.
+
+{\small
+\begin{longtable}{|L{0.2\textwidth}|L{0.16\textwidth}|L{0.07\textwidth}|L{0.48\textwidth}|}
+    \hline
+    \textbf{Atributo} & \textbf{Tipo} & \textbf{Nulo} & \textbf{Restricciones y significado} \\
+    \hline
+    \endhead
+    \multicolumn{4}{|l|}{\textbf{USUARIOS}} \\ \hline
+    id\_usuario & bigint & No & PK, identidad generada. \\ \hline
+    nombre & varchar(40) & No & Nombre visible, 2 a 40 caracteres. \\ \hline
+    correo & varchar(254) & No & Único sin distinguir mayúsculas: índice único sobre \texttt{lower(correo)}. Formato de correo validado en la API. \\ \hline
+    password\_hash & text & No & Hash Argon2id en formato PHC (m=19\,MiB, t=2, p=1) \parencite{owasp_password_storage}. \\ \hline
+    intentos\_fallidos & smallint & No & Por defecto 0; se reinicia al iniciar sesión con éxito. \\ \hline
+    bloqueado\_hasta & timestamptz & Sí & Nulo si la cuenta no está bloqueada (RF-10). \\ \hline
+    creado\_en & timestamptz & No & Por defecto \texttt{now()}. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{SESIONES}} \\ \hline
+    id\_sesion & bigint & No & PK. \\ \hline
+    id\_usuario & bigint & No & FK a USUARIOS, \texttt{ON DELETE CASCADE}. \\ \hline
+    token\_hash & char(64) & No & Único. SHA-256 en hexadecimal del identificador de sesión (32 bytes aleatorios). \\ \hline
+    csrf\_hash & char(64) & No & SHA-256 del token CSRF de la sesión. \\ \hline
+    creada\_en, ultimo\_uso & timestamptz & No & La sesión expira si \texttt{now() - ultimo\_uso} supera 30 minutos (RF-12). \\ \hline
+    revocada\_en & timestamptz & Sí & Nulo mientras la sesión es válida. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{EXPANSIONES}} \\ \hline
+    id\_expansion & varchar(20) & No & PK. Identificador de la fuente (\texttt{base1}, \texttt{sv3pt5}). \\ \hline
+    nombre, serie & varchar(80) & No & Por ejemplo, ``Base'' y ``Base''. \\ \hline
+    total\_impreso & smallint & Sí & Total impreso en las cartas (el ``102'' de \texttt{4/102}). \\ \hline
+    fecha\_lanzamiento & date & Sí & Para ordenar resultados. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{CARTAS}} \\ \hline
+    id\_carta & varchar(40) & No & PK. Identificador de la fuente, \texttt{<id\_expansion>-<numero>}. \\ \hline
+    id\_expansion & varchar(20) & No & FK a EXPANSIONES. \texttt{UNIQUE(id\_expansion, numero)}. \\ \hline
+    numero & varchar(10) & No & Número impreso dentro de la expansión; texto porque puede contener letras (\texttt{TG05}, \texttt{SV107}). \\ \hline
+    nombre & varchar(120) & No & Nombre en inglés, como lo publica la fuente. \\ \hline
+    nombre\_busqueda & varchar(120) & No & Nombre en minúsculas y sin tildes, con índice trigram (\texttt{pg\_trgm}) para RF-01. \\ \hline
+    supertipo & varchar(20) & No & \texttt{Pokémon}, \texttt{Trainer} o \texttt{Energy}. \\ \hline
+    subtipos & text[] & Sí & Por ejemplo, \texttt{\{Basic, ex\}}. \\ \hline
+    rareza & varchar(40) & Sí & Algunas cartas promocionales no tienen rareza. \\ \hline
+    url\_imagen\_peq, url\_imagen\_gde & text & Sí & URL de la fuente; si son nulas o fallan, la interfaz muestra un marcador (RF-05). \\ \hline
+    activa & boolean & No & Por defecto \texttt{true}; \texttt{false} si la carta ya no aparece en la fuente. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{HISTORICO\_PRECIOS}} \\ \hline
+    id\_precio & bigint & No & PK, identidad generada. \\ \hline
+    id\_carta & varchar(40) & No & FK a CARTAS, \texttt{ON DELETE RESTRICT}. \\ \hline
+    variante & enum & No & \texttt{normal}, \texttt{holofoil}, \texttt{reverseHolofoil}, \texttt{1stEditionHolofoil}, \texttt{1stEditionNormal} (claves de la fuente) \parencite{pokemontcg_card}. \\ \hline
+    fuente & varchar(20) & No & Por ahora siempre \texttt{tcgplayer}. \\ \hline
+    precio\_mercado & numeric(10,2) & No & Campo \texttt{market} de la fuente. \texttt{CHECK (precio\_mercado > 0)}. \\ \hline
+    precio\_bajo, precio\_alto & numeric(10,2) & Sí & Campos \texttt{low} y \texttt{high} de la fuente, si existen. \\ \hline
+    moneda & char(3) & No & \texttt{CHECK (moneda = 'USD')}. \\ \hline
+    fecha\_fuente & date & No & Campo \texttt{updatedAt} de la fuente. \texttt{UNIQUE(id\_carta, variante, fuente, fecha\_fuente)}. \\ \hline
+    capturado\_en & timestamptz & No & Momento en que el ETL guardó el registro. \\ \hline
+    id\_ejecucion & bigint & No & FK a EJECUCIONES\_ETL. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{COLECCION\_ITEMS}} \\ \hline
+    id\_usuario, id\_carta, variante & --- & No & PK compuesta. FK a USUARIOS (\texttt{CASCADE}) y a CARTAS (\texttt{RESTRICT}). \\ \hline
+    cantidad & int & No & \texttt{CHECK (cantidad BETWEEN 1 AND 999)}. \\ \hline
+    agregado\_en, actualizado\_en & timestamptz & No & Auditoría básica. \\ \hline
+
+    \multicolumn{4}{|l|}{\textbf{EJECUCIONES\_ETL}} \\ \hline
+    id\_ejecucion & bigint & No & PK. \\ \hline
+    inicio, fin & timestamptz & No / Sí & \texttt{fin} es nulo mientras la ejecución está en curso. \\ \hline
+    estado & varchar(10) & No & \texttt{en\_curso}, \texttt{exitosa} o \texttt{fallida}. \\ \hline
+    ultima\_pagina & int & No & Última página confirmada; permite reanudar. \\ \hline
+    procesadas, insertadas, omitidas, fallidas & int & No & Métricas de la ejecución (RNF-17). \\ \hline
+    mensaje\_error & text & Sí & Descripción del error, sin secretos. \\ \hline
+\end{longtable}
+}
+
+% ==================== 5. ETL ====================
+\section{Flujo ETL de actualización de precios}
+\label{sec:etl}
+
+El flujo implementa RF-08 y CU-08. Corre en el contenedor Worker ETL, separado de la API REST (ADR-005).
+
+\subsection{Fuente de datos}
+\begin{itemize}
+    \item \textbf{Fuente}: API de Pokémon TCG v2 (\url{https://api.pokemontcg.io/v2}), seleccionada en el ADR-004 \parencite{pokemontcg_docs}.
+    \item \textbf{Endpoint}: \texttt{GET /v2/cards?page=N\&pageSize=250}. Cada carta incluye expansión, número, rareza, imágenes y el objeto \texttt{tcgplayer} con \texttt{updatedAt} y precios por variante (\texttt{low}, \texttt{mid}, \texttt{high}, \texttt{market}, \texttt{directLow}) en USD \parencite{pokemontcg_card}.
+    \item \textbf{Acceso}: sin clave (no se aceptan registros nuevos). Límites: 1000 solicitudes diarias y 30 por minuto \parencite{pokemontcg_ratelimits}.
+    \item \textbf{Volumen}: el catálogo tiene aproximadamente 20\,000 cartas, es decir, unas 80 páginas de 250: el 8\,\% del límite diario.
+    \item \textbf{Condiciones de uso}: datos e imágenes con atribución visible a la fuente; uso no comercial y sin afiliación (Documento de visión).
+\end{itemize}
+
+\subsection{Etapas}
+\begin{longtable}{|L{0.18\textwidth}|L{0.75\textwidth}|}
+    \hline
+    \textbf{Etapa} & \textbf{Descripción} \\
+    \hline
+    \endhead
+    Planificación & GitHub Actions inicia el worker cada día a las 03:00 UTC. También puede ejecutarse a mano. Si ya hay una ejecución \texttt{en\_curso}, la nueva no inicia. \\
+    \hline
+    Extracción & Pide las páginas en orden, con al menos 2,5 s entre solicitudes (24 por minuto, por debajo del límite de 30). Tiempo de espera por solicitud: 30 s. Ante tiempo agotado, error 5xx o 429, reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s; ante 429 respeta la cabecera \texttt{Retry-After} si existe). \\
+    \hline
+    Transformación & Para cada carta y cada variante con \texttt{market}: convierte el precio a \texttt{Decimal} con 2 decimales (redondeo bancario), fija \texttt{moneda = 'USD'}, \texttt{fuente = 'tcgplayer'}, \texttt{fecha\_fuente = updatedAt}, y genera \texttt{nombre\_busqueda}. \\
+    \hline
+    Validación & Omite (y cuenta como omitido) un precio nulo, no numérico, menor o igual a 0 o mayor a 100\,000 USD; registra el caso con nivel WARNING. Una carta sin identificador, nombre o expansión se cuenta como fallida. \\
+    \hline
+    Carga & \textbf{Una transacción por página}: upsert de expansiones y cartas; inserción de precios con \texttt{ON CONFLICT (id\_carta, variante, fuente, fecha\_fuente) DO NOTHING}; actualización de \texttt{ultima\_pagina} y contadores. Si la transacción falla, se revierte solo esa página. \\
+    \hline
+    Cierre & Marca como \texttt{activa = false} las cartas que no aparecieron en una ejecución completa y exitosa; registra \texttt{fin} y \texttt{estado}. \\
+    \hline
+\end{longtable}
+
+\subsection{Fallas, reanudación e idempotencia}
+\begin{itemize}
+    \item \textbf{Ejecución parcial}: si los reintentos de una página se agotan, la ejecución termina como \texttt{fallida}. Las páginas ya confirmadas \emph{se conservan} (la carga es transaccional por página, no por lote completo); la página fallida no deja datos a medias.
+    \item \textbf{Reanudación}: la siguiente ejecución del mismo día comienza en \texttt{ultima\_pagina + 1}. Una ejecución de un día nuevo comienza desde la página 1.
+    \item \textbf{Sin duplicados}: como la restricción única incluye \texttt{fecha\_fuente}, repetir una página o la ejecución completa no crea registros duplicados. Si la fuente no actualizó un precio (misma \texttt{updatedAt}), no se agrega un registro nuevo.
+    \item \textbf{Datos previos}: una falla nunca borra ni modifica precios anteriores; la interfaz muestra el último precio con su antigüedad (escenario E3 de RF-09).
+\end{itemize}
+
+\subsection{Observabilidad}
+Cada ejecución queda en \texttt{EJECUCIONES\_ETL} con inicio, fin, estado, última página y cartas procesadas, insertadas, omitidas y fallidas. GitHub Actions conserva la bitácora del proceso y notifica al equipo por correo cuando una ejecución falla. El endpoint \texttt{/salud} de la API informa la fecha de la última ejecución exitosa, y RNF-17 se mide con estas tablas.
+
+\subsection{Mapeo de campos}
+{\small
+\begin{longtable}{|L{0.38\textwidth}|L{0.3\textwidth}|L{0.24\textwidth}|}
+    \hline
+    \textbf{Campo de la fuente} & \textbf{Destino} & \textbf{Transformación} \\
+    \hline
+    \endhead
+    \texttt{id} & CARTAS.id\_carta & Ninguna \\ \hline
+    \texttt{set.id}, \texttt{set.name}, \texttt{set.series}, \texttt{set.printedTotal}, \texttt{set.releaseDate} & EXPANSIONES & Fecha \texttt{YYYY/MM/DD} a \texttt{date} \\ \hline
+    \texttt{number}, \texttt{name}, \texttt{supertype}, \texttt{subtypes}, \texttt{rarity} & CARTAS & \texttt{nombre\_busqueda} = minúsculas sin tildes \\ \hline
+    \texttt{images.small}, \texttt{images.large} & CARTAS.\allowbreak{}url\_imagen\_peq/gde & Ninguna \\ \hline
+    \texttt{tcgplayer.prices.<variante>.market / low / high} & HISTORICO\_PRECIOS & \texttt{Decimal}, 2 decimales \\ \hline
+    \texttt{tcgplayer.updatedAt} & HISTORICO\_PRECIOS.\allowbreak{}fecha\_fuente & \texttt{YYYY/MM/DD} a \texttt{date} \\ \hline
+\end{longtable}
+}
+
+% ==================== 6. AGENTE ====================
+\section{Agente de software: Analista de Tendencias}
+\label{sec:agente}
+
+\begin{longtable}{|L{0.2\textwidth}|L{0.73\textwidth}|}
+    \hline
+    \textbf{Elemento} & \textbf{Descripción} \\
+    \hline
+    \endhead
+    Nombre & Agente Analista de Tendencias de CollectaCard (componente AGT). \\ \hline
+    Propósito & Resumir de forma \textbf{descriptiva} cómo cambió el precio de mercado de una carta y variante en un periodo, mostrando los datos usados y sus limitaciones. No predice precios ni recomienda comprar o vender. \\ \hline
+    Rol & Analista descriptivo de datos de precio. \\ \hline
+    Entradas & Registros de HISTORICO\_PRECIOS (\texttt{fecha\_fuente}, \texttt{precio\_mercado}) de una carta y variante dentro del rango solicitado (7, 30, 90 días o todo; RF-13). \\ \hline
+    Herramientas & Módulo \texttt{statistics} de Python y \texttt{Decimal}; consultas mediante \texttt{RepositorioPrecios}. \\ \hline
+    Ejecución & Al vuelo, en el endpoint \texttt{GET /api/cartas/\{id\}/tendencia?variante=\&rango=}, separado del endpoint de precios. El cálculo es lineal sobre a lo sumo unos cientos de registros, por lo que no se persiste; si en el futuro su costo creciera, se calcularía al final del ETL y se guardaría. \\ \hline
+    Salidas & JSON con \texttt{estado} (\texttt{suficiente} o \texttt{insuficiente}), \texttt{clasificacion}, \texttt{variacion\_pct}, \texttt{precio\_inicial}, \texttt{precio\_final}, \texttt{minimo}, \texttt{maximo}, \texttt{volatilidad\_pct}, \texttt{n\_registros}, \texttt{n\_atipicos}, \texttt{desde}, \texttt{hasta}. La interfaz lo muestra como texto y un ícono de flecha (RF-14). \\ \hline
+    Restricciones & Solo calcula si hay al menos 5 registros en días distintos dentro del rango y el registro más reciente tiene a lo sumo 7 días. Con una frecuencia diaria, 5 registros cubren al menos 5 días; en el rango de 7 días exige que falten como máximo 2 días. \\ \hline
+\end{longtable}
+
+\subsection{Cálculo}
+Sea $p_1, \dots, p_n$ la serie de precios del rango ordenada por \texttt{fecha\_fuente}, después de quitar valores atípicos.
+
+\begin{enumerate}
+    \item \textbf{Valores atípicos.} Con los cuartiles $Q_1$ y $Q_3$ y $IQR = Q_3 - Q_1$, se excluye todo precio fuera de $[Q_1 - 3\,IQR,\; Q_3 + 3\,IQR]$. Se informa cuántos se excluyeron (\texttt{n\_atipicos}). Si tras excluirlos quedan menos de 5 registros, el estado es \texttt{insuficiente}.
+    \item \textbf{Precio inicial y final.} Para reducir el efecto de un solo día anómalo, se usan medianas de los extremos:
+    \[ P_{\text{ini}} = \operatorname{mediana}(p_1, p_2, p_3), \qquad P_{\text{fin}} = \operatorname{mediana}(p_{n-2}, p_{n-1}, p_n). \]
+    \item \textbf{Variación porcentual.}
+    \[ V = \frac{P_{\text{fin}} - P_{\text{ini}}}{P_{\text{ini}}} \times 100. \]
+    \item \textbf{Clasificación.} \emph{Al alza} si $V \geq 5$; \emph{a la baja} si $V \leq -5$; \emph{estable} si $-5 < V < 5$. El umbral de 5\,\% evita clasificar como tendencia variaciones pequeñas propias del redondeo y del ruido diario.
+    \item \textbf{Mínimo y máximo} del periodo: $\min(p_i)$ y $\max(p_i)$, con sus fechas.
+    \item \textbf{Volatilidad} (coeficiente de variación):
+    \[ CV = \frac{s}{\bar{p}} \times 100, \qquad \bar{p} = \frac{1}{n}\sum_{i=1}^{n} p_i, \qquad s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(p_i - \bar{p})^2}. \]
+\end{enumerate}
+
+\textbf{Ejemplo de salida en la interfaz}: ``\emph{Al alza: +15,0\,\% en 30 días} (de US\$~12.40 a US\$~14.26; 28 registros; mínimo US\$~12.10, máximo US\$~14.50; volatilidad 5,2\,\%). Indicador descriptivo; no es una recomendación de compra o venta.''
+
+\textbf{Limitaciones informadas al usuario}: el indicador describe el pasado; usa un único mercado (TCGplayer, USD) sin distinguir condición física; y el historial comienza cuando CollectaCard empezó a capturar precios.
+
+\textbf{Validación}: pruebas unitarias (PU-12) con series de precios fijas cuyos resultados se calcularon a mano, incluidos casos con atípicos, con exactamente 4 y 5 registros, con el último registro de hace 8 días y con precios constantes ($CV = 0$, clasificación \emph{estable}).
+
+% ==================== 7. SDD Y ADR ====================
+\section{Spec-Driven Development y decisiones de arquitectura}
+
+\subsection{Enfoque Spec-Driven Development (SDD)}
+Cada decisión de diseño se deriva de una especificación versionada: el Documento de visión fija el alcance; la ERS, los requisitos; el documento de historias y casos de uso, el comportamiento esperado; y este DAS, la solución. La matriz de trazabilidad de la ERS conecta cada requisito (RF-01 a RF-17 y RNF-01 a RNF-19) con su historia, caso de uso, componente, pantalla y prueba. Durante la Etapa 2:
+\begin{itemize}
+    \item Todo cambio de requisito incrementa la versión de la ERS y se anota en su control de versiones, indicando qué requisito cambió y por qué.
+    \item Los documentos, las decisiones (ADR) y las pruebas se versionan en el repositorio Git del proyecto (\url{https://github.com/Nanan0107/CollectaCard}), con ramas por integrante y revisión mediante \emph{pull requests}.
+    \item El estado de cada requisito en la matriz pasa de \emph{Especificado} a \emph{Implementado} y \emph{Verificado} cuando sus pruebas pasan.
+\end{itemize}
+
+\subsection{Architecture Decision Records (ADR)}
+Los ADR siguen el formato de \textcite{nygard_adr}: contexto, alternativas, decisión, estado y consecuencias.
+
+\subsubsection*{ADR-001: Monolito modular en capas}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado (18/10/2026; revisado 15/11/2026).
+    \item[Contexto:] Equipo de tres personas, 9 semanas, presupuesto nulo, alcance acotado (consulta de precios y colección mínima). Se requiere separar responsabilidades para trabajar en paralelo y cumplir RNF-16.
+    \item[Alternativas:] (a) \emph{Microservicios} (catálogo, precios, usuarios): escalado independiente, pero exige varios despliegues, comunicación por red entre servicios y manejo de fallas parciales; costo operativo alto para el equipo. (b) \emph{Monolito sin capas}: el más rápido de iniciar, pero mezcla presentación, lógica y datos, y dificulta las pruebas. (c) \emph{Monolito modular en capas}: un solo despliegue del backend con módulos internos y dependencias en una sola dirección.
+    \item[Decisión:] Opción (c): frontend React, API REST Flask con módulos por responsabilidad y repositorios, y base de datos PostgreSQL. El ETL corre como proceso separado (ADR-005), pero comparte el paquete de dominio.
+    \item[Consecuencias:] \emph{Positivas}: un solo despliegue del backend; pruebas por capa; fronteras claras para dividir el trabajo. \emph{Negativas}: la API escala como una unidad; la disciplina de dependencias depende de revisiones y de una herramienta de verificación de importaciones; la comunicación navegador--servidor sigue expuesta a latencia y fallas de red.
+\end{description}
+
+\subsubsection*{ADR-002: Flask como framework del backend}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado.
+    \item[Contexto:] Se necesita una API REST en Python (lenguaje conocido por todo el equipo y con buenas librerías para el análisis del agente y el ETL).
+    \item[Alternativas:] (a) \emph{Django + DRF}: muy completo (ORM, administración, autenticación), pero impone su estructura y su ORM, y trae más de lo necesario para una API pequeña. (b) \emph{FastAPI}: validación con tipos y documentación OpenAPI automática; el equipo no tiene experiencia con su modelo asíncrono. (c) \emph{Flask}: mínimo y conocido por el equipo; requiere elegir librerías complementarias.
+    \item[Decisión:] Flask 3 con Blueprints por módulo, SQLAlchemy 2 y Alembic (migraciones), Marshmallow para validación y serialización, \texttt{argon2-cffi} para contraseñas y \texttt{pytest} para pruebas. Configuración por variables de entorno (\texttt{DATABASE\_URL}, \texttt{SECRET\_KEY}); los secretos nunca se versionan. Estructura: \texttt{app/controladores}, \texttt{app/servicios}, \texttt{app/repositorios}, \texttt{app/agente}, \texttt{etl/}.
+    \item[Consecuencias:] \emph{Positivas}: curva de aprendizaje baja; libertad para mantener la arquitectura en capas. \emph{Negativas}: la validación, la documentación de la API y la protección CSRF se agregan y configuran a mano; hay que mantener la consistencia entre módulos mediante convenciones.
+\end{description}
+
+\subsubsection*{ADR-003: PostgreSQL administrado en Neon}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado.
+    \item[Contexto:] Datos relacionales con restricciones (llaves, unicidad, \texttt{CHECK}), búsqueda por texto parcial y presupuesto nulo.
+    \item[Alternativas:] (a) \emph{PostgreSQL propio} en un servidor: control total, pero exige administrar respaldos y actualizaciones. (b) \emph{Supabase} (plan gratuito): PostgreSQL con servicios extra que no se necesitan, y pausa los proyectos inactivos. (c) \emph{Neon} (plan gratuito): PostgreSQL administrado, ramas para pruebas y escalado a cero.
+    \item[Decisión:] Neon, plan gratuito, con conexión TLS por la URL de \emph{pooling}. Migraciones con Alembic, ejecutadas en el despliegue. La cadena de conexión se guarda como secreto del host y de GitHub Actions.
+    \item[Límites del plan gratuito] \parencite{neon_plans}: 1 GB de almacenamiento por proyecto; 100 CU-hora al mes; suspensión del cómputo tras 5 minutos sin actividad (arranque en frío en la siguiente consulta); 6 horas de historial para restaurar; sin SLA de disponibilidad.
+    \item[Consecuencias:] \emph{Positivas}: sin costo ni administración; ramas para el ambiente de pruebas. \emph{Negativas y mitigaciones}: (1) \emph{Almacenamiento}: con aprox. 20\,000 cartas y unas 1,5 variantes con precio por carta, el historial crece cerca de 30\,000 filas diarias (unos 3 MB con índices), por lo que 1 GB alcanza para más de 9 meses; se monitorea el tamaño y, si hiciera falta, se agregan precios semanales para los registros de más de 90 días. (2) \emph{Arranque en frío}: la primera consulta tras la inactividad es más lenta; RNF-07 lo cuenta como falla si supera 10 s, y el monitor de salud cada 5 min reduce las suspensiones. (3) \emph{Sin SLA}: la meta de 95\,\% de RNF-07 es del equipo, no del proveedor; si Neon no está disponible, la API responde con el escenario E4. (4) \emph{Respaldo}: además de las 6 h de historial, un flujo semanal de GitHub Actions ejecuta \texttt{pg\_dump} y guarda el respaldo como artefacto privado.
+\end{description}
+
+\subsubsection*{ADR-004: API de Pokémon TCG como fuente de catálogo y precios}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado (nuevo en la versión 1.1).
+    \item[Contexto:] En la versión 1.0 la fuente era ``API externa de precios TCG (ej. TCGplayer API)'', sin confirmar. No se verificó que la API propia de TCGplayer otorgue acceso a un proyecto académico; además, la API de Pokémon TCG ya entrega los precios de TCGplayer.
+    \item[Alternativas:] (a) \emph{API de Pokémon TCG (pokemontcg.io)}: catálogo completo, imágenes y precios de TCGplayer (USD) y Cardmarket (EUR); gratuita; deprecada, sin nuevas claves; uso sin clave limitado a 1000 solicitudes diarias y 30 por minuto; claves existentes vigentes hasta el 1 de marzo de 2027 \parencite{pokemontcg_ratelimits}. (b) \emph{Scrydex} (sucesora recomendada): historial de precios incluido, pero de pago, desde 29 USD por mes \parencite{scrydex_pricing}. (c) \emph{TCGdex}: abierta y gratuita, pero la disponibilidad de precios no está confirmada \parencite{tcgdex}. (d) \emph{Extraer datos de sitios web} (\emph{scraping}): frágil y posiblemente contrario a sus términos de uso.
+    \item[Decisión:] (a), usada sin clave para el periodo del curso, detrás de la interfaz \texttt{FuenteDePrecios} (RNF-16). Se usa solo el precio \texttt{market} de TCGplayer (USD) para no mezclar mercados ni monedas.
+    \item[Consecuencias:] \emph{Positivas}: costo cero; el volumen diario (aprox. 80 solicitudes) cabe en el límite. \emph{Negativas y mitigaciones}: la fuente puede dejar de responder después del 1 de marzo de 2027 o antes; en ese caso el sistema sigue mostrando los últimos precios (E3), y la continuidad requiere un nuevo adaptador (TCGdex si confirma precios, o Scrydex si hay presupuesto). La fuente no entrega historial previo, por lo que el historial empieza con la primera ejecución del ETL. El precio no distingue condición física.
+\end{description}
+
+\subsubsection*{ADR-005: ETL como proceso separado programado en GitHub Actions}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado (nuevo en la versión 1.1).
+    \item[Contexto:] La actualización diaria tarda varios minutos (80 páginas a 24 solicitudes por minuto, unos 4 minutos con reintentos) y no debe competir con las solicitudes de los usuarios. En la versión 1.0 no se especificaba dónde ni cómo se ejecutaba.
+    \item[Alternativas:] (a) \emph{Hilo o planificador dentro de Flask} (APScheduler): sencillo, pero con varios procesos del servidor se ejecutaría varias veces, y se detiene si el host suspende la aplicación. (b) \emph{Cron del proveedor de alojamiento}: depende del proveedor que aún no se ha elegido. (c) \emph{Flujo programado de GitHub Actions}: gratuito, con bitácora, notificación de fallas y ejecución manual.
+    \item[Decisión:] (c). Un flujo con \texttt{schedule: cron '0 3 * * *'} y \texttt{concurrency} para impedir dos ejecuciones simultáneas ejecuta \texttt{python -m etl.actualizar}, que comparte el paquete de dominio y los repositorios con la API.
+    \item[Consecuencias:] \emph{Positivas}: aislamiento total respecto a la API; observabilidad y reintentos manuales gratuitos. \emph{Negativas}: GitHub puede retrasar los flujos programados en horas de alta demanda (aceptable para una actualización diaria) si el repositorio es público, GitHub desactiva los flujos programados tras 60 días sin actividad; si es privado, consume minutos del plan gratuito (unos 150 minutos al mes de los 2000 incluidos).
+\end{description}
+
+% ==================== 8. SEGURIDAD ====================
+\section{Seguridad y fronteras de acceso}
+\begin{itemize}
+    \item \textbf{Transporte}: todo por HTTPS con HSTS (RNF-14). Cifrar el transporte no sustituye la autorización.
+    \item \textbf{Autenticación}: contraseñas con Argon2id; sesiones en servidor revocables; cookie \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Lax}; expiración por 30 minutos de inactividad; bloqueo tras 5 fallos (RF-10 a RF-12).
+    \item \textbf{Autorización}: los endpoints de colección exigen sesión y filtran siempre por \texttt{id\_usuario} de la sesión; un recurso de otro usuario responde 404 para no revelar su existencia (RNF-19). Los endpoints de catálogo, precios y tendencia son públicos y de solo lectura.
+    \item \textbf{CSRF}: las solicitudes \texttt{POST}, \texttt{PATCH} y \texttt{DELETE} exigen el token CSRF de la sesión en una cabecera.
+    \item \textbf{Entradas}: validación en el servidor y consultas parametrizadas (RNF-15).
+    \item \textbf{Bitácoras}: sin contraseñas, hashes, cookies ni tokens; correos enmascarados; retención de 30 días (RNF-09).
+\end{itemize}
+
+% ==================== 9. UI/UX ====================
+\input{seccion_uiux}
+
+\printbibliography[title={Referencias}]
+\end{document}
