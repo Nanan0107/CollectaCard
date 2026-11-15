@@ -1,6 +1,6 @@
 \documentclass{article}
 \usepackage[utf8]{inputenc}
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
 \usepackage{pgfplots}
 \usepackage{geometry}
 \usepackage{graphicx}
@@ -19,7 +19,7 @@
 \usepackage{csquotes}
 
 \usepackage[backend=biber,style=apa]{biblatex}
-\addbibresource{referencias.bib}
+\addbibresource{../referencias.bib}
 
 \geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
 \setlength{\headheight}{13.08pt}
@@ -33,6 +33,7 @@
 \titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
 \pgfplotsset{compat=1.18}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \thispagestyle{empty}
 
@@ -64,13 +65,14 @@
     % --- Título del curso y proyecto ---
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
     \fontsize{16}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
-    \fontsize{14}{17}\selectfont \textbf{Documento de visión}
+    \fontsize{14}{17}\selectfont \textbf{Documento de visión}\\[0.3cm]
+    \fontsize{12}{15}\selectfont Versión 1.1 (corregida)
     
     \vspace{4.0cm}
     
     % --- Estudiantes / Autores ---
     {\fontsize{14}{18}\selectfont 
-    Fabian Agüero Monge\\[0.3cm]
+    Fabián Agüero Monge\\[0.3cm]
     Jafeth Pérez Mora\\[0.3cm]
     Kevin Méndez Herrera}
     
@@ -78,96 +80,161 @@
     
     % --- Pie de página / Ubicación y Fecha ---
     {\fontsize{13}{16}\selectfont 
-    Centro Acádemico de Alajuela\\[0.3cm]
+    Centro Académico de Alajuela\\[0.3cm]
     \today}
     
     \vspace*{0.2cm}
 \end{center}
+
 \newpage
+\section*{Control de versiones}
+\addcontentsline{toc}{section}{Control de versiones}
+\begin{longtable}{|p{0.1\textwidth}|p{0.16\textwidth}|p{0.42\textwidth}|p{0.2\textwidth}|}
+    \hline
+    \textbf{Versión} & \textbf{Fecha} & \textbf{Descripción del cambio} & \textbf{Responsable} \\
+    \hline
+    1.0 & 18/10/2026 & Creación inicial del documento (entrega de la Etapa 1). & Equipo \\
+    \hline
+    1.1 & 15/11/2026 & Corrección según la retroalimentación de la Etapa 1: alcance limitado a Pokémon TCG, producto informativo, definición de precio de mercado, colección personal mínima, fronteras de acceso, elementos fuera de alcance y fuentes técnicas. Detalle en el \emph{Registro de cambios v1.0 $\rightarrow$ v1.1}. & Equipo \\
+    \hline
+\end{longtable}
+
 \tableofcontents
 \newpage
 
 \section{Introducción}
 \subsection{Objetivo}
-Este documento tiene como función definir el alcance y el objetivo de alto nivel del programa a desarrollar para el proyecto, así como una declaración clara del problema y una propuesta de solución.
+Este documento define el alcance y el objetivo de alto nivel de \textit{CollectaCard}, junto con una declaración clara del problema y la solución propuesta. Es la referencia de alcance para el resto de los artefactos: si otro documento contradice lo que aquí se establece, prevalece este documento y la contradicción se registra como defecto.
 
-\subsection{Alcance}
-Este documento servirá como un informe de 5 páginas detallando los siguientes aspectos:
+\subsection{Alcance del documento}
+El documento detalla:
 \begin{itemize}
-  \item Descripción del problema. 
-  \item Solución propuesta. 
-  \item Descripción breve del producto
-  \item Funcionalidades principales del producto.
-  \item Identificación de actores y roles.
-  \item Restricciones del producto
+  \item Descripción del problema y solución propuesta.
+  \item Descripción del producto y sus funcionalidades principales.
+  \item Usuarios identificados y fronteras de acceso (qué requiere cuenta).
+  \item Restricciones del producto y elementos fuera de alcance.
+  \item Criterios de aceptación del producto.
 \end{itemize}
 
-Este documento forma parte del conjunto de artefactos de documentación del proyecto. Los demás aspectos como lo son arquitectura, modelado de datos, requerimientos y el diseño de interfaces se encuentran documentados en sus respectivos documentos complementarios. 
+Forma parte del conjunto de artefactos de la Etapa 1:
+\begin{itemize}
+  \item \textbf{Especificación de Requerimientos de Software (ERS)}: requisitos funcionales y no funcionales, y su trazabilidad.
+  \item \textbf{Historias de usuario y casos de uso}: necesidades de los usuarios y flujos de interacción.
+  \item \textbf{Documento de Arquitectura de Software (DAS)}: arquitectura C4, modelo de datos, flujo ETL, agente, decisiones (ADR) y diseño UI/UX.
+  \item \textbf{Registro de cambios v1.0 $\rightarrow$ v1.1}: correcciones aplicadas tras la revisión.
+\end{itemize}
 
 \subsection{Definiciones}
-
 \begin{itemize}
-  \item TCG: Trading Card Game. Juego de mesa en el que los participantes compiten utilizando mazos personalizados construidos a partir de cartas individuales que se coleccionan, se intercambian y se adquieren.
-  \item Set/Expansión: Conjunto oficial de cartas lanzado de forma simultánea por la compañía editora
-  \item Scalper: Persona que compra bienes de alta demanda o edición limitada (no limitado a los TCG) al precio original para revenderlos posteriormente a un precio muy inflado cuando se agotan.
-  \item Grading: Proceso donde una compañía tercera puntúa una carta según su condición física. Este proceso aumenta o disminuye el valor de mercado de una carta.
-  \item Rotación: Proceso en el que cartas o sets más antiguos dejan de ser legales en el formato competitivo principal. Se realiza para fomentar la estrategia y evitar la dominancia de un mazo por largos periodos de tiempo.
-
+  \item \textbf{TCG} (\textit{Trading Card Game}): juego de mesa en el que los participantes compiten con mazos construidos a partir de cartas individuales que se coleccionan, intercambian y adquieren \parencite{wikipedia_juego_cartas_coleccionables}.
+  \item \textbf{Pokémon TCG}: el único TCG que cubre CollectaCard en esta versión.
+  \item \textbf{Expansión (set)}: conjunto oficial de cartas lanzado de forma simultánea por la compañía editora. Cada carta tiene un número dentro de su expansión.
+  \item \textbf{Número de carta}: número impreso que identifica una carta dentro de su expansión (por ejemplo, \texttt{4/102}). Por sí solo no es único: dos expansiones pueden tener una carta número 4. La carta se identifica con la pareja \emph{expansión + número}.
+  \item \textbf{Variante de impresión}: acabado con el que se imprimió una carta (normal, holográfica, reverso holográfico, primera edición). Cada variante tiene un precio distinto.
+  \item \textbf{Precio de mercado}: en CollectaCard, el valor \texttt{market} que TCGplayer publica para una variante concreta de una carta, en dólares estadounidenses (USD), obtenido a través de la API de Pokémon TCG \parencite{pokemontcg_card}. Es una referencia calculada a partir de ventas recientes en ese mercado; no distingue condición física, idioma ni costos de envío, y no representa el precio en otros mercados ni en otros países.
+  \item \textbf{Fuente de precios}: proveedor del que proviene un precio (en esta versión, TCGplayer vía la API de Pokémon TCG). Cada precio mostrado indica su fuente y su fecha.
+  \item \textbf{Colección personal}: lista privada de cartas (con variante y cantidad) que un usuario registrado declara poseer, para estimar su valor total.
+  \item \textbf{Tendencia}: resumen descriptivo de cómo cambió el precio de una carta en un periodo (variación porcentual, mínimo, máximo y volatilidad). No es una predicción ni una recomendación.
+  \item \textbf{Scalper}: persona que compra bienes de alta demanda o edición limitada al precio original para revenderlos a un precio muy superior cuando se agotan \parencite{cambridge_scalper}.
+  \item \textbf{Grading}: proceso en el que una compañía externa califica la condición física de una carta, lo que modifica su valor de mercado \parencite{tcgplayer_card_conditioning}.
+  \item \textbf{Rotación}: proceso en el que cartas o expansiones antiguas dejan de ser legales en el formato competitivo principal.
 \end{itemize}
 
 \section{Contexto}
 \subsection{Definición del problema}
-Los jugadores y coleccionistas de TCG enfrentan dificultades al intentar tomar decisiones informadas de compra y venta, ya que los precios de las cartas fluctúan constantemente según factores como la demanda competitiva, las rotaciones de formato, las nuevas expansiones y la escasez. Aunque se puedan revisar manualmente los precios de una carta en plataformas como Ebay o Facebook Marketplace, el acceso al historial de precios de una carta suele ser limitado o disperso entre las mismas, lo que obliga a los usuarios a comparar datos manualmente y a basarse en la intuición. Esta falta de visibilidad sobre las tendencias de mercado provoca que los usuarios compren cartas a precios inflados, vendan a destiempo o pierdan oportunidades de inversión. 
+Los jugadores y coleccionistas de Pokémon TCG tienen dificultades para tomar decisiones informadas de compra y venta, porque los precios de las cartas fluctúan constantemente según la demanda competitiva, las rotaciones de formato, las nuevas expansiones y la escasez. Aunque se puede revisar manualmente el precio de una carta en plataformas como eBay o Facebook Marketplace, el historial de precios suele ser limitado o estar disperso entre ellas, lo que obliga a comparar datos a mano y a guiarse por la intuición. Esta falta de visibilidad sobre la evolución de los precios lleva a los usuarios a comprar cartas a precios inflados, vender en un mal momento o perder oportunidades.
+
 \subsection{Solución propuesta}
-Basándose en el problema anterior, se propone desarrollar una aplicación que centralice la consulta de precios actuales e históricos de cartas de distintos TCG, presentando la información de forma clara y accesible para facilitar el análisis y la toma de decisiones.
+Se propone desarrollar una aplicación web que centralice la consulta del precio actual y del historial de precios de las cartas de Pokémon TCG, indicando siempre la fuente, la variante y la fecha de cada precio, y presentando la información de forma clara y accesible para facilitar el análisis.
 
 \section{Visión del producto}
 \subsection{Descripción del producto}
-CollectaCard es una aplicación web para fans de los TCG que podrá ser accesible desde el navegador sin necesidad de descarga.
+CollectaCard es una aplicación web \textbf{informativa} para personas interesadas en Pokémon TCG, accesible desde el navegador sin necesidad de instalación. Muestra datos de precios y su evolución; \textbf{no} compra, vende ni intermedia cartas, \textbf{no} recomienda comprar o vender y \textbf{no} se monetiza.
+
 \subsection{Funcionalidades principales}
-La aplicación tiene como funcionalidad principal ofrecer un buscador para cartas TCG que permita ver el precio histórico  de mercado y los detalles de cada una de estas. El usuario podrá buscar la carta por medio del nombre del personaje en la carta o por su número de serie y de esta manera facilitar la compra/venta de la misma. Como funcionalidad añadida, el usuario podrá registrar su colección de cartas para así facilitar su visualización y monitorear el valor de las mismas.
+\begin{enumerate}
+  \item \textbf{Búsqueda de cartas} por nombre o por número de carta, con filtros por expansión, rareza y tipo.
+  \item \textbf{Detalle de la carta}: imagen, expansión, número, rareza, tipo y variantes disponibles.
+  \item \textbf{Precio actual} de la variante seleccionada, con fuente, moneda (USD) y fecha de actualización; si el dato tiene más de 24 horas, se indica su antigüedad.
+  \item \textbf{Historial de precios} en una gráfica con rangos de tiempo seleccionables y una tabla equivalente.
+  \item \textbf{Indicador de tendencia} (agente analista): resumen descriptivo de la variación del precio en el periodo, con los datos usados para calcularlo.
+  \item \textbf{Colección personal mínima} (requiere cuenta): agregar o quitar cartas, indicar la variante y la cantidad, y ver el valor total estimado según el último precio disponible.
+  \item \textbf{Cuenta de usuario}: registro, inicio y cierre de sesión.
+\end{enumerate}
+
 \subsection{Usuarios identificados}
-Para la aplicación se identificaron 3 tipos de usuarios principales:
+Se identificaron tres perfiles de usuario. Son perfiles de uso, no roles con permisos distintos: todos usan el producto con fines informativos.
 \begin{itemize}
-  \item Jugadores del TCG: Personas que juegan al TCG de forma casual o competitiva. Acceden a la aplicación para consultar precios de cartas que piensan incluir en sus mazos o para revisar la disponibilidad de cartas altamente demandadas debido a las rotaciones del formato competitivo.
-  \item Coleccionistas: Personas que no juegan al TCG pero coleccionan cartas de este. Acceden a la aplicación para consultar precios de cartas de interés ya sea por la salida de un nuevo set, favoritismo hacia un personaje o popularidad de una carta.
-  \item Revendedores: Pequeños negocios o personas que compran sets y cartas para revenderlas. Acceden a la aplicación para realizar intercambios, verificar el valor de cartas que lograron obtener en un set o para revisar si es buen tiempo para publicar un producto.
+  \item \textbf{Jugadores}: personas que juegan Pokémon TCG de forma casual o competitiva. Consultan precios de cartas que piensan incluir en sus mazos o de cartas muy demandadas por las rotaciones.
+  \item \textbf{Coleccionistas}: personas que coleccionan cartas sin necesariamente jugar. Consultan precios por la salida de una expansión, por un personaje favorito o por la popularidad de una carta, y llevan el registro de su colección.
+  \item \textbf{Revendedores}: pequeños negocios o personas que compran y revenden cartas. Usan CollectaCard \emph{como fuente de información} para conocer el valor de referencia de una carta; las transacciones ocurren fuera de la aplicación.
 \end{itemize}
-Se definió un criterio de éxito en común para los tres usuarios: Encontrar la carta que estaban buscando y revisar su valor de mercado.
+
+Criterio de éxito común a los tres perfiles: encontrar la carta buscada y conocer su precio de mercado y su evolución.
+
+\subsection{Fronteras de acceso}
+\begin{longtable}{|p{0.45\textwidth}|p{0.18\textwidth}|p{0.25\textwidth}|}
+    \hline
+    \textbf{Funcionalidad} & \textbf{¿Requiere cuenta?} & \textbf{Justificación} \\
+    \hline
+    Búsqueda, filtros, detalle, precio actual, historial y tendencia & No & Información pública de mercado; no involucra datos personales. \\
+    \hline
+    Registro, inicio y cierre de sesión & No / Sí & El registro y el inicio de sesión son públicos; cerrar sesión requiere una sesión activa. \\
+    \hline
+    Colección personal (consultar, agregar, modificar, quitar) & Sí & Contiene datos del usuario; cada persona solo puede ver y modificar su propia colección. \\
+    \hline
+\end{longtable}
+
 \subsection{Restricciones}
-Para el desarrollo de la aplicación se identificaron las siguientes restricciones:\\[0.2cm]
-Restricciones técnicas:
+\textbf{Restricciones técnicas}
 \begin{itemize}
-  \item El sistema debe ser una aplicación web accesible desde navegadores modernos sin requerir instalación. 
-  \item La aplicación dependerá de fuentes externas para mostrar el precio y la información de las cartas por lo que su alcance estará sujeto a las fuentes.
+  \item El sistema debe ser una aplicación web accesible desde navegadores modernos sin requerir instalación.
+  \item El catálogo y los precios provienen de la API de Pokémon TCG (\url{https://pokemontcg.io}) \parencite{pokemontcg_docs}. El alcance del catálogo está sujeto a lo que esa fuente publique.
+  \item La API de Pokémon TCG está deprecada: no acepta nuevas cuentas y sus responsables indican que las claves existentes funcionarán hasta el 1 de marzo de 2027 \parencite{pokemontcg_ratelimits}. El proyecto la usa sin clave (1000 solicitudes diarias, 30 por minuto) y aísla la fuente detrás de una interfaz para poder sustituirla (ver ADR-004 en el DAS).
 \end{itemize}
-Restricciones de datos:
+
+\textbf{Restricciones de datos}
 \begin{itemize}
-  \item Algunas cartas pueden tener información incompleta.
-  \item Los precios se mostrarán únicamente en dólares sin conversión en tiempo real.
+  \item Algunas cartas pueden no tener precio o tener información incompleta; el sistema lo indica en lugar de mostrar un valor vacío.
+  \item Los precios se muestran únicamente en dólares estadounidenses (USD), sin conversión de moneda.
+  \item La fuente publica las cartas en inglés; el sistema no maneja variantes por idioma.
+  \item El historial comienza el día en que el sistema empieza a capturar precios: la fuente solo entrega el precio vigente, no el historial anterior.
 \end{itemize}
-Restricciones legales:
+
+\textbf{Restricciones legales}
 \begin{itemize}
-  \item Este proyecto es independiente y no está afiliado a ninguna empresa creadora de los TCG por lo que la app no tendrá fines comerciales.
+  \item El proyecto es académico e independiente, sin afiliación con Nintendo, The Pokémon Company, TCGplayer ni los responsables de la API. La interfaz muestra un aviso de no afiliación.
+  \item El producto no tiene fines comerciales: no se monetiza (sin anuncios, suscripciones ni comisiones) y no permite comprar, vender ni intercambiar cartas.
+  \item El producto no ofrece asesoría financiera. El indicador de tendencia es descriptivo y lo indica explícitamente.
+  \item Las imágenes y los datos de las cartas se usan según los términos de la fuente y con atribución visible.
 \end{itemize}
-Restricciones de tiempo y recursos:
+
+\textbf{Restricciones de tiempo y recursos}
 \begin{itemize}
-  \item El presupuesto es nulo por lo que el equipo priorizará APIs gratuitas.
-  \item Debido al tiempo, solo se soportará las franquicia de Pokémon
+  \item El presupuesto es nulo, por lo que se usan servicios gratuitos (API sin clave, plan gratuito de base de datos).
+  \item Por tiempo, solo se soporta la franquicia Pokémon TCG.
+\end{itemize}
+
+\subsection{Fuera de alcance}
+Para evitar ambigüedades, en esta versión \textbf{no} se incluye:
+\begin{itemize}
+  \item Otros TCG (Magic: The Gathering, Yu-Gi-Oh!, etc.). La arquitectura permite agregarlos en el futuro, pero no forman parte del producto.
+  \item Precios por condición física, \textit{grading} o idioma.
+  \item Conversión de moneda o selección de moneda por el usuario.
+  \item Compraventa, intercambio, mensajería entre usuarios o enlaces de afiliado.
+  \item Recomendaciones de compra o venta.
+  \item Recuperación de contraseña por correo, colecciones compartidas o públicas, y registro de la condición física de las cartas de la colección.
 \end{itemize}
 
 \subsection{Criterios de aceptación del producto}
-Los criterios de aceptación que deberán cumplirse para que el producto se considere terminado son los siguientes: 
-
+El producto se considera terminado cuando:
 \begin{itemize}
-    \item Los requisitos funcionales aprobados deberán superar sus pruebas.
-    \item Los requisitos no funcionales deberán verificarse mediante las
-    métricas establecidas.
-    \item No deberán existir defectos críticos pendientes de resolución,
-    según los criterios acordados.
-    \item Los interesados deberán revisar y aprobar los resultados.
+    \item Los requisitos funcionales aprobados en la ERS superan sus pruebas asociadas.
+    \item Los requisitos no funcionales se verifican con las métricas y condiciones de medición definidas en la ERS.
+    \item No hay defectos críticos pendientes (un defecto es crítico si impide buscar una carta, ver su precio o proteger los datos de una cuenta).
+    \item La profesora (cliente) revisa y aprueba los resultados.
 \end{itemize}
-\nocite{*}
-\printbibliography
+
+\printbibliography[title={Referencias}]
 
 \end{document}

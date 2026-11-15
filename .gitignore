@@ -1,0 +1,18 @@
+# Archivos auxiliares de LaTeX (se regeneran al compilar)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# Material local de agentes
+.agents/
+.sober/

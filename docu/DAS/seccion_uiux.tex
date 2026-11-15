@@ -1,0 +1,110 @@
+% ==================== DISEÑO UI/UX (v1.2 vigente) ====================
+% Figura de mockup: si el PNG aún no se exportó desde Figma, muestra un recuadro
+% con el nombre del frame en lugar de romper la compilación.
+\newcommand{\mockup}[3]{%
+\begin{figure}[H]
+  \centering
+  \IfFileExists{mockups/#1.png}%
+    {\includegraphics[width=#2,keepaspectratio,height=0.62\textheight]{mockups/#1.png}}%
+    {\fbox{\parbox{0.8\textwidth}{\centering\vspace{1.5cm}\textbf{Pendiente de exportar desde Figma}\\\texttt{mockups/\detokenize{#1}.png}\vspace{1.5cm}}}}
+  \caption{#3}
+\end{figure}}
+
+\section{Diseño UI/UX}
+
+El prototipo está en Figma, archivo \emph{CollectaCard -- Mockup}. El diseño \textbf{vigente es la versión 1.2}, en la sección ``Pantallas v1.2 (estilo vigente)'' de la página \emph{Pantallas v1.1 (corregidas)}; sus componentes, estilos de texto (\texttt{v1.2/\ldots}) y variables de espaciado están en la misma sección. Se conservan como referencia la versión 1.1 (misma página) y la versión 1.0 evaluada (página \emph{Pantallas v1.0 (entregada)}).
+
+\textbf{Evolución.} La v1.1 corrigió las observaciones de la revisión sobre la estructura de la v1.0. La v1.2 hace una limpieza de diseño (una sola navegación, menos cajas, sistema de estilos, estados de interacción, imagen real de la carta) y recupera la personalidad de la v1.0 de forma moderada (azul y amarillo de la marca, bordes oscuros con sombra dura, mascotas del equipo, colores por tipo).
+
+\textbf{Prototipo interactivo.} Las pantallas v1.2 están conectadas (45 interacciones) y el archivo tiene cuatro puntos de inicio para la opción ``Presentar'' de Figma: \emph{Flujo principal (escritorio)} (inicio \textrightarrow{} búsqueda \textrightarrow{} detalle \textrightarrow{} tabla \textrightarrow{} inicio de sesión \textrightarrow{} colección), \emph{Estados de error y carga}, \emph{Detalle: precio desactualizado y reintento} y \emph{Flujo móvil (390)}. Los estados de carga avanzan solos tras 1,5 s.
+
+\textbf{Acceso para evaluación.} El archivo se comparte con permiso ``Cualquiera con el enlace puede ver''. Como respaldo, para que no sea necesario crear una cuenta de Figma, la entrega incluye un PDF con todas las pantallas exportadas y un video corto del flujo búsqueda \textrightarrow{} detalle \textrightarrow{} colección.
+
+\subsection{Principios de diseño aplicados}
+\begin{itemize}
+    \item \textbf{Jerarquía}: la carta y su precio son el foco. Una sola barra de navegación (azul, con el logo); los filtros son una columna propia del catálogo; se evitan cajas dentro de cajas y la jerarquía se logra con tipografía y espacio.
+    \item \textbf{Imagen real de la carta}: el prototipo reserva el espacio de la imagen escaneada que entrega la API (proporción 63\,$\times$\,88) con un relleno neutro, porque en la aplicación la imagen real aporta el color; incluye estados de carga y ``sin imagen'' (visible en el catálogo). No se recrea el arte de las cartas.
+    \item \textbf{Personalidad con moderación}: bordes oscuros y sombra dura de 3\,px (estilo ``sticker'') solo en elementos destacados; vitrina clara para la carta en el detalle (superficie blanca con borde fino, sombra pequeña, trama tenue y un destello amarillo), neutra para que resalte cualquier carta real sea cual sea su borde; bandas crema con trama de puntos al 10\,\%; mascotas del equipo (Squirtle, Psyduck) solo en login, colección y estado vacío. Las decoraciones son \texttt{aria-hidden} y las mascotas usan \texttt{alt=\textquotedbl{}\textquotedbl{}}.
+    \item \textbf{Colores por tipo}: etiquetas de tipo (Agua, Fuego, Psíquico, Eléctrico\ldots) con fondo suave y texto oscuro; aportan color y son un dato real de la API (campo \texttt{types}).
+    \item \textbf{Estados en contexto}: los avisos aparecen dentro de la sección afectada, conservan la búsqueda y ofrecen una acción útil. Se eliminaron los modales con ``ACEPTAR''.
+    \item \textbf{Precio con procedencia}: todo precio se muestra como \texttt{US\$ 14.26} (RNF-12) con fuente, variante y fecha, y con aviso de antigüedad si supera 24 horas (RNF-08).
+    \item \textbf{Estados de interacción}: botones (normal, hover, foco, deshabilitado), campos (normal, foco, error con mensaje) y tarjetas con foco. Foco visible: anillo azul de 3\,px separado por 2\,px blancos.
+    \item \textbf{Información no solo por color}: la tendencia usa ícono y texto; el rango activo usa color y peso tipográfico; el enlace activo de la navegación se marca con una barra amarilla además del color.
+\end{itemize}
+
+\subsection{Paleta y contraste}
+Relaciones de contraste calculadas con la fórmula de luminancia relativa de WCAG 2.2 \parencite{wcag22}. Mínimo exigido: 4.5:1 para texto normal (RNF-18).
+
+\begin{longtable}{|L{0.42\textwidth}|L{0.32\textwidth}|L{0.14\textwidth}|}
+    \hline
+    \textbf{Uso} & \textbf{Texto / fondo} & \textbf{Contraste} \\
+    \hline
+    \endhead
+    Texto principal sobre fondo general & \texttt{\#111111} / \texttt{\#FBF8F2} & 17.8:1 \\ \hline
+    Texto secundario sobre fondo general & \texttt{\#4B5563} / \texttt{\#FBF8F2} & 7.1:1 \\ \hline
+    Texto sobre bandas crema & \texttt{\#111111} / \texttt{\#FAEEC3} & 16.3:1 \\ \hline
+    Texto secundario sobre blanco & \texttt{\#4B5563} / \texttt{\#FFFFFF} & 7.6:1 \\ \hline
+    Texto secundario sobre crema & \texttt{\#4B5563} / \texttt{\#FAEEC3} & 6.5:1 \\ \hline
+    Navegación y botón primario & \texttt{\#FFFFFF} / \texttt{\#1E55BB} & 6.8:1 \\ \hline
+    Enlaces de la navegación (activo con barra amarilla) & \texttt{\#FFFFFF} / \texttt{\#1E55BB} & 6.8:1 \\ \hline
+    Botón secundario y rango activo (amarillo) & \texttt{\#111111} / \texttt{\#FFCC01} & 12.5:1 \\ \hline
+    Etiquetas de tipo (Agua / Fuego / Psíquico / Eléctrico) & \texttt{\#111111} / \texttt{\#DCEBF6}, \texttt{\#FCE1D7}, \texttt{\#ECE3F7}, \texttt{\#FBF0BC} & 15.2:1 o más \\ \hline
+    Tendencia al alza & \texttt{\#1A7F37} / \texttt{\#FFFFFF} & 5.1:1 \\ \hline
+    Tendencia a la baja, errores y ``Quitar'' & \texttt{\#BD2641} / \texttt{\#FFFFFF} & 6.0:1 \\ \hline
+    Aviso de error & \texttt{\#BD2641} / \texttt{\#FDECEF} & 5.2:1 \\ \hline
+\end{longtable}
+
+En la versión 1.0, el texto pequeño de las cartas usaba negro al 60\,\% de opacidad sobre crema y los paneles laterales eran amarillos con texto pequeño; ambos se corrigieron.
+
+\subsection{Pantallas de escritorio (1366 px)}
+
+\mockup{p01_inicio}{0.75\textwidth}{P-01 Inicio: portada crema con buscador principal y sugerencias, cartas consultadas recientemente y pie con aviso de no afiliación y atribución de la fuente.}
+\mockup{p02_catalogo}{0.75\textwidth}{P-02 Catálogo (RF-01, RF-02, RF-04): banda de resultados, filtros en columna, orden y tarjetas con imagen de la carta, tipo, expansión, número, rareza y precio en USD; una tarjeta muestra el respaldo ``sin imagen'' y otra el foco visible.}
+\mockup{p02b_sin_resultados}{0.75\textwidth}{P-02b Sin resultados (RF-09, E1): estado vacío con la mascota del equipo, sugerencia de corrección y opción de limpiar filtros; se conserva la búsqueda.}
+\mockup{p02c_cargando}{0.75\textwidth}{P-02c Catálogo cargando: tarjetas esqueleto y estado textual anunciado con \texttt{aria-live}.}
+\mockup{p02d_error}{0.75\textwidth}{P-02d Error del servidor (RF-09, E4): aviso de error con ``Reintentar''; la navegación y los filtros siguen disponibles.}
+\mockup{p03_detalle}{0.8\textwidth}{P-03 Detalle de carta (RF-03, RF-05 a RF-07, RF-13 a RF-15): carta en vitrina clara, tipo, precio con fuente y fecha, selector de variante, botón de colección, selector de rango, gráfica rotulada, enlace a tabla e indicador de tendencia del agente.}
+\mockup{p03b_sin_historial}{0.8\textwidth}{P-03b Variante sin historial (E2): mensaje en el área de la gráfica y tendencia con datos insuficientes; el resto del detalle se mantiene.}
+\mockup{p03c_desactualizado_error}{0.8\textwidth}{P-03c Precio desactualizado (E3) y error de la gráfica (E4): aviso de antigüedad junto al precio y error con ``Reintentar'' solo en la gráfica.}
+\mockup{p03d_cargando}{0.8\textwidth}{P-03d Cargando historial: indicador con texto; la tendencia se carga por separado.}
+\mockup{p03e_tabla}{0.8\textwidth}{P-03e Historial como tabla (RNF-18): alternativa equivalente a la gráfica.}
+\mockup{p04_login}{0.75\textwidth}{P-04 Iniciar sesión (RF-10) con un campo en foco y otro con error: foco visible, mensaje de error asociado al campo y aclaración de que buscar no requiere cuenta; sin recuperación de contraseña (fuera de alcance).}
+\mockup{p05_registro}{0.75\textwidth}{P-05 Crear cuenta (RF-11): nombre visible, correo, contraseña con su regla y confirmación.}
+\mockup{p06_coleccion}{0.8\textwidth}{P-06 Mi colección (RF-15 a RF-17): total estimado destacado, cantidad editable, último precio con fecha (aviso si es antiguo), valor por elemento y elementos sin precio excluidos del total.}
+
+\subsection{Diseño responsivo (RNF-11)}
+Puntos de quiebre: \textbf{$<$ 768 px} (móvil: menú colapsado, buscador a todo el ancho, filtros en un botón con contador, resultados como lista con miniatura para mantener el texto legible, detalle en una columna, gráfica compacta con texto de al menos 12 px); \textbf{768--1199 px} (tableta: navegación compacta, carta e información lado a lado, gráfica a ancho completo); \textbf{$\geq$ 1200 px} (escritorio: navegación superior y columna de filtros en el catálogo).
+
+\mockup{m02_catalogo_movil}{0.4\textwidth}{M-02 Catálogo en móvil (390 px).}
+\mockup{m03_detalle_movil}{0.3\textwidth}{M-03 Detalle en móvil (390 px).}
+\mockup{t03_detalle_tableta}{0.6\textwidth}{T-03 Detalle en tableta (768 px).}
+
+\subsection{Accesibilidad: qué demuestra el prototipo y qué se verificará}
+La pantalla anotada (figura siguiente) documenta el orden de tabulación, el rol y el nombre accesible previstos para cada elemento del detalle. Aun así, un prototipo de Figma no demuestra la accesibilidad del producto (la lectura de pantalla de Figma describe el lienzo, no la aplicación). El prototipo fija las decisiones de diseño (contraste medido, texto además de color, tabla equivalente a la gráfica, mensajes de estado), y la accesibilidad de la aplicación se verificará en la Etapa 2 con:
+\begin{itemize}
+    \item \textbf{PA-01}: axe DevTools en cada pantalla, sin violaciones críticas ni serias.
+    \item \textbf{PA-02}: prueba manual con teclado (orden de foco: buscador \textrightarrow{} filtros \textrightarrow{} resultados; foco visible de 3 px en azul) y con lector de pantalla NVDA en Firefox, recorriendo CU-01 a CU-07.
+    \item \textbf{Marcado previsto}: \texttt{<label>} en todos los campos; \texttt{alt} en las imágenes de carta con nombre, expansión y número; selector de rango como \texttt{radiogroup}; gráfica con \texttt{role=\textquotedbl{}img\textquotedbl{}} y \texttt{aria-describedby} apuntando al resumen de tendencia; tabla con \texttt{<caption>}; avisos con \texttt{role=\textquotedbl{}status\textquotedbl{}} (información) o \texttt{role=\textquotedbl{}alert\textquotedbl{}} (error).
+\end{itemize}
+
+\mockup{p07_accesibilidad}{\textwidth}{P-07 Anotaciones de accesibilidad del detalle: orden de tabulación (rojo: enfocable; gris: región anunciada), rol y nombre accesible de cada elemento.}
+
+\subsection{Imágenes y contenido de las cartas}
+El prototipo reserva el espacio de la imagen de cada carta (componente ``Imagen de carta'') en lugar de recrear su arte. En la aplicación, la imagen proviene de la URL que entrega la API de Pokémon TCG (\texttt{images.small} y \texttt{images.large}) y se muestra con atribución visible. Si la URL no existe o falla, se usa la variante ``Sin imagen'' del componente, con el nombre y el número (RF-05). El proyecto no está afiliado a los titulares de la marca, como indica el pie de página.
+
+\subsection{Integración de skills de UI/UX}
+\begin{longtable}{|L{0.2\textwidth}|L{0.73\textwidth}|}
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Skill: diseño responsivo y accesibilidad visual}} \\ \hline
+    Propósito & Mantener legibles el precio, la gráfica y los formularios en móvil, tableta y escritorio, con contraste suficiente (RNF-11, RNF-12, RNF-18). \\ \hline
+    Entrada & Pantallas P-01 a P-06 y componentes de precio, gráfica y tendencia. \\ \hline
+    Salida & Puntos de quiebre, tabla de contraste, gráfica compacta y tabla equivalente. \\ \hline
+    Integración & Capa de presentación (React): CSS con \emph{media queries} y tokens de color. \\ \hline
+    Evidencia & Frames M-02, M-03 y T-03; estados de foco en P-04; tabla de contraste de esta sección; pruebas PA-01 y PA-02. \\ \hline
+    \multicolumn{2}{|l|}{\textbf{Skill: prevención y manejo de errores}} \\ \hline
+    Propósito & Que el usuario entienda qué pasó y qué hacer, sin perder su búsqueda (RF-09, RNF-05). \\ \hline
+    Entrada & Escenarios E1 a E4 de RF-09. \\ \hline
+    Salida & Componente ``Aviso en línea'' (Info, Error, Antigüedad) y estados de cada sección. \\ \hline
+    Integración & Componentes de React por sección; cada solicitud a la API maneja su propio estado de carga y error. \\ \hline
+    Evidencia & Frames P-02b, P-02d, P-03b, P-03c y P-04. \\ \hline
+\end{longtable}
