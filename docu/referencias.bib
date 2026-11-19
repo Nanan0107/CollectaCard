@@ -1,0 +1,131 @@
+% Bibliografía compartida de CollectaCard.
+% Cada entrada indica en "addendum" qué afirmación de la documentación respalda.
+
+@online{pokemontcg_docs,
+    author   = {{Pokémon TCG API}},
+    title    = {Pokémon TCG Developers: documentación de la API v2},
+    url      = {https://docs.pokemontcg.io/},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: formato REST/JSON de la API, estado de deprecación y recomendación de migrar a Scrydex.}
+}
+
+@online{pokemontcg_ratelimits,
+    author   = {{Pokémon TCG API}},
+    title    = {Rate Limits},
+    url      = {https://docs.pokemontcg.io/getting-started/rate-limits},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: límite sin clave de 1000 solicitudes diarias y 30 por minuto; cierre de registros y vigencia de claves hasta el 1 de marzo de 2027.}
+}
+
+@online{pokemontcg_card,
+    author   = {{Pokémon TCG API}},
+    title    = {The card object},
+    url      = {https://docs.pokemontcg.io/api-reference/cards/card-object},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: campos de carta (id, número, expansión, rareza, imágenes), variantes de precio de TCGplayer, campo market y moneda en dólares estadounidenses.}
+}
+
+@online{scrydex_pricing,
+    author   = {{Scrydex}},
+    title    = {Scrydex: Pricing},
+    url      = {https://scrydex.com/},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: alternativa de pago sugerida por pokemontcg.io; no ofrece plan gratuito (desde 29 USD por mes).}
+}
+
+@online{tcgdex,
+    author   = {{TCGdex}},
+    title    = {TCGdex: API abierta de cartas Pokémon},
+    url      = {https://tcgdex.dev/},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: alternativa abierta a evaluar como fuente de contingencia.}
+}
+
+@online{tcgplayer_card_conditioning,
+    author   = {{TCGplayer}},
+    title    = {Card Conditioning Overview},
+    url      = {https://help.tcgplayer.com/hc/en-us/articles/221430307-Card-Conditioning-Overview},
+    urldate  = {2026-10-15},
+    addendum = {Respalda: definición de condición física de una carta y su efecto en el precio.}
+}
+
+@online{neon_plans,
+    author   = {{Neon}},
+    title    = {Neon plans},
+    url      = {https://neon.com/docs/introduction/plans},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: límites del plan gratuito (1 GB por proyecto, 100 CU-hora mensuales, suspensión tras 5 minutos de inactividad, 6 horas de historial, sin SLA de disponibilidad).}
+}
+
+@online{owasp_password_storage,
+    author   = {{OWASP Foundation}},
+    title    = {Password Storage Cheat Sheet},
+    url      = {https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: almacenar contraseñas con hash adaptativo (Argon2id) y no con cifrado reversible.}
+}
+
+@online{owasp_logging,
+    author   = {{OWASP Foundation}},
+    title    = {Logging Cheat Sheet},
+    url      = {https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: excluir contraseñas, tokens de sesión y datos personales de las bitácoras.}
+}
+
+@online{wcag22,
+    author   = {{W3C}},
+    title    = {Web Content Accessibility Guidelines (WCAG) 2.2},
+    url      = {https://www.w3.org/TR/WCAG22/},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: criterios de contraste mínimo (4.5:1), operación por teclado, foco visible y alternativas a contenido no textual.}
+}
+
+@online{c4model,
+    author   = {Brown, Simon},
+    title    = {The C4 model for visualising software architecture},
+    url      = {https://c4model.com/},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: niveles de contexto, contenedores y componentes usados en el DAS.}
+}
+
+@online{nygard_adr,
+    author   = {Nygard, Michael},
+    title    = {Documenting Architecture Decisions},
+    year     = {2011},
+    url      = {https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions},
+    urldate  = {2026-11-15},
+    addendum = {Respalda: estructura de los ADR (contexto, decisión, estado, consecuencias).}
+}
+
+@book{cockburn_usecases,
+    author    = {Cockburn, Alistair},
+    title     = {Writing Effective Use Cases},
+    publisher = {Addison-Wesley},
+    year      = {2000},
+    addendum  = {Respalda: formato de los casos de uso (actor, precondiciones, flujo principal, alternativas, postcondiciones).}
+}
+
+@book{cohn_userstories,
+    author    = {Cohn, Mike},
+    title     = {User Stories Applied: For Agile Software Development},
+    publisher = {Addison-Wesley},
+    year      = {2004},
+    addendum  = {Respalda: formato «Como…, quiero…, para…» y criterios de aceptación de las historias de usuario.}
+}
+
+@online{cambridge_scalper,
+    author   = {{Cambridge University Press \& Assessment}},
+    title    = {Scalper},
+    url      = {https://dictionary.cambridge.org/es/diccionario/ingles-espanol/scalper},
+    urldate  = {2026-10-15},
+    addendum = {Respalda: definición del término «scalper» en el glosario.}
+}
+
+@online{wikipedia_juego_cartas_coleccionables,
+    author   = {{Wikipedia}},
+    title    = {Juego de cartas coleccionables},
+    url      = {https://es.wikipedia.org/wiki/Juego_de_cartas_coleccionables},
+    urldate  = {2026-10-15},
+    addendum = {Respalda únicamente la definición general de TCG en el glosario.}
+}

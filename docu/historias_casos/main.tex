@@ -1,0 +1,507 @@
+\documentclass[12pt,a4paper]{article}
+
+% --------------------------------------------------
+% PAQUETES
+% --------------------------------------------------
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit}
+
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{../referencias.bib}
+
+% --------------------------------------------------
+% CONFIGURACIÓN GENERAL
+% --------------------------------------------------
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\hypersetup{
+    colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black,
+    pdftitle={Historias de usuario y casos de uso - CollectaCard},
+    pdfauthor={Fabián Agüero Monge, Jafeth Pérez Mora, Kevin Méndez Herrera}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15.4pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Historia de usuario: \historia{ID}{Título}{Perfil}{Quiero}{Para}{Prioridad}{RF}{Criterios}
+\newcommand{\historia}[8]{%
+\begin{longtable}{|L{0.2\textwidth}|L{0.74\textwidth}|}
+    \hline
+    \multicolumn{2}{|l|}{\textbf{#1: #2}} \\
+    \hline
+    \textbf{Historia} & Como \textbf{#3}, quiero #4, para #5. \\
+    \hline
+    \textbf{Prioridad} & #6 \\
+    \hline
+    \textbf{Requisitos} & #7 \\
+    \hline
+    \textbf{Criterios de aceptación} & #8 \\
+    \hline
+\end{longtable}}
+
+% Caso de uso: filas etiqueta/contenido dentro de un longtable
+\newenvironment{casouso}[1]{%
+\begin{longtable}{|L{0.22\textwidth}|L{0.72\textwidth}|}
+    \hline
+    \multicolumn{2}{|l|}{\textbf{#1}} \\
+    \hline
+}{\end{longtable}}
+\newcommand{\fila}[2]{\textbf{#1} & #2 \\ \hline}
+
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+% --------------------------------------------------
+% PORTADA
+% --------------------------------------------------
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=0.8pt]
+        ([xshift=1.2cm, yshift=-1.2cm] current page.north west) rectangle
+        ([xshift=-1.2cm, yshift=1.2cm] current page.south east);
+    \draw[line width=0.4pt]
+        ([xshift=1.35cm, yshift=-1.35cm] current page.north west) rectangle
+        ([xshift=-1.35cm, yshift=1.35cm] current page.south east);
+\end{tikzpicture}
+
+\begin{center}
+    \vspace*{0.2cm}
+    \includegraphics[width=0.5\textwidth]{logoTec.jpg}\\
+    {\fontsize{12}{16}\selectfont \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}\\[0.3cm]
+    \textbf{Ingeniería en Computación}}
+
+    \vspace{3.5cm}
+
+    {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
+    \fontsize{14.5}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
+    \fontsize{14}{17}\selectfont \textbf{Historias de usuario y casos de uso}\\[0.3cm]
+    \fontsize{12}{15}\selectfont Versión 1.0
+
+    \vspace{4.0cm}
+
+    {\fontsize{14}{18}\selectfont
+    Fabián Agüero Monge\\[0.3cm]
+    Jafeth Pérez Mora\\[0.3cm]
+    Kevin Méndez Herrera}
+
+    \vfill
+    {\fontsize{12}{16}\selectfont
+    Centro Académico de Alajuela\\[0.3cm]
+    \today}
+    \vspace*{0.2cm}
+\end{center}
+\newpage
+
+\pagenumbering{roman}
+\section*{Control de versiones}
+\addcontentsline{toc}{section}{Control de versiones}
+\begin{longtable}{|L{0.1\textwidth}|L{0.15\textwidth}|L{0.45\textwidth}|L{0.2\textwidth}|}
+    \hline
+    \textbf{Versión} & \textbf{Fecha} & \textbf{Descripción del cambio} & \textbf{Responsable} \\
+    \hline
+    1.0 & 15/11/2026 & Creación del documento como artefacto independiente, atendiendo la retroalimentación de la Etapa 1 (en la versión 1.0 de la ERS solo existían frases de historia dentro del campo ``Origen''). & Equipo \\
+    \hline
+\end{longtable}
+
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ==================================================
+\section{Introducción}
+% ==================================================
+Este documento reúne las historias de usuario y los casos de uso de \textit{CollectaCard}. Las historias expresan qué necesita cada perfil de usuario y por qué \parencite{cohn_userstories}; los casos de uso describen la interacción completa entre los actores y el sistema, incluidas las alternativas y los errores \parencite{cockburn_usecases}. Ambos se relacionan con los requisitos de la \emph{ERS v1.1} mediante la matriz de trazabilidad de la sección~\ref{sec:trazabilidad}.
+
+\textbf{Perfiles y actores.} Los perfiles \emph{jugador}, \emph{coleccionista} y \emph{revendedor} del Documento de visión son perfiles de uso, no roles con permisos. Para los casos de uso se usan los actores según su acceso:
+\begin{itemize}
+    \item \textbf{Visitante}: cualquier persona sin sesión iniciada.
+    \item \textbf{Usuario registrado}: persona con sesión activa. Hereda todo lo que puede hacer el visitante.
+    \item \textbf{Planificador}: temporizador del servidor que inicia la actualización diaria de precios.
+    \item \textbf{API de Pokémon TCG}: sistema externo que provee catálogo y precios.
+\end{itemize}
+
+\textbf{Prioridad.} Se usa MoSCoW: \emph{Must} (indispensable para el MVP), \emph{Should} (importante, se entrega si el plazo lo permite) y \emph{Could} (deseable). Los criterios de aceptación siguen el formato \emph{Dado / Cuando / Entonces}.
+
+% ==================================================
+\section{Historias de usuario}
+% ==================================================
+
+\subsection{Búsqueda y consulta}
+
+\historia{HU-01}{Buscar carta por nombre}{jugador}{buscar una carta escribiendo su nombre o parte de él}{encontrarla rápido y consultar su precio}{Must}{RF-01}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que estoy en la pantalla de inicio, cuando escribo ``pika'' y presiono Enter, entonces veo todas las cartas cuyo nombre contiene ``Pika'', con imagen, expansión, número y precio.
+  \item Dado que busco un nombre inexistente, cuando confirmo la búsqueda, entonces veo ``No encontramos cartas'' y mi texto sigue en el buscador.
+\end{itemize}}
+
+\historia{HU-02}{Buscar carta por número}{coleccionista}{buscar una carta por su número y su expansión}{identificar exactamente la versión que tengo en la mano}{Must}{RF-02}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que escribo \texttt{4/102} y elijo la expansión ``Base'', cuando busco, entonces obtengo una sola carta.
+  \item Dado que escribo solo \texttt{4}, cuando busco, entonces veo todas las cartas número 4 con su expansión para distinguirlas.
+  \item Dado que escribo \texttt{abc/}, cuando busco, entonces veo un mensaje de formato inválido y no se ejecuta la búsqueda.
+\end{itemize}}
+
+\historia{HU-03}{Elegir variante de impresión}{coleccionista}{elegir si quiero ver el precio de la versión normal, holográfica o reverso holográfico}{no confundir el precio de una variante con el de otra}{Must}{RF-03}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que una carta tiene variantes ``Normal'' y ``Reverse Holofoil'', cuando elijo ``Reverse Holofoil'', entonces el precio, la gráfica y la tendencia corresponden a esa variante y su nombre aparece junto al precio.
+\end{itemize}}
+
+\historia{HU-04}{Filtrar resultados}{coleccionista}{filtrar los resultados por expansión, rareza y tipo}{encontrar una versión específica entre muchos resultados}{Should}{RF-04}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que busqué ``Charizard'', cuando filtro por rareza ``Rare Holo'', entonces todos los resultados tienen esa rareza y veo cuántos son.
+  \item Dado que ningún resultado cumple los filtros, entonces veo un mensaje con la opción ``Limpiar filtros''.
+\end{itemize}}
+
+\historia{HU-05}{Ver detalle de carta}{jugador}{ver la imagen y los datos de una carta}{confirmar que es la carta que busco}{Must}{RF-05}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que selecciono una carta, entonces veo su imagen, nombre, expansión, número, rareza, tipo y variantes.
+  \item Dado que la imagen no carga, entonces veo un marcador con el nombre y el número en lugar de una imagen rota.
+\end{itemize}}
+
+\historia{HU-06}{Consultar precio actual}{revendedor}{conocer el precio de mercado actual de una carta con su fuente y fecha}{tener un valor de referencia confiable antes de negociar fuera de la aplicación}{Must}{RF-06}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que abro el detalle de una carta con precio, entonces veo el precio en \texttt{US\$} con dos decimales, la fuente (TCGplayer), la variante y la fecha.
+  \item Dado que el precio tiene más de 24 horas, entonces veo además ``Precio de hace N días''.
+\end{itemize}}
+
+\historia{HU-07}{Ver historial de precios}{coleccionista}{ver cómo ha cambiado el precio de una carta}{entender su evolución reciente}{Must}{RF-07}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que la carta tiene registros, entonces veo una gráfica con ejes ``Fecha'' y ``Precio (USD)'' y una tabla con los mismos datos.
+  \item Dado que la carta tiene menos de 2 registros, entonces veo un mensaje en lugar de una gráfica vacía.
+\end{itemize}}
+
+\historia{HU-08}{Cambiar rango del historial}{jugador}{cambiar el periodo de la gráfica entre 7, 30, 90 días o todo}{comparar cambios recientes con cambios de largo plazo}{Should}{RF-13}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que veo la gráfica de 30 días, cuando elijo ``7 días'' con el ratón o con el teclado, entonces la gráfica, la tabla y la tendencia muestran solo los últimos 7 días y el botón queda marcado.
+\end{itemize}}
+
+\historia{HU-09}{Ver tendencia descriptiva}{revendedor}{ver un resumen de cuánto subió o bajó el precio en el periodo y con qué datos se calculó}{interpretar la evolución sin tener que calcularla yo}{Should}{RF-14}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que hay al menos 5 registros recientes, entonces veo la clasificación (al alza, a la baja o estable), la variación porcentual, los precios inicial y final, la cantidad de registros y la leyenda ``Indicador descriptivo; no es una recomendación''.
+  \item Dado que hay menos de 5 registros, entonces veo ``No hay suficientes datos para calcular la tendencia''.
+\end{itemize}}
+
+\historia{HU-10}{Entender qué pasó cuando no hay datos}{jugador}{que la aplicación me explique cuándo no hay resultados, no hay precio o algo falló}{saber qué hacer a continuación sin perder mi búsqueda}{Should}{RF-09}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado cualquiera de los escenarios E1 a E4 de RF-09, entonces veo un mensaje en la sección afectada con su acción siguiente (editar búsqueda, elegir otra variante o reintentar) y el resto de la página sigue visible.
+\end{itemize}}
+
+\subsection{Cuenta y colección}
+
+\historia{HU-11}{Crear una cuenta}{coleccionista}{crear una cuenta con mi correo y una contraseña}{guardar mi colección y volver a verla después}{Must}{RF-11}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que ingreso datos válidos, cuando envío el formulario, entonces se crea la cuenta y quedo con la sesión iniciada.
+  \item Dado que el correo ya existe o la contraseña tiene menos de 8 caracteres, entonces veo el mensaje junto al campo y no se crea la cuenta.
+\end{itemize}}
+
+\historia{HU-12}{Iniciar sesión}{coleccionista}{iniciar sesión con mi correo y contraseña}{acceder a mi colección}{Must}{RF-10}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que mis credenciales son correctas, entonces vuelvo a la página desde la que inicié sesión.
+  \item Dado que fallo 5 veces seguidas, entonces la cuenta se bloquea 15 minutos y se me informa.
+\end{itemize}}
+
+\historia{HU-13}{Cerrar sesión}{usuario registrado en una computadora compartida}{cerrar mi sesión}{que nadie más vea ni modifique mi colección}{Must}{RF-12}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que cierro sesión, cuando otra persona presiona ``atrás'' en el navegador, entonces no puede ver mi colección y se le pide iniciar sesión.
+\end{itemize}}
+
+\historia{HU-14}{Agregar carta a mi colección}{coleccionista}{agregar una carta con su variante y cantidad a mi colección}{llevar el registro de las cartas que tengo}{Should}{RF-15}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que tengo sesión y estoy en el detalle, cuando agrego 2 copias de la variante ``Holofoil'', entonces veo ``Agregada a tu colección (cantidad: 2)''.
+  \item Dado que no tengo sesión, cuando presiono ``Agregar a mi colección'', entonces se me pide iniciar sesión y luego vuelvo al detalle.
+\end{itemize}}
+
+\historia{HU-15}{Ver el valor de mi colección}{coleccionista}{ver mi colección con el valor estimado de cada carta y el total}{conocer cuánto vale aproximadamente lo que tengo}{Should}{RF-16}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que tengo cartas en mi colección, entonces veo cada una con cantidad, último precio y su fecha, el valor del elemento y el total en USD.
+  \item Dado que algunas cartas no tienen precio, entonces el total las excluye e indica cuántas son.
+\end{itemize}}
+
+\historia{HU-16}{Modificar mi colección}{coleccionista}{cambiar la cantidad de una carta o quitarla de mi colección}{mantener la colección al día cuando vendo o cambio cartas}{Should}{RF-17}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que cambio la cantidad de 2 a 3, entonces el valor del elemento y el total se actualizan.
+  \item Dado que presiono ``Quitar'' y confirmo en la misma página, entonces el elemento desaparece y las demás cartas no cambian.
+\end{itemize}}
+
+% ==================================================
+\section{Casos de uso}
+% ==================================================
+
+\subsection{Diagrama de casos de uso}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    uc/.style={ellipse, draw, thick, fill=blue!6, minimum width=6.4cm, minimum height=1.1cm, text width=4.6cm, align=center, inner sep=0pt},
+    actor/.style={align=center, font=\small\bfseries},
+    assoc/.style={thick},
+    incl/.style={-{Stealth}, dashed},
+    gen/.style={-{Triangle[open]}, thick}
+]
+    % Casos de uso
+    \node[uc] (cu1) at (0,6.6) {CU-01\\Buscar cartas};
+    \node[uc] (cu2) at (0,4.85) {CU-02\\Consultar detalle y precio};
+    \node[uc] (cu3) at (0,3.1) {CU-03\\Consultar historial\\y tendencia};
+    \node[uc] (cu4) at (0,1.35) {CU-04\\Registrarse};
+    \node[uc] (cu5) at (0,-0.4) {CU-05\\Iniciar sesión};
+    \node[uc] (cu6) at (0,-2.15) {CU-06\\Cerrar sesión};
+    \node[uc] (cu7) at (0,-3.9) {CU-07\\Gestionar colección};
+    \node[uc] (cu8) at (0,-5.65) {CU-08\\Actualizar precios};
+
+    % Frontera del sistema
+    \node[draw, thick, rounded corners, inner sep=10pt, fit=(cu1)(cu8), label={[font=\bfseries]above:CollectaCard}] (sys) {};
+
+    % Actores
+    \node[actor] (vis) at (-6.0, 3.0) {\Large\textopenbullet\\[-2pt]Visitante};
+    \node[actor] (usr) at (-6.0,-3.0) {\Large\textopenbullet\\[-2pt]Usuario\\registrado};
+    \node[actor] (pla) at ( 6.6,-6.6) {Planificador\\(temporizador)};
+    \node[actor, draw, thick, fill=gray!15, inner sep=4pt] (api) at (6.6,-3.4) {\guillemotleft sistema\guillemotright\\API de\\Pokémon TCG};
+
+    % Asociaciones del visitante
+    \foreach \c in {cu1,cu2,cu3,cu4,cu5} \draw[assoc] (vis) -- (\c.west);
+    % Asociaciones del usuario registrado
+    \foreach \c in {cu6,cu7} \draw[assoc] (usr) -- (\c.west);
+    \draw[gen] (usr) -- node[left, font=\scriptsize]{hereda} (vis);
+    % Sistemas externos
+    \draw[assoc] (pla) -- (cu8.south east);
+    \draw[assoc] (api) -- (cu8.east);
+
+    % Relaciones entre casos de uso
+    \draw[incl] (cu7.east) to[out=0,in=0,looseness=0.9] node[pos=0.5, right, font=\scriptsize]{\guillemotleft extend\guillemotright} (cu2.east);
+\end{tikzpicture}
+\caption{Diagrama de casos de uso de CollectaCard. El usuario registrado hereda los casos del visitante. CU-07 extiende CU-02 (``Agregar a mi colección'' desde el detalle).}
+\label{fig:cu}
+\end{figure}
+
+\subsection{Especificación de casos de uso}
+
+% ---------------------------------------------------------------- CU-01
+\begin{casouso}{CU-01: Buscar cartas}
+\fila{Actor principal}{Visitante (o usuario registrado)}
+\fila{Requisitos}{RF-01, RF-02, RF-04, RF-09 (E1, E4); RNF-01, RNF-05, RNF-10}
+\fila{Historias}{HU-01, HU-02, HU-04, HU-10}
+\fila{Precondiciones}{La aplicación está disponible. El catálogo local contiene cartas.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El actor escribe un nombre (o parte) en el buscador de la pantalla de inicio o del catálogo.
+  \item El actor confirma con Enter o con el botón ``Buscar''.
+  \item El sistema valida el texto.
+  \item El sistema busca en el catálogo local y muestra los resultados paginados con imagen, nombre, expansión, número y precio.
+  \item El actor aplica filtros de expansión, rareza o tipo (opcional).
+  \item El sistema actualiza los resultados y muestra cuántos hay.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{1a. Búsqueda por número}: el actor escribe \texttt{N} o \texttt{N/T} y, opcionalmente, elige la expansión; continúa en el paso 2.\\
+\textbf{3a. Texto inválido} (vacío, de 1 carácter o con formato de número inválido): el sistema muestra el mensaje junto al buscador y no busca. Vuelve al paso 1.\\
+\textbf{4a. Sin resultados} (E1): el sistema muestra ``No encontramos cartas'' en el área de resultados, conserva el texto y ofrece editar la búsqueda.\\
+\textbf{6a. Filtros sin resultados} (E1): mensaje con la opción ``Limpiar filtros''.\\
+\textbf{4b. Servidor no disponible} (E4): mensaje en el área de resultados con ``Reintentar''.}
+\fila{Postcondiciones}{Los resultados quedan visibles con la búsqueda y los filtros conservados; el actor puede abrir una carta (CU-02).}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-02
+\begin{casouso}{CU-02: Consultar detalle y precio de una carta}
+\fila{Actor principal}{Visitante (o usuario registrado)}
+\fila{Requisitos}{RF-03, RF-05, RF-06, RF-09 (E2, E3, E4); RNF-04, RNF-08, RNF-12}
+\fila{Historias}{HU-03, HU-05, HU-06}
+\fila{Precondiciones}{El actor seleccionó una carta en los resultados (CU-01) o abrió su enlace directo.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El sistema muestra imagen, nombre, expansión, número, rareza, tipo y variantes de la carta.
+  \item El sistema selecciona la variante con precio más reciente.
+  \item El sistema muestra el precio de esa variante en \texttt{US\$}, con fuente y fecha.
+  \item El sistema muestra el historial y la tendencia (CU-03).
+  \item El actor elige otra variante (opcional); el sistema actualiza precio, historial y tendencia.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{1a. Imagen no disponible}: se muestra un marcador con nombre y número.\\
+\textbf{3a. Variante sin precio} (E2): ``Esta variante aún no tiene precio registrado''; el resto del detalle se mantiene.\\
+\textbf{3b. Precio con más de 24 horas} (E3): se muestra el precio con el aviso ``Precio de hace N días''.\\
+\textbf{3c. Error al cargar el precio} (E4): mensaje y ``Reintentar'' solo en el área de precio.\\
+\textbf{5a. Agregar a la colección}: el actor presiona ``Agregar a mi colección''; continúa en CU-07 (extensión).}
+\fila{Postcondiciones}{El detalle queda visible con la variante elegida.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-03
+\begin{casouso}{CU-03: Consultar historial y tendencia}
+\fila{Actor principal}{Visitante (o usuario registrado)}
+\fila{Requisitos}{RF-07, RF-13, RF-14, RF-09 (E2, E4); RNF-03, RNF-06, RNF-18}
+\fila{Historias}{HU-07, HU-08, HU-09}
+\fila{Precondiciones}{El actor está en el detalle de una carta (CU-02).}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El sistema muestra la gráfica del historial de los últimos 30 días para la variante seleccionada, con ejes rotulados, y la tabla equivalente.
+  \item El sistema solicita la tendencia al agente y muestra clasificación, variación, precios usados, cantidad de registros, periodo y la leyenda descriptiva.
+  \item El actor elige otro rango (7, 90 días o todo).
+  \item El sistema actualiza la gráfica, la tabla y la tendencia.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{1a. Menos de 2 registros} (E2): mensaje en el área de la gráfica en lugar de una gráfica vacía.\\
+\textbf{2a. Datos insuficientes para la tendencia}: ``No hay suficientes datos para calcular la tendencia (se necesitan 5 registros; hay N)''.\\
+\textbf{1b / 2b. Error al cargar} (E4): mensaje y ``Reintentar'' solo en la sección afectada; la gráfica y la tendencia se cargan por separado.}
+\fila{Postcondiciones}{El rango elegido se mantiene si el actor cambia de variante.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-04
+\begin{casouso}{CU-04: Registrarse}
+\fila{Actor principal}{Visitante}
+\fila{Requisitos}{RF-11; RNF-09, RNF-15, RNF-19}
+\fila{Historias}{HU-11}
+\fila{Precondiciones}{El actor no tiene sesión activa.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El actor abre ``Crear cuenta'' desde el inicio de sesión o el menú.
+  \item El actor ingresa nombre visible, correo, contraseña y confirmación.
+  \item El sistema valida los campos y que el correo no esté registrado.
+  \item El sistema guarda el hash Argon2id de la contraseña y crea la cuenta.
+  \item El sistema inicia la sesión y muestra ``Cuenta creada''.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{3a. Campo inválido o contraseñas distintas}: mensaje junto al campo; se conservan los campos válidos (no las contraseñas).\\
+\textbf{3b. Correo ya registrado}: ``Este correo ya está registrado'' con enlace a iniciar sesión.\\
+\textbf{4a. Error del servidor} (E4): mensaje genérico; no se crea la cuenta.}
+\fila{Postcondiciones}{Existe una cuenta con sesión activa, o no se creó nada.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-05
+\begin{casouso}{CU-05: Iniciar sesión}
+\fila{Actor principal}{Visitante con cuenta}
+\fila{Requisitos}{RF-10; RNF-09, RNF-14, RNF-19}
+\fila{Historias}{HU-12}
+\fila{Precondiciones}{El actor tiene una cuenta y no tiene sesión activa.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El actor abre ``Iniciar sesión'' (o es redirigido al intentar una acción de colección).
+  \item El actor ingresa correo y contraseña.
+  \item El sistema verifica las credenciales, crea la sesión y registra el evento.
+  \item El sistema redirige a la página de origen.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{3a. Credenciales incorrectas}: ``Correo o contraseña incorrectos'' sin indicar el campo; se incrementa el contador de intentos.\\
+\textbf{3b. Cuenta bloqueada} (5 fallos consecutivos): ``Demasiados intentos. Intenta de nuevo en 15 minutos''.\\
+\textbf{3c. Error del servidor} (E4): mensaje genérico; no se crea sesión.}
+\fila{Postcondiciones}{Sesión activa, o ninguna sesión creada.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-06
+\begin{casouso}{CU-06: Cerrar sesión}
+\fila{Actor principal}{Usuario registrado}
+\fila{Requisitos}{RF-12; RNF-19}
+\fila{Historias}{HU-13}
+\fila{Precondiciones}{Existe una sesión activa.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El actor elige ``Cerrar sesión'' en el menú.
+  \item El sistema revoca la sesión, elimina la cookie y registra el evento.
+  \item El sistema redirige al inicio con el mensaje ``Cerraste sesión''.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{1a. Expiración por inactividad} (30 minutos): el sistema revoca la sesión; en la siguiente acción protegida se pide iniciar sesión (CU-05).}
+\fila{Postcondiciones}{No hay sesión activa; la colección no es accesible con la cookie anterior.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-07
+\begin{casouso}{CU-07: Gestionar colección}
+\fila{Actor principal}{Usuario registrado}
+\fila{Requisitos}{RF-15, RF-16, RF-17; RNF-08, RNF-12, RNF-19}
+\fila{Historias}{HU-14, HU-15, HU-16}
+\fila{Precondiciones}{Sesión activa.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Desde el detalle de una carta (CU-02), el actor elige variante y cantidad y presiona ``Agregar a mi colección''.
+  \item El sistema agrega el elemento (o suma la cantidad si ya existía) y confirma.
+  \item El actor abre ``Mi colección''.
+  \item El sistema muestra los elementos con cantidad, último precio con fecha, valor por elemento y total estimado.
+  \item El actor cambia la cantidad de un elemento; el sistema actualiza el valor y el total.
+  \item El actor presiona ``Quitar'' en un elemento y confirma en la misma página; el sistema lo elimina.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{1a. Sin sesión}: el sistema dirige a CU-05 y, al completarlo, regresa al detalle.\\
+\textbf{2a / 5a. Cantidad fuera de 1 a 999}: mensaje junto al campo; no se guarda.\\
+\textbf{4a. Colección vacía}: ``Tu colección está vacía'' con enlace a buscar cartas.\\
+\textbf{4b. Elementos sin precio}: se muestran sin valor y el total indica cuántos se excluyeron.\\
+\textbf{6a. El actor cancela la confirmación}: el elemento se mantiene.\\
+\textbf{*a. Sesión expirada}: el sistema pide iniciar sesión y no aplica el cambio.}
+\fila{Postcondiciones}{La colección refleja los cambios; los precios de las cartas no se modifican.}
+\end{casouso}
+
+% ---------------------------------------------------------------- CU-08
+\begin{casouso}{CU-08: Actualizar precios}
+\fila{Actor principal}{Planificador (temporizador diario)}
+\fila{Actor secundario}{API de Pokémon TCG}
+\fila{Requisitos}{RF-08; RNF-09, RNF-16, RNF-17}
+\fila{Historias}{Ninguna (necesidad del sistema derivada de HU-06 y HU-07)}
+\fila{Precondiciones}{El proceso está programado; la base de datos está disponible.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El planificador inicia el worker ETL a las 03:00 UTC.
+  \item El worker crea un registro de ejecución con estado ``en curso''.
+  \item El worker solicita a la API la siguiente página de 250 cartas, respetando un máximo de 30 solicitudes por minuto.
+  \item El worker valida y normaliza cartas y precios.
+  \item En una transacción, el worker actualiza el catálogo e inserta los precios nuevos, ignorando los ya existentes para la misma carta, variante, fuente y fecha.
+  \item El worker guarda la página procesada y los contadores en el registro de ejecución.
+  \item Se repiten los pasos 3 a 6 hasta la última página.
+  \item El worker marca la ejecución como ``exitosa''.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{3a. Tiempo de espera, error 5xx o 429}: reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s). Si persiste, marca la ejecución como ``fallida'' con la última página confirmada; las páginas anteriores ya están guardadas.\\
+\textbf{4a. Precio nulo, negativo o no numérico}: se omite ese precio, se cuenta como omitido y se registra con nivel WARNING.\\
+\textbf{1a. Ejecución anterior fallida el mismo día}: el worker continúa desde la página siguiente a la última confirmada.}
+\fila{Postcondiciones}{Catálogo y precios actualizados sin duplicados; el registro de ejecución indica el resultado. Si falla, los datos previos no se alteran.}
+\end{casouso}
+
+% ==================================================
+\section{Trazabilidad historias -- casos de uso -- requisitos}
+\label{sec:trazabilidad}
+% ==================================================
+\begin{longtable}{|L{0.1\textwidth}|L{0.38\textwidth}|L{0.14\textwidth}|L{0.28\textwidth}|}
+    \hline
+    \textbf{Historia} & \textbf{Título} & \textbf{Caso de uso} & \textbf{Requisitos} \\
+    \hline
+    \endhead
+    HU-01 & Buscar carta por nombre & CU-01 & RF-01, RNF-01, RNF-10 \\ \hline
+    HU-02 & Buscar carta por número & CU-01 & RF-02, RNF-05 \\ \hline
+    HU-03 & Elegir variante de impresión & CU-02 & RF-03 \\ \hline
+    HU-04 & Filtrar resultados & CU-01 & RF-04 \\ \hline
+    HU-05 & Ver detalle de carta & CU-02 & RF-05, RNF-04 \\ \hline
+    HU-06 & Consultar precio actual & CU-02 & RF-06, RNF-08, RNF-12 \\ \hline
+    HU-07 & Ver historial de precios & CU-03 & RF-07, RNF-03, RNF-06 \\ \hline
+    HU-08 & Cambiar rango del historial & CU-03 & RF-13 \\ \hline
+    HU-09 & Ver tendencia descriptiva & CU-03 & RF-14 \\ \hline
+    HU-10 & Entender qué pasó cuando no hay datos & CU-01, CU-02, CU-03 & RF-09 \\ \hline
+    HU-11 & Crear una cuenta & CU-04 & RF-11, RNF-19 \\ \hline
+    HU-12 & Iniciar sesión & CU-05 & RF-10, RNF-19 \\ \hline
+    HU-13 & Cerrar sesión & CU-06 & RF-12, RNF-19 \\ \hline
+    HU-14 & Agregar carta a mi colección & CU-07 & RF-15 \\ \hline
+    HU-15 & Ver el valor de mi colección & CU-07 & RF-16 \\ \hline
+    HU-16 & Modificar mi colección & CU-07 & RF-17 \\ \hline
+    --- & Necesidad del sistema & CU-08 & RF-08, RNF-16, RNF-17 \\ \hline
+\end{longtable}
+
+\printbibliography[title={Referencias}]
+
+\end{document}
