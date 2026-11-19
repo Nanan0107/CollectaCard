@@ -16,3 +16,10 @@
 # Material local de agentes
 .agents/
 .sober/
+
+# Python / backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
