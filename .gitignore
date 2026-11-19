@@ -16,3 +16,9 @@
 # Material local de agentes
 .agents/
 .sober/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.env
