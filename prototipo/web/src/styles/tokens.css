@@ -1,0 +1,55 @@
+/* Tokens extraídos del Figma «CollectaCard – Mockup», estilo v1.2 */
+:root {
+  /* Colores */
+  --azul-principal: #1e55bb;
+  --azul-oscuro: #17428f;
+  --amarillo: #ffcc01;
+  --crema: #faeec3;
+  --borde: #231f20;
+  --texto: #111111;
+  --texto-secundario: #4b5563;
+  --fondo-calido: #fbf8f2;
+  --blanco: #ffffff;
+  --gris-linea: #d1d5db;
+  --gris-imagen: #e9e4d8;
+  --verde-alza: #1a7f37;
+  --rojo-error: #b42339;
+  --rojo-quitar: #c0264b;
+  --aviso-fondo: #fdf3c4;
+
+  /* Tipos de carta */
+  --tipo-agua: #dcebf6;
+  --tipo-fuego: #fce1d7;
+  --tipo-psiquico: #ece3f7;
+  --tipo-electrico: #fdf3c4;
+  --tipo-planta: #dff3dc;
+  --tipo-lucha: #f3e2cf;
+  --tipo-incoloro: #eeeeee;
+  --tipo-oscuro: #dcdcdc;
+  --tipo-metal: #e3e7ec;
+  --tipo-dragon: #e8e2c8;
+
+  /* Espaciado */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --esp-12: 48px;
+
+  /* Radios */
+  --radio-md: 12px;
+  --radio-pill: 999px;
+
+  /* Sombras y foco */
+  --sombra-sticker: 2px 3px 0 0 var(--borde);
+  --sombra-sticker-grande: 4px 5px 0 0 var(--borde);
+  --foco: 0 0 0 2px var(--blanco), 0 0 0 5px var(--azul-principal);
+
+  /* Tipografía */
+  --fuente-titulo: 'Archivo Black', 'Arial Black', sans-serif;
+  --fuente-cuerpo: 'Nunito', system-ui, sans-serif;
+
+  --ancho-max: 1366px;
+}
