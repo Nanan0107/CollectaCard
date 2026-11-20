@@ -130,7 +130,8 @@ def cliente_con(respuestas):
             raise r
         return RespuestaFalsa(json.dumps(r).encode())
 
-    return ClienteHTTP("https://ejemplo", dormir=esperas.append, abrir=abrir, reloj=lambda: 0.0), esperas
+    return ClienteHTTP("https://ejemplo", dormir=esperas.append, abrir=abrir, reloj=lambda: 0.0,
+                      aleatorio=lambda: 0.5), esperas  # 0.5 = sin jitter
 
 
 def error_http(codigo, cabeceras=None):

@@ -46,6 +46,16 @@
 }{\end{longtable}\normalsize}
 \newcommand{\cambio}[4]{#1 & #2 & #3 & #4 \\ \hline}
 
+% Misma tabla para los cambios del DAS 1.2 -> 1.3 (ETL hacia Neon)
+\newenvironment{cambiosdos}{%
+\small
+\begin{longtable}{|L{0.15\textwidth}|L{0.27\textwidth}|L{0.33\textwidth}|L{0.15\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Elemento} & \textbf{Antes (v1.2)} & \textbf{Ahora (v1.3)} & \textbf{Motivo} \\
+    \hline
+    \endhead
+}{\end{longtable}\normalsize}
+
 \begin{document}
 
 \begin{titlepage}
@@ -77,12 +87,14 @@ Este documento registra los cambios de arquitectura y de especificación que sur
     \hline
     \rowcolor{cab}\textbf{Artefacto} & \textbf{Versión} & \textbf{Ubicación en el repositorio} \\ \hline
     Documento de visión & 1.1 $\rightarrow$ 1.2 & \texttt{docu/docu\_vision/main.tex} \\ \hline
-    ERS & 1.1 $\rightarrow$ 1.2 & \texttt{docu/ers/main.tex} \\ \hline
+    ERS & 1.1 $\rightarrow$ 1.3 & \texttt{docu/ers/main.tex} \\ \hline
     Historias de usuario y casos de uso & 1.0 $\rightarrow$ 1.2 & \texttt{docu/historias\_casos/main.tex} \\ \hline
-    DAS & 1.1 $\rightarrow$ 1.2 & \texttt{docu/DAS/main.tex} y \texttt{seccion\_uiux.tex} \\ \hline
+    DAS & 1.1 $\rightarrow$ 1.3 & \texttt{docu/DAS/main.tex} y \texttt{seccion\_uiux.tex} \\ \hline
     Bibliografía & compartida & \texttt{docu/referencias.bib} \\ \hline
     Backend (código) & nuevo & \texttt{backend/} \\ \hline
     Planificador del ETL & nuevo & \texttt{.github/workflows/etl.yml} \\ \hline
+    Respaldo semanal & nuevo (1.3) & \texttt{.github/workflows/respaldo.yml} \\ \hline
+    Historial sintético para la demostración & nuevo (1.3) & \texttt{backend/scripts/sembrar\_historial\_demo.py} \\ \hline
 \end{longtable}
 
 % ==================================================
@@ -125,6 +137,21 @@ Este documento registra los cambios de arquitectura y de especificación que sur
 \cambio{RNF-16}{Cambio de fuente como escenario hipotético.}{Se cita el cambio real de la versión 1.2 como evidencia.}{Verificación}
 \end{cambios}
 
+\subsection{DAS y ERS (1.2 $\rightarrow$ 1.3): ETL hacia Neon}
+Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Actions. La ERS solo cambia el estado de RF-08, RNF-16 y RNF-17 en la matriz de trazabilidad (de \emph{Especificado} a \emph{Implementado}); su texto no cambia.
+\begin{cambiosdos}
+\cambio{Conexión a Neon (ADR-003)}{Una sola cadena de conexión.}{\texttt{DATABASE\_URL} (\emph{pooler}) para la API y el ETL, y \texttt{DATABASE\_URL\_DIRECTA} para Alembic; \texttt{sslmode=require} obligatorio en \texttt{neon.tech}; \texttt{pool\_pre\_ping}, reciclaje a 240 s y \texttt{connect\_timeout} de 15 s; espera con reintentos al arranque en frío.}{Neon suspende el cómputo a los 5 min; PgBouncer en modo transacción no es apto para DDL}
+\cambio{Ramas de Neon (ADR-003)}{Solo se mencionaban como ambiente de pruebas.}{\texttt{main} (producción, datos reales) y \texttt{demo} (historial sintético). Las pruebas automáticas usan PostgreSQL local.}{Separar datos reales y de demostración}
+\cambio{Respaldo (ADR-003)}{Descrito, no implementado.}{Flujo semanal con \texttt{pg\_dump}, artefacto privado de 30 días.}{Consecuencia 4 del ADR-003}
+\cambio{Modelo de datos}{\texttt{CARTAS.actualizada\_en} en el diagrama, no en el diccionario ni en el esquema.}{Columna implementada (migración, modelo y diccionario): \texttt{timestamptz NOT NULL DEFAULT now()}, actualizada solo si cambió algún dato.}{Cerrar el pendiente de la versión 1.2}
+\cambio{ETL: tasa}{Intervalo fijo de 0,25 s; \texttt{Retry-After} solo en segundos y sin tope.}{Intervalo adaptativo (duplica tras 429, máximo 5 s); \texttt{Retry-After} en segundos o fecha HTTP con tope de 60 s; \emph{jitter} de $\pm$20\,\%; métricas de solicitudes, reintentos y 429.}{Evitar bloqueos de la fuente}
+\cambio{ETL: cartas fallidas}{Una carta con error de la fuente tras los reintentos perdía el precio del día.}{Segunda pasada al final del lote, tras 30 s; solo las que vuelven a fallar cuentan como fallidas.}{RNF-17 (frescura $\geq$ 95\,\%)}
+\cambio{ETL: tiempo}{Ejecución abandonada tras 2 horas; sin límite propio.}{Presupuesto \texttt{ETL\_TIEMPO\_MAX\_MIN} (50 min); abandonada tras 70 min (timeout del job de 60 min más margen).}{Un job cancelado no debe bloquear el reintento del día}
+\cambio{ETL: carga}{Un número repetido en otro \texttt{id\_carta} revertía el lote; inserciones sin troceo; sin tiempo máximo por sentencia.}{Conflicto de número: carta fallida y lote confirmado; trozos de 500 filas; \texttt{statement\_timeout} de 60 s; un reintento del lote ante error de conexión o integridad.}{Robustez en Neon; límite de 65\,535 parámetros}
+\cambio{Observabilidad}{Bitácora de texto; sin reporte.}{Bitácora JSON; \texttt{python -m etl.reporte} (última ejecución, frescura RNF-17, conteos) escrito en el resumen del job; \texttt{ultima\_exitosa} para \texttt{/salud}.}{RNF-09 y RNF-17}
+\cambio{Historial para la demostración}{Sin datos históricos.}{Script de siembra sintética, solo en la rama \texttt{demo}, ligado a una ejecución marcada \texttt{SINTÉTICO} y reversible con \texttt{--borrar}.}{RF-14 necesita historial; la fuente no lo entrega}
+\end{cambiosdos}
+
 \subsection{Documento de visión (1.1 $\rightarrow$ 1.2)}
 \begin{cambios}
 \cambio{Definiciones}{Precio de mercado y fuente de precios ``vía la API de Pokémon TCG''.}{``Vía TCGdex''.}{ADR-006}
@@ -151,8 +178,10 @@ Este documento registra los cambios de arquitectura y de especificación que sur
     \hline
     \rowcolor{cab}\textbf{Componente (C4 nivel 3)} & \textbf{Implementación} \\ \hline
     \endhead
-    Planificador (GitHub Actions) & \texttt{.github/workflows/etl.yml}: \texttt{cron '0 3 * * *'}, ejecución manual y \texttt{concurrency}. \\ \hline
-    Orquestador ETL (ETL) & \texttt{backend/etl/orquestador.py} y punto de entrada \texttt{backend/etl/actualizar.py}. \\ \hline
+    Planificador (GitHub Actions) & \texttt{.github/workflows/etl.yml}: \texttt{cron '0 3 * * *'}, ejecución manual, \texttt{concurrency} y resumen del job; \texttt{.github/workflows/respaldo.yml}: respaldo semanal. \\ \hline
+    Orquestador ETL (ETL) & \texttt{backend/etl/orquestador.py} y punto de entrada \texttt{backend/etl/actualizar.py} (espera de la base, presupuesto de tiempo). \\ \hline
+    Observabilidad (LOG) & \texttt{backend/etl/bitacora.py} (JSON) y \texttt{backend/etl/reporte.py} (frescura y conteos). \\ \hline
+    Historial de demostración & \texttt{backend/scripts/sembrar\_historial\_demo.py}. \\ \hline
     Adaptador de fuente (FUE) & Interfaz \texttt{backend/etl/fuente.py}; adaptador \texttt{fuente\_tcgdex.py}; cliente HTTP con reintentos \texttt{cliente\_http.py}. \\ \hline
     Validador y normalizador & \texttt{backend/etl/validacion.py}. \\ \hline
     Repositorios (REP) & \texttt{backend/app/repositorios/} (\texttt{catalogo.py}, \texttt{precios.py}, \texttt{ejecuciones.py}), compartidos con la API. \\ \hline
@@ -164,6 +193,8 @@ Este documento registra los cambios de arquitectura y de especificación que sur
 \section{Evidencia de funcionamiento}
 % ==================================================
 \textbf{Pruebas automáticas.} 55 pruebas con \texttt{pytest} (\texttt{backend/tests/}): restricciones del esquema, traducción de respuestas reales de TCGdex, validación de precios, reintentos del cliente HTTP y comportamiento del orquestador (idempotencia, nueva fecha de la fuente, cartas fallidas, fuente caída, reanudación, concurrencia, ejecuciones abandonadas y desactivación de cartas).
+
+\textbf{Pruebas agregadas el 20/11/2026 (no ejecutadas todavía).} Se escribieron pruebas nuevas en \texttt{backend/tests/}: \texttt{test\_cliente\_http.py} (\texttt{Retry-After} en fecha y con tope, intervalo adaptativo, \emph{jitter}, métricas), \texttt{test\_config.py} (URL de Neon, URL directa, espera de arranque en frío), \texttt{test\_reporte.py} (frescura con datos fijos), \texttt{test\_sembrar\_demo.py} (rechazo de la URL de producción, series sintéticas, idempotencia y \texttt{--borrar}) y casos nuevos en \texttt{test\_etl.py} (segunda pasada, tiempo agotado y reanudación, conflicto de número, troceo, \texttt{actualizada\_en}, reintento del lote) y \texttt{test\_esquema.py} (columna y migración). El entorno donde se escribieron no tenía Python ni Docker, por lo que \textbf{faltan por ejecutar} \texttt{pytest -q}, \texttt{alembic upgrade head} y \texttt{alembic downgrade -1}; no se indica un total de pruebas hasta hacerlo.
 
 \textbf{Primera ejecución real (19/11/2026, base local PostgreSQL 16).}
 \begin{longtable}{|L{0.18\textwidth}|L{0.12\textwidth}|L{0.14\textwidth}|L{0.48\textwidth}|}
@@ -186,10 +217,11 @@ Este documento registra los cambios de arquitectura y de especificación que sur
     \hline
     \rowcolor{cab}\textbf{Pendiente} & \textbf{Detalle} \\ \hline
     \endhead
-    \texttt{CARTAS.actualizada\_en} & El diagrama entidad-relación de la versión 1.1 incluye esta columna, pero el diccionario de datos no. Se implementó según el diccionario; falta decidir si se agrega la columna o se quita del diagrama. \\ \hline
-    Historial para el agente & La fuente no entrega historial previo; el historial real crece un registro por día. Para la demostración se necesitan datos históricos sintéticos, marcados como tales. \\ \hline
+    \texttt{CARTAS.actualizada\_en} & \textbf{Cerrado (20/11/2026).} Se agregó la columna (migración \texttt{c3a7e1f04b52}, modelo y diccionario de datos del DAS 1.3). \\ \hline
+    Historial para el agente & \textbf{Código listo; falta sembrar.} La fuente no entrega historial previo. El script \texttt{sembrar\_historial\_demo.py} genera el historial sintético, marcado como tal, solo en la rama \texttt{demo} de Neon; falta ejecutarlo allí tras crear la rama. \\ \hline
     Proveedor de alojamiento & Pendiente; se registrará como ADR-007 (en la versión 1.1 se había reservado el número ADR-006, que ahora corresponde a la fuente de datos). \\ \hline
-    Base de datos en Neon & El ETL se probó en PostgreSQL local; falta aplicar las migraciones en Neon y configurar el secreto \texttt{DATABASE\_URL} en GitHub. \\ \hline
+    Base de datos en Neon & \textbf{Código y flujos listos; falta la puesta en marcha manual.} Crear las ramas \texttt{main} y \texttt{demo}, configurar los secretos \texttt{DATABASE\_URL} y \texttt{DATABASE\_URL\_DIRECTA} en GitHub, ejecutar \texttt{alembic upgrade head} contra Neon, lanzar el flujo a mano y hacer \emph{merge} a \texttt{main} para activar el cron. \\ \hline
+    Verificación de la versión 1.3 & Ejecutar las pruebas (ver Evidencia), una corrida real contra Neon tras más de 5 minutos de inactividad (arranque en frío) y el respaldo manual. RF-08, RNF-16 y RNF-17 pasarán a \emph{Verificado} cuando pasen PI-03, PI-04, PI-07 y PI-09. \\ \hline
     Catálogo completo & Con TCGdex el catálogo completo (unas 20\,000 cartas) tomaría unas 2 horas por ejecución; el prototipo usa 5 expansiones. \\ \hline
 \end{longtable}
 
@@ -202,6 +234,7 @@ Este documento registra los cambios de arquitectura y de especificación que sur
     \rowcolor{cab}\textbf{Herramienta} & \textbf{Propósito} & \textbf{Prompt o especificación} & \textbf{Resultado, modificaciones y validación} \\ \hline
     \endhead
     Claude Code (modelo Claude Opus 5.5), 18 y 19/11/2026 & Iniciar el backend y el ETL de la Etapa 2 & A partir del traspaso de la Etapa 1, la ERS y el DAS: crear la estructura del backend y la base de datos, luego el ETL; investigar fuentes alternativas cuando se detectó que la API de Pokémon TCG no actualizaba precios. & Generó los modelos, las migraciones, el ETL, el workflow y las pruebas; consultó las API reales para verificar precios y formatos; propuso TCGdex, y \textbf{el equipo tomó la decisión}. Actualizó la visión, la ERS, los casos de uso, el DAS y este registro. Validación hecha: 55 pruebas automáticas, ejecución real del ETL y compilación de los documentos. \textbf{Validación pendiente del equipo}: revisar el código y los documentos y aprobar la versión 1.2. \\ \hline
+    Claude Code (modelo Claude Sonnet 5.5), 20/11/2026 & Completar el ETL para Neon (Etapa 2): conexión, \texttt{actualizada\_en}, tasa adaptativa, segunda pasada, carga robusta, observabilidad, flujos, historial sintético, pruebas y documentación & Plan acordado con el equipo (\texttt{PLAN\_ETL.md}), ejecutado por fases: ``ejecuta las Fases 1, 2 y 3'', luego 4, 5 y 6, y luego 7, 8 y 9. & Generó el código, las migraciones, los flujos, el script de siembra, las pruebas y las ediciones de DAS 1.3, ERS 1.3 y este registro. \textbf{Validación pendiente del equipo}: el entorno no tenía Python, Docker ni LaTeX, por lo que no se ejecutaron las pruebas ni se compilaron los documentos; hay que correr \texttt{pytest -q}, las migraciones y la compilación, revisar el código y aprobar la versión 1.3. \\ \hline
 \end{longtable}
 }
 

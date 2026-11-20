@@ -170,3 +170,32 @@ def test_busqueda_trigram_usa_pg_trgm(sesion, carta):
         "SELECT id_carta FROM cartas WHERE nombre_busqueda % 'charizrd'"
     ))
     assert encontrada == "base1-4"
+
+
+def test_carta_tiene_actualizada_en_con_valor_por_defecto(sesion, carta):
+    sesion.refresh(carta)
+    assert carta.actualizada_en is not None and carta.actualizada_en.tzinfo is not None
+
+
+def test_migracion_de_actualizada_en_sube_y_baja(motor):
+    """downgrade -1 quita la columna; upgrade head la vuelve a crear con NOT NULL y rellena las filas existentes."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import inspect
+
+    cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    cfg.attributes["url"] = motor.url.render_as_string(hide_password=False)
+
+    def columna():
+        return {c["name"]: c for c in inspect(motor).get_columns("cartas")}.get("actualizada_en")
+
+    assert columna() is not None
+    try:
+        command.downgrade(cfg, "-1")
+        assert columna() is None
+    finally:
+        command.upgrade(cfg, "head")
+    c = columna()
+    assert c is not None and c["nullable"] is False

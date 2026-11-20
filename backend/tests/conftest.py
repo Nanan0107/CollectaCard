@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy.orm import Session
+from sqlalchemy import text
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import normalizar_url_bd
 from app.db import crear_motor
@@ -37,3 +38,15 @@ def sesion(motor):
         yield s
         s.close()
         transaccion.rollback()
+
+
+@pytest.fixture
+def fabrica(motor):
+    """Pruebas que necesitan transacciones reales (ETL, reporte, siembra): se limpia la BD antes y después."""
+    def limpiar():
+        with motor.begin() as c:
+            c.execute(text("TRUNCATE historico_precios, coleccion_items, cartas, expansiones, ejecuciones_etl "
+                           "RESTART IDENTITY CASCADE"))
+    limpiar()
+    yield sessionmaker(bind=motor, expire_on_commit=False)
+    limpiar()
