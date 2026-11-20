@@ -4,10 +4,10 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
-    BigInteger, CHAR, CheckConstraint, Date, Enum, ForeignKey, Identity, Integer, Numeric, String,
+    BigInteger, CHAR, CheckConstraint, Date, Enum, ForeignKey, Identity, Index, Integer, Numeric, String,
     Text, UniqueConstraint, func, text,
 )
-from sqlalchemy.dialects.postgresql import TIMESTAMP
+from sqlalchemy.dialects.postgresql import ARRAY, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base
@@ -41,6 +41,10 @@ class EjecucionETL(Base):
     inicio: Mapped[datetime] = mapped_column(TIMESTAMPTZ, server_default=func.now())
     fin: Mapped[datetime | None] = mapped_column(TIMESTAMPTZ)
     estado: Mapped[str] = mapped_column(String(10), server_default=text("'en_curso'"))
+    # Lotes que procesa la ejecución, en orden (con TCGdex, un lote = una expansión).
+    # Permite reanudar solo si la lista coincide. Nulo = catálogo completo.
+    expansiones: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    # Último lote confirmado (índice desde 1); el nombre viene del DAS v1.1, donde el lote era una página.
     ultima_pagina: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     procesadas: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     insertadas: Mapped[int] = mapped_column(Integer, server_default=text("0"))
@@ -55,6 +59,9 @@ class EjecucionETL(Base):
             "AND omitidas >= 0 AND fallidas >= 0",
             name="metricas_no_negativas",
         ),
+        # Como máximo una ejecución en curso, aunque dos procesos arranquen a la vez (DAS §5, planificación).
+        Index("uq_ejecuciones_etl_una_en_curso", "estado", unique=True,
+              postgresql_where=text("estado = 'en_curso'")),
     )
 
 
