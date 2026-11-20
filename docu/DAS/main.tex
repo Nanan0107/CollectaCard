@@ -119,6 +119,8 @@
     \hline
     1.1 & 15/11/2026 & Corrección según la retroalimentación: alcance Pokémon TCG; fuente de datos confirmada (API de Pokémon TCG); justificación de arquitectura corregida; diagramas C4 rehechos (contenedor Worker ETL y componente Agente explícitos); modelo de datos con restricciones y diccionario; ETL operativo; agente descriptivo con fórmulas; ADR completos y nuevos ADR-004 y ADR-005; diseño UI/UX corregido y responsivo (prototipo v1.2); repositorio. Detalle en el \emph{Registro de cambios v1.0 $\rightarrow$ v1.1}. & Equipo \\
     \hline
+    1.2 & 19/11/2026 & Etapa 2: la fuente de datos pasa a TCGdex (ADR-006, reemplaza al ADR-004) porque la API de Pokémon TCG dejó de actualizar precios el 15/10/2026; ETL por expansiones en lugar de páginas; columna \texttt{EJECUCIONES\_ETL.expansiones} e índice de una sola ejecución en curso; diagramas C4 y mapeo de campos actualizados. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -145,7 +147,7 @@ El acoplamiento bajo es una \textbf{decisión de diseño prevista}, que se verif
 \begin{itemize}
     \item Los controladores solo llaman servicios; nunca acceden a repositorios ni a la base de datos.
     \item \sloppy Los servicios dependen de interfaces de repositorio (\texttt{RepositorioCartas}, \texttt{RepositorioPrecios}, \texttt{RepositorioUsuarios}, \texttt{RepositorioColeccion}, \texttt{RepositorioSesiones}), no de SQLAlchemy directamente. Las consultas a la base de datos se concentran en las implementaciones de esos repositorios.
-    \item El ETL depende de la interfaz \texttt{FuenteDePrecios}; la API de Pokémon TCG es una implementación de esa interfaz (RNF-16).
+    \item El ETL depende de la interfaz \texttt{FuenteDePrecios}; el adaptador de TCGdex (\texttt{FuenteTCGdex}) es la implementación vigente de esa interfaz (RNF-16, ADR-006). En la versión 1.2 se cambió de proveedor sin modificar el orquestador, la validación ni los repositorios.
     \item El frontend solo conoce el contrato de la API REST (rutas y JSON), no la estructura de la base de datos.
 \end{itemize}
 Estas reglas se revisarán con un análisis de importaciones entre paquetes (por ejemplo, \texttt{import-linter}) en la integración continua.
@@ -160,7 +162,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
 \begin{tikzpicture}[node distance=2.2cm]
   \node[person=5.2cm] (user) {\cfour{Persona usuaria}{Persona}{Visitante o usuario registrado: jugador, coleccionista o revendedor que consulta precios de Pokémon TCG.}};
   \node[system=5.2cm, below=of user] (cc) {\cfour{CollectaCard}{Sistema de software}{Aplicación web informativa: busca cartas, muestra precio actual, historial y tendencia, y guarda la colección personal.}};
-  \node[external=5.2cm, below=of cc] (api) {\cfour{API de Pokémon TCG}{Sistema externo}{pokemontcg.io. Provee catálogo, imágenes y precios de TCGplayer en USD.}};
+  \node[external=5.2cm, below=of cc] (api) {\cfour{TCGdex}{Sistema externo}{api.tcgdex.net. Provee catálogo, imágenes y precios de TCGplayer en USD.}};
   \draw[rel] (user) -- node[rlabel, right=4pt]{Consulta cartas y gestiona su colección\\{[HTTPS]}} (cc);
   \draw[rel] (cc) -- node[rlabel, right=4pt]{Descarga catálogo y precios una vez al día\\{[REST/JSON sobre HTTPS]}} (api);
 \end{tikzpicture}
@@ -178,7 +180,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \node[container=3.6cm, right=2.2cm of web] (api) {\cfour{API REST}{Contenedor: Python 3 + Flask}{Lógica de negocio, autenticación, colección y agente de tendencias. Solo lee y escribe en la base de datos propia.}};
   \node[database=3.2cm, below=1.7cm of api] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL 16, Neon]}\\[2pt]{\scriptsize Catálogo, historial de precios, usuarios, sesiones, colecciones y ejecuciones ETL.}};
   \node[container=3.6cm, left=2.2cm of db] (etl) {\cfour{Worker ETL}{Contenedor: proceso Python programado}{Ejecutado a diario por el planificador (GitHub Actions). Proceso separado de la API; reutiliza el paquete de dominio.}};
-  \node[external=3.4cm, below=1.6cm of etl] (src) {\cfour{API de Pokémon TCG}{Sistema externo}{Catálogo y precios TCGplayer (USD).}};
+  \node[external=3.4cm, below=1.6cm of etl] (src) {\cfour{TCGdex}{Sistema externo}{Catálogo y precios TCGplayer (USD).}};
   \node[external=3.0cm, right=2.0cm of src] (gha) {\cfour{Planificador}{GitHub Actions (cron)}{Inicia el worker a las 03:00 UTC y guarda su bitácora.}};
 
   \begin{scope}[on background layer]
@@ -189,7 +191,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \draw[rel] (web) -- node[rlabel, above]{Llama} node[rlabel, below]{[JSON/HTTPS]} (api);
   \draw[rel] (api) -- node[rlabel, right]{Lee y escribe\\{[SQL/TLS]}} (db);
   \draw[rel] (etl) -- node[rlabel, above]{Escribe catálogo,\\precios y ejecuciones} node[rlabel, below]{[SQL/TLS]} (db);
-  \draw[rel] (etl) -- node[rlabel, left]{Descarga páginas\\{[REST/HTTPS]}} (src);
+  \draw[rel] (etl) -- node[rlabel, left]{Descarga expansiones\\y cartas {[REST/HTTPS]}} (src);
   \draw[rel] (gha) -- node[rlabel, right=2pt, pos=0.45]{Ejecuta a diario} (etl);
 \end{tikzpicture}
 \caption{C4 nivel 2 -- Contenedores. La API REST nunca llama a la fuente externa; solo el Worker ETL lo hace.}
@@ -262,8 +264,8 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
 \begin{tikzpicture}[node distance=1.0cm and 0.9cm]
   \node[external=2.8cm] (gha) {\cfour{Planificador}{GitHub Actions}{cron diario}};
   \node[component=3.0cm, right=1.2cm of gha] (orq) {\cfour{Orquestador ETL (ETL)}{Módulo Python}{Paginación, límite de tasa, reintentos, reanudación y métricas.}};
-  \node[component=3.0cm, right=1.2cm of orq] (fue) {\cfour{Adaptador de fuente (FUE)}{implementa FuenteDePrecios}{Cliente HTTP de la API de Pokémon TCG.}};
-  \node[external=2.6cm, right=1.0cm of fue] (src) {\cfour{API de Pokémon TCG}{Sistema externo}{}};
+  \node[component=3.0cm, right=1.2cm of orq] (fue) {\cfour{Adaptador de fuente (FUE)}{implementa FuenteDePrecios}{Cliente HTTP de TCGdex.}};
+  \node[external=2.6cm, right=1.0cm of fue] (src) {\cfour{TCGdex}{Sistema externo}{}};
   \node[component=3.0cm, below=1.1cm of orq] (val) {\cfour{Validador y normalizador}{Módulo Python}{Valida precios y los convierte a Decimal en USD.}};
   \node[component=3.0cm, right=1.2cm of val] (rep) {\cfour{Repositorios (REP)}{SQLAlchemy 2, compartidos}{Upsert de cartas, inserción idempotente de precios, ejecuciones.}};
   \node[database=2.6cm, right=1.0cm of rep] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL, Neon]}};
@@ -272,7 +274,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \node[boundary, fit=(orq)(fue)(val)(rep), label={[font=\footnotesize\bfseries, anchor=north west]north west:Worker ETL [contenedor]}] {};
   \end{scope}
   \draw[rel] (gha) -- node[rlabel, above]{inicia} (orq);
-  \draw[rel] (orq) -- node[rlabel, above]{pide página} (fue);
+  \draw[rel] (orq) -- node[rlabel, above]{pide lote} (fue);
   \draw[rel] (fue) -- node[rlabel, above]{HTTPS} (src);
   \draw[rel] (orq) -- (val);
   \draw[rel] (val) -- node[rlabel, above]{registros} (rep);
@@ -349,6 +351,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \underline{id\_ejecucion} & bigint PK \\
     inicio / fin & timestamptz \\
     estado & varchar(10) \\
+    expansiones & text[] \\
     ultima\_pagina & int \\
     procesadas & int \\
     insertadas / omitidas & int \\
@@ -377,6 +380,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \item \textbf{Conservación del historial.} Las cartas no se borran: si una carta desaparece de la fuente, se marca \texttt{activa = false} y su historial se conserva. Las llaves foráneas hacia \texttt{CARTAS} usan \texttt{ON DELETE RESTRICT}.
     \item \textbf{Procedencia del precio.} Cada registro guarda la fuente (\texttt{tcgplayer}), la variante, la moneda, la fecha que publica la fuente y el momento de captura.
     \item \textbf{Sesiones.} Se persisten en \texttt{SESIONES} para poder revocarlas al cerrar sesión (RF-12). Solo se guarda el hash SHA-256 del identificador de sesión y del token CSRF; el valor original solo existe en la cookie del navegador.
+    \item \textbf{Implementación (versión 1.2).} El esquema se crea con migraciones Alembic (\texttt{backend/migraciones}) a partir de los modelos SQLAlchemy. En PostgreSQL las tablas usan nombres en minúsculas (\texttt{historico\_precios}); en este documento se escriben en mayúsculas solo por legibilidad.
     \item \textbf{Contraseñas.} Solo se guarda el hash Argon2id (formato PHC, que incluye sal y parámetros); nunca la contraseña ni un valor recuperable.
 \end{itemize}
 
@@ -407,7 +411,7 @@ Convenciones: todas las fechas y horas se almacenan en UTC (\texttt{timestamptz}
     revocada\_en & timestamptz & Sí & Nulo mientras la sesión es válida. \\ \hline
 
     \multicolumn{4}{|l|}{\textbf{EXPANSIONES}} \\ \hline
-    id\_expansion & varchar(20) & No & PK. Identificador de la fuente (\texttt{base1}, \texttt{sv3pt5}). \\ \hline
+    id\_expansion & varchar(20) & No & PK. Identificador de la fuente (\texttt{base1}, \texttt{sv03.5}). \\ \hline
     nombre, serie & varchar(80) & No & Por ejemplo, ``Base'' y ``Base''. \\ \hline
     total\_impreso & smallint & Sí & Total impreso en las cartas (el ``102'' de \texttt{4/102}). \\ \hline
     fecha\_lanzamiento & date & Sí & Para ordenar resultados. \\ \hline
@@ -427,12 +431,12 @@ Convenciones: todas las fechas y horas se almacenan en UTC (\texttt{timestamptz}
     \multicolumn{4}{|l|}{\textbf{HISTORICO\_PRECIOS}} \\ \hline
     id\_precio & bigint & No & PK, identidad generada. \\ \hline
     id\_carta & varchar(40) & No & FK a CARTAS, \texttt{ON DELETE RESTRICT}. \\ \hline
-    variante & enum & No & \texttt{normal}, \texttt{holofoil}, \texttt{reverseHolofoil}, \texttt{1stEditionHolofoil}, \texttt{1stEditionNormal} (claves de la fuente) \parencite{pokemontcg_card}. \\ \hline
+    variante & enum & No & \texttt{normal}, \texttt{holofoil}, \texttt{reverseHolofoil}, \texttt{1stEditionHolofoil}, \texttt{1stEditionNormal} (claves de TCGplayer; el adaptador traduce las de la fuente, por ejemplo \texttt{reverse-holofoil} a \texttt{reverseHolofoil}). \\ \hline
     fuente & varchar(20) & No & Por ahora siempre \texttt{tcgplayer}. \\ \hline
-    precio\_mercado & numeric(10,2) & No & Campo \texttt{market} de la fuente. \texttt{CHECK (precio\_mercado > 0)}. \\ \hline
-    precio\_bajo, precio\_alto & numeric(10,2) & Sí & Campos \texttt{low} y \texttt{high} de la fuente, si existen. \\ \hline
+    precio\_mercado & numeric(10,2) & No & Precio de mercado de TCGplayer (\texttt{marketPrice} en TCGdex). \texttt{CHECK (precio\_mercado > 0)}. \\ \hline
+    precio\_bajo, precio\_alto & numeric(10,2) & Sí & Campos \texttt{lowPrice} y \texttt{highPrice} de la fuente, si existen y son válidos. \\ \hline
     moneda & char(3) & No & \texttt{CHECK (moneda = 'USD')}. \\ \hline
-    fecha\_fuente & date & No & Campo \texttt{updatedAt} de la fuente. \texttt{UNIQUE(id\_carta, variante, fuente, fecha\_fuente)}. \\ \hline
+    fecha\_fuente & date & No & Fecha (UTC) del campo \texttt{pricing.tcgplayer.updated} de la fuente. \texttt{UNIQUE(id\_carta, variante, fuente, fecha\_fuente)}. \\ \hline
     capturado\_en & timestamptz & No & Momento en que el ETL guardó el registro. \\ \hline
     id\_ejecucion & bigint & No & FK a EJECUCIONES\_ETL. \\ \hline
 
@@ -444,8 +448,9 @@ Convenciones: todas las fechas y horas se almacenan en UTC (\texttt{timestamptz}
     \multicolumn{4}{|l|}{\textbf{EJECUCIONES\_ETL}} \\ \hline
     id\_ejecucion & bigint & No & PK. \\ \hline
     inicio, fin & timestamptz & No / Sí & \texttt{fin} es nulo mientras la ejecución está en curso. \\ \hline
-    estado & varchar(10) & No & \texttt{en\_curso}, \texttt{exitosa} o \texttt{fallida}. \\ \hline
-    ultima\_pagina & int & No & Última página confirmada; permite reanudar. \\ \hline
+    estado & varchar(10) & No & \texttt{en\_curso}, \texttt{exitosa} o \texttt{fallida}. Un índice único parcial (\texttt{WHERE estado = 'en\_curso'}) impide dos ejecuciones en curso. \\ \hline
+    expansiones & text[] & Sí & Lista ordenada de expansiones (lotes) de la ejecución; la reanudación solo ocurre si coincide con la de la ejecución fallida. Nulo = catálogo completo. Nuevo en la versión 1.2. \\ \hline
+    ultima\_pagina & int & No & Último lote confirmado (posición de la expansión en \texttt{expansiones}); permite reanudar. Conserva el nombre de la versión 1.1, cuando el lote era una página. \\ \hline
     procesadas, insertadas, omitidas, fallidas & int & No & Métricas de la ejecución (RNF-17). \\ \hline
     mensaje\_error & text & Sí & Descripción del error, sin secretos. \\ \hline
 \end{longtable}
@@ -459,11 +464,12 @@ El flujo implementa RF-08 y CU-08. Corre en el contenedor Worker ETL, separado d
 
 \subsection{Fuente de datos}
 \begin{itemize}
-    \item \textbf{Fuente}: API de Pokémon TCG v2 (\url{https://api.pokemontcg.io/v2}), seleccionada en el ADR-004 \parencite{pokemontcg_docs}.
-    \item \textbf{Endpoint}: \texttt{GET /v2/cards?page=N\&pageSize=250}. Cada carta incluye expansión, número, rareza, imágenes y el objeto \texttt{tcgplayer} con \texttt{updatedAt} y precios por variante (\texttt{low}, \texttt{mid}, \texttt{high}, \texttt{market}, \texttt{directLow}) en USD \parencite{pokemontcg_card}.
-    \item \textbf{Acceso}: sin clave (no se aceptan registros nuevos). Límites: 1000 solicitudes diarias y 30 por minuto \parencite{pokemontcg_ratelimits}.
-    \item \textbf{Volumen}: el catálogo tiene aproximadamente 20\,000 cartas, es decir, unas 80 páginas de 250: el 8\,\% del límite diario.
-    \item \textbf{Condiciones de uso}: datos e imágenes con atribución visible a la fuente; uso no comercial y sin afiliación (Documento de visión).
+    \item \textbf{Fuente}: TCGdex, API REST abierta (\url{https://api.tcgdex.net/v2/en}), seleccionada en el ADR-006, que reemplaza al ADR-004 \parencite{tcgdex}. Republica los precios de TCGplayer en USD.
+    \item \textbf{Endpoints}: \texttt{GET /sets/\{id\}} devuelve los datos de la expansión y la lista de sus cartas (sin precios); \texttt{GET /cards/\{id\}} devuelve la carta con el bloque \texttt{pricing.tcgplayer}, que trae la fecha \texttt{updated} y, por variante, \texttt{lowPrice}, \texttt{midPrice}, \texttt{highPrice} y \texttt{marketPrice} en USD.
+    \item \textbf{Acceso}: gratuita y sin clave; no publica límites de solicitudes. El ETL se identifica con un \texttt{User-Agent} propio y deja al menos 0,25 s entre solicitudes.
+    \item \textbf{Alcance del prototipo}: una lista configurable de expansiones (variable \texttt{ETL\_EXPANSIONES}). Por defecto, cinco expansiones de distintas épocas: \texttt{base1}, \texttt{swsh7}, \texttt{sv03.5}, \texttt{sv08} y \texttt{me01} (986 cartas).
+    \item \textbf{Volumen medido}: la primera ejecución completa (19/11/2026) hizo 999 solicitudes en 6 minutos y guardó 986 cartas y 1456 precios, sin cartas fallidas.
+    \item \textbf{Condiciones de uso}: datos con licencia MIT; atribución visible a TCGdex y a TCGplayer; uso no comercial y sin afiliación (Documento de visión).
 \end{itemize}
 
 \subsection{Etapas}
@@ -472,44 +478,48 @@ El flujo implementa RF-08 y CU-08. Corre en el contenedor Worker ETL, separado d
     \textbf{Etapa} & \textbf{Descripción} \\
     \hline
     \endhead
-    Planificación & GitHub Actions inicia el worker cada día a las 03:00 UTC. También puede ejecutarse a mano. Si ya hay una ejecución \texttt{en\_curso}, la nueva no inicia. \\
+    Planificación & GitHub Actions inicia el worker cada día a las 03:00 UTC. También puede ejecutarse a mano, indicando otras expansiones. Una ejecución \texttt{en\_curso} con más de 2 horas se cierra como \texttt{fallida} (proceso abandonado). Si hay otra ejecución \texttt{en\_curso}, la nueva no inicia. \\
     \hline
-    Extracción & Pide las páginas en orden, con al menos 2,5 s entre solicitudes (24 por minuto, por debajo del límite de 30). Tiempo de espera por solicitud: 30 s. Ante tiempo agotado, error 5xx o 429, reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s; ante 429 respeta la cabecera \texttt{Retry-After} si existe). \\
+    Extracción & Recorre las expansiones en orden; cada expansión es un \textbf{lote}. Para cada una pide la lista de cartas y luego cada carta, con al menos 0,25 s entre solicitudes. Tiempo de espera por solicitud: 30 s. Ante tiempo agotado, error 5xx o 429, reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s; ante 429 respeta la cabecera \texttt{Retry-After} si existe). Un 404 no se reintenta. \\
     \hline
-    Transformación & Para cada carta y cada variante con \texttt{market}: convierte el precio a \texttt{Decimal} con 2 decimales (redondeo bancario), fija \texttt{moneda = 'USD'}, \texttt{fuente = 'tcgplayer'}, \texttt{fecha\_fuente = updatedAt}, y genera \texttt{nombre\_busqueda}. \\
+    Transformación & El adaptador traduce la respuesta a estructuras neutras (\texttt{ExpansionFuente}, \texttt{CartaFuente}) y las claves de variante de TCGdex al enumerado \texttt{variante}. Luego, para cada variante con precio de mercado: convierte el precio a \texttt{Decimal} con 2 decimales (redondeo bancario), fija \texttt{moneda = 'USD'}, \texttt{fuente = 'tcgplayer'} y \texttt{fecha\_fuente}, y genera \texttt{nombre\_busqueda}. \\
     \hline
-    Validación & Omite (y cuenta como omitido) un precio nulo, no numérico, menor o igual a 0 o mayor a 100\,000 USD; registra el caso con nivel WARNING. Una carta sin identificador, nombre o expansión se cuenta como fallida. \\
+    Validación & Omite (y cuenta como omitido) un precio nulo, no numérico, menor o igual a 0 o mayor a 100\,000 USD, una variante desconocida o una fecha inválida; registra el caso con nivel WARNING. Una carta sin identificador, nombre, número, categoría o expansión, que excede un largo del diccionario, que no existe (404) o que la fuente no entregó tras los reintentos se cuenta como fallida y la ejecución continúa. Si fallan 5 cartas seguidas por errores de la fuente, se asume que la fuente está caída y la ejecución termina como \texttt{fallida}. \\
     \hline
-    Carga & \textbf{Una transacción por página}: upsert de expansiones y cartas; inserción de precios con \texttt{ON CONFLICT (id\_carta, variante, fuente, fecha\_fuente) DO NOTHING}; actualización de \texttt{ultima\_pagina} y contadores. Si la transacción falla, se revierte solo esa página. \\
+    Carga & \textbf{Una transacción por lote}: upsert de la expansión y sus cartas; inserción de precios con \texttt{ON CONFLICT (id\_carta, variante, fuente, fecha\_fuente) DO NOTHING}; actualización de \texttt{ultima\_pagina} y contadores. Si la transacción falla, se revierte solo ese lote. \\
     \hline
-    Cierre & Marca como \texttt{activa = false} las cartas que no aparecieron en una ejecución completa y exitosa; registra \texttt{fin} y \texttt{estado}. \\
+    Cierre & En cada lote, marca \texttt{activa = false} las cartas de la expansión que ya no aparecen en la lista de la fuente. Al final registra \texttt{fin} y \texttt{estado}; si la ejecución falló, el proceso termina con código 1 para que GitHub Actions notifique. \\
     \hline
 \end{longtable}
 
 \subsection{Fallas, reanudación e idempotencia}
 \begin{itemize}
-    \item \textbf{Ejecución parcial}: si los reintentos de una página se agotan, la ejecución termina como \texttt{fallida}. Las páginas ya confirmadas \emph{se conservan} (la carga es transaccional por página, no por lote completo); la página fallida no deja datos a medias.
-    \item \textbf{Reanudación}: la siguiente ejecución del mismo día comienza en \texttt{ultima\_pagina + 1}. Una ejecución de un día nuevo comienza desde la página 1.
-    \item \textbf{Sin duplicados}: como la restricción única incluye \texttt{fecha\_fuente}, repetir una página o la ejecución completa no crea registros duplicados. Si la fuente no actualizó un precio (misma \texttt{updatedAt}), no se agrega un registro nuevo.
+    \item \textbf{Ejecución parcial}: si no se puede obtener una expansión o la fuente está caída, la ejecución termina como \texttt{fallida}. Los lotes ya confirmados \emph{se conservan}; el lote fallido no deja datos a medias.
+    \item \textbf{Reanudación}: la siguiente ejecución del mismo día (UTC) con la misma lista de expansiones comienza en el lote \texttt{ultima\_pagina + 1}. Con otra lista o en un día nuevo comienza desde el primer lote.
+    \item \textbf{Sin duplicados}: como la restricción única incluye \texttt{fecha\_fuente}, repetir un lote o la ejecución completa no crea registros duplicados. Si la fuente no actualizó un precio (misma fecha), no se agrega un registro nuevo.
     \item \textbf{Datos previos}: una falla nunca borra ni modifica precios anteriores; la interfaz muestra el último precio con su antigüedad (escenario E3 de RF-09).
+    \item \textbf{Evidencia}: en la primera ejecución completa TCGdex respondió 503 en varias cartas; los reintentos las recuperaron todas. Las pruebas automáticas (\texttt{backend/tests/test\_etl.py}) cubren idempotencia, reanudación, cartas fallidas, fuente caída, concurrencia y desactivación.
 \end{itemize}
 
 \subsection{Observabilidad}
-Cada ejecución queda en \texttt{EJECUCIONES\_ETL} con inicio, fin, estado, última página y cartas procesadas, insertadas, omitidas y fallidas. GitHub Actions conserva la bitácora del proceso y notifica al equipo por correo cuando una ejecución falla. El endpoint \texttt{/salud} de la API informa la fecha de la última ejecución exitosa, y RNF-17 se mide con estas tablas.
+Cada ejecución queda en \texttt{EJECUCIONES\_ETL} con inicio, fin, estado, expansiones, último lote y cartas procesadas, insertadas, omitidas y fallidas. GitHub Actions conserva la bitácora del proceso y notifica al equipo por correo cuando una ejecución falla. El endpoint \texttt{/salud} de la API informa la fecha de la última ejecución exitosa, y RNF-17 se mide con estas tablas.
 
 \subsection{Mapeo de campos}
 {\small
 \begin{longtable}{|L{0.38\textwidth}|L{0.3\textwidth}|L{0.24\textwidth}|}
     \hline
-    \textbf{Campo de la fuente} & \textbf{Destino} & \textbf{Transformación} \\
+    \textbf{Campo de TCGdex} & \textbf{Destino} & \textbf{Transformación} \\
     \hline
     \endhead
     \texttt{id} & CARTAS.id\_carta & Ninguna \\ \hline
-    \texttt{set.id}, \texttt{set.name}, \texttt{set.series}, \texttt{set.printedTotal}, \texttt{set.releaseDate} & EXPANSIONES & Fecha \texttt{YYYY/MM/DD} a \texttt{date} \\ \hline
-    \texttt{number}, \texttt{name}, \texttt{supertype}, \texttt{subtypes}, \texttt{rarity} & CARTAS & \texttt{nombre\_busqueda} = minúsculas sin tildes \\ \hline
-    \texttt{images.small}, \texttt{images.large} & CARTAS.\allowbreak{}url\_imagen\_peq/gde & Ninguna \\ \hline
-    \texttt{tcgplayer.prices.<variante>.market / low / high} & HISTORICO\_PRECIOS & \texttt{Decimal}, 2 decimales \\ \hline
-    \texttt{tcgplayer.updatedAt} & HISTORICO\_PRECIOS.\allowbreak{}fecha\_fuente & \texttt{YYYY/MM/DD} a \texttt{date} \\ \hline
+    Expansión: \texttt{id}, \texttt{name}, \texttt{serie.name}, \texttt{cardCount.official}, \texttt{releaseDate} & EXPANSIONES & Fecha \texttt{YYYY-MM-DD} a \texttt{date} \\ \hline
+    \texttt{set.id} & CARTAS.id\_expansion & Debe coincidir con la expansión del lote \\ \hline
+    \texttt{localId}, \texttt{name}, \texttt{rarity} & CARTAS.numero, nombre, rareza & \texttt{nombre\_busqueda} = minúsculas sin tildes \\ \hline
+    \texttt{category} & CARTAS.supertipo & \texttt{Pokemon} a \texttt{Pokémon} \\ \hline
+    \texttt{stage}, \texttt{suffix}, \texttt{trainerType}, \texttt{energyType} & CARTAS.subtipos & Lista sin nulos \\ \hline
+    \texttt{image} & CARTAS.\allowbreak{}url\_imagen\_peq/gde & Se agrega \texttt{/low.webp} o \texttt{/high.webp} \\ \hline
+    \texttt{pricing.\allowbreak{}tcgplayer.\allowbreak{}<variante>}: \texttt{marketPrice}, \texttt{lowPrice}, \texttt{highPrice} & HISTORICO\_PRECIOS & \texttt{Decimal}, 2 decimales; variante traducida (\texttt{reverse-holofoil}, \texttt{unlimited-holofoil}, \texttt{1st-edition-holofoil}\ldots) \\ \hline
+    \texttt{pricing.tcgplayer.updated} & HISTORICO\_PRECIOS.\allowbreak{}fecha\_fuente & ISO 8601 a \texttt{date} (UTC) \\ \hline
 \end{longtable}
 }
 
@@ -597,7 +607,7 @@ Los ADR siguen el formato de \textcite{nygard_adr}: contexto, alternativas, deci
 
 \subsubsection*{ADR-004: API de Pokémon TCG como fuente de catálogo y precios}
 \begin{description}[style=nextline, leftmargin=2.8cm]
-    \item[Estado:] Aceptado (nuevo en la versión 1.1).
+    \item[Estado:] Reemplazado por el ADR-006 en la versión 1.2 (aceptado en la versión 1.1). Se conserva como registro de la decisión original.
     \item[Contexto:] En la versión 1.0 la fuente era ``API externa de precios TCG (ej. TCGplayer API)'', sin confirmar. No se verificó que la API propia de TCGplayer otorgue acceso a un proyecto académico; además, la API de Pokémon TCG ya entrega los precios de TCGplayer.
     \item[Alternativas:] (a) \emph{API de Pokémon TCG (pokemontcg.io)}: catálogo completo, imágenes y precios de TCGplayer (USD) y Cardmarket (EUR); gratuita; deprecada, sin nuevas claves; uso sin clave limitado a 1000 solicitudes diarias y 30 por minuto; claves existentes vigentes hasta el 1 de marzo de 2027 \parencite{pokemontcg_ratelimits}. (b) \emph{Scrydex} (sucesora recomendada): historial de precios incluido, pero de pago, desde 29 USD por mes \parencite{scrydex_pricing}. (c) \emph{TCGdex}: abierta y gratuita, pero la disponibilidad de precios no está confirmada \parencite{tcgdex}. (d) \emph{Extraer datos de sitios web} (\emph{scraping}): frágil y posiblemente contrario a sus términos de uso.
     \item[Decisión:] (a), usada sin clave para el periodo del curso, detrás de la interfaz \texttt{FuenteDePrecios} (RNF-16). Se usa solo el precio \texttt{market} de TCGplayer (USD) para no mezclar mercados ni monedas.
@@ -607,10 +617,19 @@ Los ADR siguen el formato de \textcite{nygard_adr}: contexto, alternativas, deci
 \subsubsection*{ADR-005: ETL como proceso separado programado en GitHub Actions}
 \begin{description}[style=nextline, leftmargin=2.8cm]
     \item[Estado:] Aceptado (nuevo en la versión 1.1).
-    \item[Contexto:] La actualización diaria tarda varios minutos (80 páginas a 24 solicitudes por minuto, unos 4 minutos con reintentos) y no debe competir con las solicitudes de los usuarios. En la versión 1.0 no se especificaba dónde ni cómo se ejecutaba.
+    \item[Contexto:] La actualización diaria tarda varios minutos (en la versión 1.2, con TCGdex, unos 6 minutos para las 986 cartas del prototipo; ver ADR-006) y no debe competir con las solicitudes de los usuarios. En la versión 1.0 no se especificaba dónde ni cómo se ejecutaba.
     \item[Alternativas:] (a) \emph{Hilo o planificador dentro de Flask} (APScheduler): sencillo, pero con varios procesos del servidor se ejecutaría varias veces, y se detiene si el host suspende la aplicación. (b) \emph{Cron del proveedor de alojamiento}: depende del proveedor que aún no se ha elegido. (c) \emph{Flujo programado de GitHub Actions}: gratuito, con bitácora, notificación de fallas y ejecución manual.
     \item[Decisión:] (c). Un flujo con \texttt{schedule: cron '0 3 * * *'} y \texttt{concurrency} para impedir dos ejecuciones simultáneas ejecuta \texttt{python -m etl.actualizar}, que comparte el paquete de dominio y los repositorios con la API.
-    \item[Consecuencias:] \emph{Positivas}: aislamiento total respecto a la API; observabilidad y reintentos manuales gratuitos. \emph{Negativas}: GitHub puede retrasar los flujos programados en horas de alta demanda (aceptable para una actualización diaria) si el repositorio es público, GitHub desactiva los flujos programados tras 60 días sin actividad; si es privado, consume minutos del plan gratuito (unos 150 minutos al mes de los 2000 incluidos).
+    \item[Consecuencias:] \emph{Positivas}: aislamiento total respecto a la API; observabilidad y reintentos manuales gratuitos. \emph{Negativas}: GitHub puede retrasar los flujos programados en horas de alta demanda (aceptable para una actualización diaria) si el repositorio es público, GitHub desactiva los flujos programados tras 60 días sin actividad; si es privado, consume minutos del plan gratuito (unos 200 minutos al mes de los 2000 incluidos, contando la instalación de dependencias).
+\end{description}
+
+\subsubsection*{ADR-006: TCGdex como fuente de catálogo y precios}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado (nuevo en la versión 1.2). Reemplaza al ADR-004.
+    \item[Contexto:] Al implementar el ETL en la Etapa 2 (18/11/2026) se comprobó que la API de Pokémon TCG ya no actualiza precios: las 207 cartas de la expansión 151 (\texttt{sv3pt5}) y las de Base Set tenían \texttt{tcgplayer.updatedAt = 2026/10/15}, y la API respondió con errores 500 y 502. Su repositorio oficial anuncia que se apagará el 1 de marzo de 2027 y recomienda migrar a Scrydex \parencite{pokemontcg_deprecacion}. Con precios congelados el ETL no agregaría registros nuevos (la restricción única incluye la fecha de la fuente) y el agente (RF-14) clasificaría todas las cartas como desactualizadas.
+    \item[Alternativas:] (a) \emph{Mantener la API de Pokémon TCG}: sin cambios de diseño, pero sin precios nuevos. (b) \emph{Scrydex}, sucesora oficial con identificadores compatibles: de pago, desde 29 USD por mes \parencite{scrydex_pricing}. (c) \emph{TCGdex}: gratuita, sin clave, licencia MIT; incluye precios de TCGplayer en USD actualizados a diario (verificado con 7 cartas de distintas épocas el 18/11/2026); el listado de una expansión no trae precios, así que se pide cada carta \parencite{tcgdex}. (d) \emph{PokéWallet}: gratuita con clave (1000 solicitudes diarias) y hasta 200 cartas con precio por solicitud; no se probó \parencite{pokewallet_docs}. (e) \emph{JustTCG}, \emph{PokemonPriceTracker} y \emph{TCG API}: sus planes gratuitos (100 solicitudes o créditos diarios, o 1000 al mes) no alcanzan para una actualización diaria \parencite{justtcg_docs}.
+    \item[Decisión:] (c), detrás de la interfaz \texttt{FuenteDePrecios} (RNF-16), con el adaptador \texttt{FuenteTCGdex}. Se sigue usando solo el precio de mercado de TCGplayer en USD (\texttt{fuente = 'tcgplayer'}). El ETL procesa una lista configurable de expansiones; cada expansión es un lote transaccional. (d) queda como contingencia documentada y (b) como opción de pago.
+    \item[Consecuencias:] \emph{Positivas}: costo cero, sin clave que administrar, precios del día; el cambio de proveedor solo requirió un adaptador nuevo, como preveía RNF-16; el orquestador, la validación y los repositorios no dependen del proveedor. \emph{Negativas y mitigaciones}: una solicitud por carta (986 solicitudes y unos 6 minutos para el prototipo; el catálogo completo, unas 20\,000 cartas, tardaría unas 2 horas), por lo que el alcance se limita a una lista de expansiones; TCGdex no publica límites ni garantías de servicio y respondió 503 de forma esporádica, lo que mitigan los reintentos; los identificadores cambian respecto a la API anterior (\texttt{sv03.5-006} en lugar de \texttt{sv3pt5-6}), sin impacto porque la base aún no tenía datos; la fuente tampoco entrega historial previo, así que el historial empieza con la primera ejecución.
 \end{description}
 
 % ==================== 8. SEGURIDAD ====================

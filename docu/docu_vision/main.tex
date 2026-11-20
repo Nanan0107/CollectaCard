@@ -97,6 +97,8 @@
     \hline
     1.1 & 15/11/2026 & Corrección según la retroalimentación de la Etapa 1: alcance limitado a Pokémon TCG, producto informativo, definición de precio de mercado, colección personal mínima, fronteras de acceso, elementos fuera de alcance y fuentes técnicas. Detalle en el \emph{Registro de cambios v1.0 $\rightarrow$ v1.1}. & Equipo \\
     \hline
+    1.2 & 19/11/2026 & Etapa 2: la fuente de catálogo y precios pasa a TCGdex (ADR-006 del DAS); definiciones de precio de mercado y fuente de precios, y restricciones de la fuente, actualizadas. & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -131,8 +133,8 @@ Forma parte del conjunto de artefactos de la Etapa 1:
   \item \textbf{Expansión (set)}: conjunto oficial de cartas lanzado de forma simultánea por la compañía editora. Cada carta tiene un número dentro de su expansión.
   \item \textbf{Número de carta}: número impreso que identifica una carta dentro de su expansión (por ejemplo, \texttt{4/102}). Por sí solo no es único: dos expansiones pueden tener una carta número 4. La carta se identifica con la pareja \emph{expansión + número}.
   \item \textbf{Variante de impresión}: acabado con el que se imprimió una carta (normal, holográfica, reverso holográfico, primera edición). Cada variante tiene un precio distinto.
-  \item \textbf{Precio de mercado}: en CollectaCard, el valor \texttt{market} que TCGplayer publica para una variante concreta de una carta, en dólares estadounidenses (USD), obtenido a través de la API de Pokémon TCG \parencite{pokemontcg_card}. Es una referencia calculada a partir de ventas recientes en ese mercado; no distingue condición física, idioma ni costos de envío, y no representa el precio en otros mercados ni en otros países.
-  \item \textbf{Fuente de precios}: proveedor del que proviene un precio (en esta versión, TCGplayer vía la API de Pokémon TCG). Cada precio mostrado indica su fuente y su fecha.
+  \item \textbf{Precio de mercado}: en CollectaCard, el valor \texttt{market} que TCGplayer publica para una variante concreta de una carta, en dólares estadounidenses (USD), obtenido a través de TCGdex \parencite{tcgdex}. Es una referencia calculada a partir de ventas recientes en ese mercado; no distingue condición física, idioma ni costos de envío, y no representa el precio en otros mercados ni en otros países.
+  \item \textbf{Fuente de precios}: proveedor del que proviene un precio (en esta versión, TCGplayer vía TCGdex). Cada precio mostrado indica su fuente y su fecha.
   \item \textbf{Colección personal}: lista privada de cartas (con variante y cantidad) que un usuario registrado declara poseer, para estimar su valor total.
   \item \textbf{Tendencia}: resumen descriptivo de cómo cambió el precio de una carta en un periodo (variación porcentual, mínimo, máximo y volatilidad). No es una predicción ni una recomendación.
   \item \textbf{Scalper}: persona que compra bienes de alta demanda o edición limitada al precio original para revenderlos a un precio muy superior cuando se agotan \parencite{cambridge_scalper}.
@@ -189,8 +191,8 @@ Criterio de éxito común a los tres perfiles: encontrar la carta buscada y cono
 \textbf{Restricciones técnicas}
 \begin{itemize}
   \item El sistema debe ser una aplicación web accesible desde navegadores modernos sin requerir instalación.
-  \item El catálogo y los precios provienen de la API de Pokémon TCG (\url{https://pokemontcg.io}) \parencite{pokemontcg_docs}. El alcance del catálogo está sujeto a lo que esa fuente publique.
-  \item La API de Pokémon TCG está deprecada: no acepta nuevas cuentas y sus responsables indican que las claves existentes funcionarán hasta el 1 de marzo de 2027 \parencite{pokemontcg_ratelimits}. El proyecto la usa sin clave (1000 solicitudes diarias, 30 por minuto) y aísla la fuente detrás de una interfaz para poder sustituirla (ver ADR-004 en el DAS).
+  \item El catálogo y los precios provienen de TCGdex (\url{https://tcgdex.dev}), una API abierta y gratuita que republica los precios de TCGplayer \parencite{tcgdex}. En el prototipo el catálogo se limita a una lista configurable de expansiones, porque la fuente exige una solicitud por carta.
+  \item TCGdex no publica límites de uso ni garantías de servicio. La fuente está aislada detrás de una interfaz para poder sustituirla; así se reemplazó en la versión 1.2 la API de Pokémon TCG, que dejó de actualizar precios y se apagará el 1 de marzo de 2027 \parencite{pokemontcg_deprecacion} (ver ADR-004 y ADR-006 en el DAS).
 \end{itemize}
 
 \textbf{Restricciones de datos}
