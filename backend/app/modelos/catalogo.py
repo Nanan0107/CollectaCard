@@ -1,7 +1,9 @@
 """EXPANSIONES y CARTAS (DAS §4, diccionario de datos)."""
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, ForeignKey, Index, SmallInteger, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    Boolean, Date, DateTime, ForeignKey, Index, SmallInteger, String, Text, UniqueConstraint, func, text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -38,6 +40,8 @@ class Carta(Base):
     url_imagen_peq: Mapped[str | None] = mapped_column(Text)
     url_imagen_gde: Mapped[str | None] = mapped_column(Text)
     activa: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # Última vez que el ETL cambió algún dato de la carta (no se toca si la fuente no trajo cambios).
+    actualizada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
         UniqueConstraint("id_expansion", "numero"),

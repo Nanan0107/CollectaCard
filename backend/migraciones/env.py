@@ -1,11 +1,11 @@
-"""Entorno de Alembic: usa los modelos de app.modelos y la URL de DATABASE_URL."""
+"""Entorno de Alembic: usa los modelos de app.modelos y DATABASE_URL_DIRECTA (o DATABASE_URL si no existe)."""
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import create_engine, pool
 
 import app.modelos  # noqa: F401  (registra las tablas en Base.metadata)
-from app.config import normalizar_url_bd, url_bd
+from app.config import normalizar_url_bd, url_bd_directa
 from app.db import Base
 
 config = context.config
@@ -16,9 +16,10 @@ target_metadata = Base.metadata
 
 
 def _url() -> str:
-    # Las pruebas pasan su propia URL en config.attributes; si no, se usa DATABASE_URL.
+    # Las pruebas pasan su propia URL en config.attributes; si no, la conexión directa
+    # (el DDL y los locks de Alembic no deben pasar por PgBouncer en modo transacción).
     url = config.attributes.get("url")
-    return normalizar_url_bd(url) if url else url_bd()
+    return normalizar_url_bd(url) if url else url_bd_directa()
 
 
 def run_migrations_offline() -> None:

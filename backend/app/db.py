@@ -17,8 +17,9 @@ class Base(DeclarativeBase):
 
 
 def crear_motor(url: str):
-    # pool_pre_ping: Neon suspende el cómputo tras 5 min de inactividad y corta conexiones.
-    return create_engine(url, pool_pre_ping=True)
+    # Neon suspende el cómputo tras 5 min y corta conexiones: se verifica cada una antes de usarla,
+    # se recicla antes de la suspensión y se acota la espera del arranque en frío.
+    return create_engine(url, pool_pre_ping=True, pool_recycle=240, connect_args={"connect_timeout": 15})
 
 
 def crear_fabrica_sesiones(motor):
