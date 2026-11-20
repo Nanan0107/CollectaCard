@@ -98,7 +98,7 @@
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
     \fontsize{14.5}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
     \fontsize{14}{17}\selectfont \textbf{Especificación de Requerimientos de Software (ERS)}\\[0.3cm]
-    \fontsize{12}{15}\selectfont Versión 1.1 (corregida)
+    \fontsize{12}{15}\selectfont Versión 1.3
     
     \vspace{4.0cm}
     
@@ -134,6 +134,10 @@
     1.0 & 18/10/2026 & Creación inicial del documento. & Fabián Agüero Monge \\
     \hline
     1.1 & 15/11/2026 & Corrección según la retroalimentación de la Etapa 1: alcance Pokémon TCG; RF-03 reemplazado; RF-09 dividido en escenarios; nuevos RF-13 a RF-17 (rango temporal, tendencia y colección); fronteras de acceso; RNF con condiciones de medición; nuevos RNF-18 y RNF-19; matriz de trazabilidad corregida y ampliada. Detalle en el \emph{Registro de cambios v1.0 $\rightarrow$ v1.1}. & Equipo \\
+    \hline
+    1.2 & 19/11/2026 & Etapa 2: la fuente de datos pasa a TCGdex (ADR-006 del DAS) porque la API de Pokémon TCG dejó de actualizar precios; RF-07 (nombre de la fuente) y RF-08 (extracción por expansiones, actor externo y criterio de aceptación) actualizados; RNF-16 se cumplió en la práctica al cambiar de proveedor. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
+    \hline
+    1.3 & 20/11/2026 & Etapa 2, ETL hacia Neon: en la matriz de trazabilidad, RF-08, RNF-16 y RNF-17 pasan a \emph{Implementado} (la verificación con PI-03, PI-04, PI-07 y PI-09 queda pendiente de ejecutarse contra Neon). Sin cambios en el texto de los requisitos. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
     \hline
 \end{longtable}
 
@@ -288,7 +292,7 @@ Esta sección contiene los requisitos verificables que deberá satisfacer el sis
     \item[Precondiciones:] El usuario está en el detalle de una carta.
     \item[Entradas:] Identificador de la carta y variante (RF-03).
     \item[Proceso:] El sistema obtiene el último precio almacenado para esa variante y calcula su antigüedad respecto a la fecha actual.
-    \item[Salidas:] Precio con el formato de RNF-12, nombre de la fuente (``TCGplayer, vía Pokémon TCG API''), variante y fecha de actualización. Si el precio tiene más de 24 horas, se muestra además un aviso de antigüedad (``Precio de hace 3 días'').
+    \item[Salidas:] Precio con el formato de RNF-12, nombre de la fuente (``TCGplayer, vía TCGdex''), variante y fecha de actualización. Si el precio tiene más de 24 horas, se muestra además un aviso de antigüedad (``Precio de hace 3 días'').
     \item[Postcondiciones:] El precio queda visible en el detalle.
     \item[Prioridad:] Alta
     \item[Origen:] HU-06
@@ -315,16 +319,16 @@ Esta sección contiene los requisitos verificables que deberá satisfacer el sis
 \subsection*{RF-08: Actualización periódica de precios}
 \begin{description}[style=nextline,leftmargin=3.5cm]
     \item[Identificador:] RF-08
-    \item[Descripción:] El sistema deberá obtener diariamente el catálogo y los precios de Pokémon TCG desde la API de Pokémon TCG y almacenarlos en el catálogo local, conservando el historial.
-    \item[Actor:] Planificador del sistema (tarea programada); sistema externo: API de Pokémon TCG
+    \item[Descripción:] El sistema deberá obtener diariamente el catálogo y los precios de Pokémon TCG desde TCGdex (fuente definida en el ADR-006 del DAS) y almacenarlos en el catálogo local, conservando el historial. En el prototipo, el catálogo se limita a una lista configurable de expansiones.
+    \item[Actor:] Planificador del sistema (tarea programada); sistema externo: TCGdex
     \item[Precondiciones:] La tarea está programada en el servidor.
-    \item[Entradas:] Páginas de cartas devueltas por la API (catálogo, variantes y precios de TCGplayer).
-    \item[Proceso:] El proceso ETL descrito en el DAS: extrae las cartas por páginas respetando el límite de solicitudes de la fuente, valida y normaliza los precios, actualiza el catálogo y agrega un registro de precio por carta, variante y fecha de la fuente, sin duplicados. Cada ejecución registra su resultado.
+    \item[Entradas:] Lista de expansiones a procesar; datos de cada expansión y de cada carta devueltos por la fuente (catálogo, variantes y precios de TCGplayer).
+    \item[Proceso:] El proceso ETL descrito en el DAS: extrae las cartas por expansión (un lote transaccional por expansión) con reintentos y un intervalo mínimo entre solicitudes, valida y normaliza los precios, actualiza el catálogo y agrega un registro de precio por carta, variante y fecha de la fuente, sin duplicados. Cada ejecución registra su resultado.
     \item[Salidas:] Catálogo actualizado, nuevos registros de precio y un registro de ejecución (inicio, fin, estado, cartas procesadas, insertadas, omitidas y fallidas).
     \item[Postcondiciones:] El historial incluye el precio más reciente disponible en la fuente. Si la ejecución falla, los datos almacenados previamente no se alteran.
     \item[Prioridad:] Alta
     \item[Origen:] Necesidad del sistema derivada de HU-06 y HU-07 (sin historia propia: no tiene actor humano). Caso de uso CU-08.
-    \item[Criterio de aceptación:] Tras una ejecución exitosa, cada carta con precio en la fuente tiene un registro con la fecha de la fuente de ese día; ejecutar el proceso dos veces el mismo día no crea registros duplicados; ante una falla de la fuente, el error y el número de páginas procesadas quedan registrados y los precios anteriores siguen disponibles.
+    \item[Criterio de aceptación:] Tras una ejecución exitosa, cada carta con precio en la fuente tiene un registro con la fecha de la fuente de ese día; ejecutar el proceso dos veces el mismo día no crea registros duplicados; ante una falla de la fuente, el error y el número de lotes (expansiones) procesados quedan registrados y los precios anteriores siguen disponibles.
 \end{description}
 
 % ---------------------------------------------------------------- RF-09
@@ -587,7 +591,7 @@ Salvo que se indique otra cosa, las mediciones de rendimiento se realizan en el 
     % ---------- Mantenibilidad ----------
     RNF-16 & El sistema deberá permitir sustituir la fuente de datos. &
     Módulos modificados al cambiar de fuente &
-    Cambiar la API de Pokémon TCG por otra fuente (por ejemplo, ante su cierre) solo requiere implementar un nuevo adaptador de la interfaz \texttt{FuenteDePrecios} y cambiar la configuración, sin modificar servicios, controladores ni el frontend. Se verifica con una prueba de integración que usa un adaptador simulado (PI-07). \\
+    Cambiar la fuente por otra (como ocurrió en la versión 1.2, de la API de Pokémon TCG a TCGdex) solo requiere implementar un nuevo adaptador de la interfaz \texttt{FuenteDePrecios} y cambiar la configuración, sin modificar servicios, controladores ni el frontend. Se verifica con una prueba de integración que usa un adaptador simulado (PI-07). \\
     \hline
 \end{longtable}
 
@@ -615,7 +619,7 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RF-05 & HU-05 & CU-02 & FE, CTRL, CAT, REP & P-03 & PU-05, PS-05 & Especificado \\ \hline
     RF-06 & HU-06 & CU-02 & FE, CTRL, PRE, REP & P-03 & PU-06, PI-02, PS-06 & Especificado \\ \hline
     RF-07 & HU-07 & CU-03 & FE, CTRL, PRE, REP & P-03 & PU-07, PI-02, PS-07 & Especificado \\ \hline
-    RF-08 & Sistema & CU-08 & ETL, FUE, REP, LOG & --- & PU-08, PI-03, PI-04 & Especificado \\ \hline
+    RF-08 & Sistema & CU-08 & ETL, FUE, REP, LOG & --- & PU-08, PI-03, PI-04 & Implementado \\ \hline
     RF-09 & HU-10 & CU-01, CU-02, CU-03 & FE, CTRL, LOG & P-02, P-03 & PS-08 (E1--E4) & Especificado \\ \hline
     RF-10 & HU-12 & CU-05 & FE, CTRL, AUT, REP, LOG & P-04 & PU-09, PI-05, PS-09 & Especificado \\ \hline
     RF-11 & HU-11 & CU-04 & FE, CTRL, AUT, REP & P-05 & PU-10, PI-05, PS-10 & Especificado \\ \hline
@@ -640,8 +644,8 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RNF-13 & Compatibilidad & CU-01 a CU-07 & FE & Todas & PS-20 & Especificado \\ \hline
     RNF-14 & Seguridad & Todos & Infraestructura & --- & PS-21 & Especificado \\ \hline
     RNF-15 & Seguridad & Todos & CTRL & --- & PU-18, PS-17 & Especificado \\ \hline
-    RNF-16 & Mantenibilidad & CU-08 & FUE, ETL & --- & PI-07 & Especificado \\ \hline
-    RNF-17 & Frescura & CU-08 & ETL, REP & --- & PI-09 & Especificado \\ \hline
+    RNF-16 & Mantenibilidad & CU-08 & FUE, ETL & --- & PI-07 & Implementado \\ \hline
+    RNF-17 & Frescura & CU-08 & ETL, REP & --- & PI-09 & Implementado \\ \hline
     RNF-18 & Accesibilidad & CU-01 a CU-07 & FE & Todas; P-07 & PA-01, PA-02 & Especificado \\ \hline
     RNF-19 & Seguridad & CU-05 a CU-07 & AUT, COL, CTRL & P-04 a P-06 & PI-06, PS-22 & Especificado \\ \hline
 \end{longtable}

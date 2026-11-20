@@ -90,7 +90,7 @@ La pantalla anotada (figura siguiente) documenta el orden de tabulación, el rol
 \mockup{p07_accesibilidad}{\textwidth}{P-07 Anotaciones de accesibilidad del detalle: orden de tabulación (rojo: enfocable; gris: región anunciada), rol y nombre accesible de cada elemento.}
 
 \subsection{Imágenes y contenido de las cartas}
-El prototipo reserva el espacio de la imagen de cada carta (componente ``Imagen de carta'') en lugar de recrear su arte. En la aplicación, la imagen proviene de la URL que entrega la API de Pokémon TCG (\texttt{images.small} y \texttt{images.large}) y se muestra con atribución visible. Si la URL no existe o falla, se usa la variante ``Sin imagen'' del componente, con el nombre y el número (RF-05). El proyecto no está afiliado a los titulares de la marca, como indica el pie de página.
+El prototipo reserva el espacio de la imagen de cada carta (componente ``Imagen de carta'') en lugar de recrear su arte. En la aplicación, la imagen proviene de la URL que entrega TCGdex (campo \texttt{image} con los sufijos \texttt{/low.webp} y \texttt{/high.webp}, ADR-006) y se muestra con atribución visible. Si la URL no existe o falla, se usa la variante ``Sin imagen'' del componente, con el nombre y el número (RF-05). El proyecto no está afiliado a los titulares de la marca, como indica el pie de página.
 
 \subsection{Integración de skills de UI/UX}
 \begin{longtable}{|L{0.2\textwidth}|L{0.73\textwidth}|}

@@ -17,8 +17,9 @@
 .agents/
 .sober/
 
-# Python
+# Python / backend
+.venv/
 __pycache__/
 *.pyc
-.venv/
+.pytest_cache/
 .env

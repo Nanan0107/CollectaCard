@@ -124,6 +124,8 @@
     \hline
     1.0 & 15/11/2026 & Creación del documento como artefacto independiente, atendiendo la retroalimentación de la Etapa 1 (en la versión 1.0 de la ERS solo existían frases de historia dentro del campo ``Origen''). & Equipo \\
     \hline
+    1.2 & 19/11/2026 & Etapa 2: CU-08 actualizado a la fuente TCGdex (ADR-006 del DAS) y a la extracción por expansiones. & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -140,7 +142,7 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
     \item \textbf{Visitante}: cualquier persona sin sesión iniciada.
     \item \textbf{Usuario registrado}: persona con sesión activa. Hereda todo lo que puede hacer el visitante.
     \item \textbf{Planificador}: temporizador del servidor que inicia la actualización diaria de precios.
-    \item \textbf{API de Pokémon TCG}: sistema externo que provee catálogo y precios.
+    \item \textbf{TCGdex}: sistema externo que provee catálogo y precios (hasta la versión 1.1, la API de Pokémon TCG).
 \end{itemize}
 
 \textbf{Prioridad.} Se usa MoSCoW: \emph{Must} (indispensable para el MVP), \emph{Should} (importante, se entrega si el plazo lo permite) y \emph{Could} (deseable). Los criterios de aceptación siguen el formato \emph{Dado / Cuando / Entonces}.
@@ -452,25 +454,27 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
 % ---------------------------------------------------------------- CU-08
 \begin{casouso}{CU-08: Actualizar precios}
 \fila{Actor principal}{Planificador (temporizador diario)}
-\fila{Actor secundario}{API de Pokémon TCG}
+\fila{Actor secundario}{TCGdex}
 \fila{Requisitos}{RF-08; RNF-09, RNF-16, RNF-17}
 \fila{Historias}{Ninguna (necesidad del sistema derivada de HU-06 y HU-07)}
 \fila{Precondiciones}{El proceso está programado; la base de datos está disponible.}
 \fila{Flujo principal}{%
 \begin{enumerate}[leftmargin=*,nosep]
   \item El planificador inicia el worker ETL a las 03:00 UTC.
-  \item El worker crea un registro de ejecución con estado ``en curso''.
-  \item El worker solicita a la API la siguiente página de 250 cartas, respetando un máximo de 30 solicitudes por minuto.
+  \item El worker crea un registro de ejecución con estado ``en curso'' y la lista de expansiones a procesar.
+  \item El worker solicita a la fuente la siguiente expansión y luego cada una de sus cartas, con al menos 0,25 s entre solicitudes.
   \item El worker valida y normaliza cartas y precios.
-  \item En una transacción, el worker actualiza el catálogo e inserta los precios nuevos, ignorando los ya existentes para la misma carta, variante, fuente y fecha.
-  \item El worker guarda la página procesada y los contadores en el registro de ejecución.
-  \item Se repiten los pasos 3 a 6 hasta la última página.
+  \item En una transacción, el worker actualiza la expansión y sus cartas e inserta los precios nuevos, ignorando los ya existentes para la misma carta, variante, fuente y fecha.
+  \item El worker guarda el lote (expansión) procesado y los contadores en el registro de ejecución.
+  \item Se repiten los pasos 3 a 6 hasta la última expansión.
   \item El worker marca la ejecución como ``exitosa''.
 \end{enumerate}}
 \fila{Flujos alternativos}{%
-\textbf{3a. Tiempo de espera, error 5xx o 429}: reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s). Si persiste, marca la ejecución como ``fallida'' con la última página confirmada; las páginas anteriores ya están guardadas.\\
+\textbf{3a. Tiempo de espera, error 5xx o 429}: reintenta hasta 3 veces con espera exponencial (2, 4 y 8 s). Si persiste en una carta, la cuenta como fallida y continúa; si persiste al pedir la expansión o fallan 5 cartas seguidas, marca la ejecución como ``fallida'' con el último lote confirmado; los lotes anteriores ya están guardados.\\
+\textbf{3b. Carta inexistente (404) o con datos obligatorios faltantes}: se cuenta como fallida y la ejecución continúa.\\
 \textbf{4a. Precio nulo, negativo o no numérico}: se omite ese precio, se cuenta como omitido y se registra con nivel WARNING.\\
-\textbf{1a. Ejecución anterior fallida el mismo día}: el worker continúa desde la página siguiente a la última confirmada.}
+\textbf{1a. Ejecución anterior fallida el mismo día con la misma lista}: el worker continúa desde la expansión siguiente a la última confirmada.\\
+\textbf{1b. Otra ejecución en curso}: la nueva no inicia (si la anterior lleva más de 2 horas, se cierra como abandonada).}
 \fila{Postcondiciones}{Catálogo y precios actualizados sin duplicados; el registro de ejecución indica el resultado. Si falla, los datos previos no se alteran.}
 \end{casouso}
 
