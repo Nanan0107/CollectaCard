@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.modelos import EjecucionETL
 
-# Una ejecución en_curso más antigua que esto se considera abandonada (el proceso murió sin cerrar).
-LIMITE_EN_CURSO = timedelta(hours=2)
+# Una ejecución en_curso más antigua que esto se considera abandonada: GitHub mató el job sin que cerrara.
+LIMITE_EN_CURSO = timedelta(minutes=70)  # timeout del job (60 min) + margen
 
 
 def cerrar_abandonadas(sesion: Session, ahora: datetime) -> int:
@@ -42,3 +42,11 @@ def crear(sesion: Session, expansiones: list[str], ultima_pagina: int, ahora: da
     sesion.add(ejecucion)
     sesion.flush()
     return ejecucion
+
+
+def ultima_exitosa(sesion: Session) -> EjecucionETL | None:
+    """Última ejecución terminada con éxito (para /salud y el reporte)."""
+    return sesion.scalars(
+        select(EjecucionETL).where(EjecucionETL.estado == "exitosa")
+        .order_by(EjecucionETL.fin.desc(), EjecucionETL.id_ejecucion.desc()).limit(1)
+    ).first()

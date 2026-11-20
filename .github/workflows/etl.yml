@@ -1,5 +1,7 @@
 # Worker ETL de CollectaCard (ADR-005): actualiza catálogo y precios desde TCGdex (ADR-006).
-# Requiere el secreto DATABASE_URL (cadena de conexión de Neon) en Settings → Secrets → Actions.
+# Secretos (Settings → Secrets → Actions):
+#   DATABASE_URL         cadena del pooler de Neon (host con "-pooler", ?sslmode=require): la usa el ETL.
+#   DATABASE_URL_DIRECTA cadena directa de Neon (sin "-pooler"): la usa Alembic para migrar.
 # Nota: GitHub solo ejecuta los "schedule" del workflow que está en la rama por defecto (main).
 name: ETL diario
 
@@ -30,6 +32,7 @@ jobs:
         working-directory: backend
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_DIRECTA: ${{ secrets.DATABASE_URL_DIRECTA }}
       ETL_EXPANSIONES: ${{ github.event.inputs.expansiones }}
     steps:
       - uses: actions/checkout@v4
@@ -48,3 +51,7 @@ jobs:
 
       - name: Ejecutar ETL
         run: python -m etl.actualizar
+
+      - name: Resumen de la ejecución
+        if: always()
+        run: python -m etl.reporte >> "$GITHUB_STEP_SUMMARY"
