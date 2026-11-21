@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAviso } from '../components/Aviso';
 import { obtenerCarta } from '../services/catalogo';
 import { obtenerHistorial, precioDeVariante, RANGOS } from '../services/precios';
+import PanelTendencia from '../components/PanelTendencia';
 import { agregarElemento } from '../services/coleccion';
 import { antiguedad, fechaLarga, formatearPrecio } from '../utils/formato';
 
@@ -29,7 +30,8 @@ export default function Detalle() {
 
   const [carta, setCarta] = useState(null);
   const [errorCarta, setErrorCarta] = useState(null);
-  const [historial, setHistorial] = useState({ cargando: true, serie: [] });
+  const [historial, setHistorial] = useState({ cargando: true, serie: [], error: null });
+  const [reintento, setReintento] = useState(0);
   const [verTabla, setVerTabla] = useState(false);
   const [cantidad, setCantidad] = useState(1);
   const [agregando, setAgregando] = useState(false);
@@ -56,12 +58,14 @@ export default function Detalle() {
   useEffect(() => {
     if (!carta) return undefined;
     let vigente = true;
-    setHistorial((h) => ({ ...h, cargando: true }));
-    obtenerHistorial(carta.id, variante, rango).then((serie) => vigente && setHistorial({ cargando: false, serie }));
+    setHistorial((h) => ({ ...h, cargando: true, error: null }));
+    obtenerHistorial(carta.id, variante, rango)
+      .then((serie) => vigente && setHistorial({ cargando: false, serie, error: null }))
+      .catch((error) => vigente && setHistorial({ cargando: false, serie: [], error }));
     return () => {
       vigente = false;
     };
-  }, [carta, variante, rango]);
+  }, [carta, variante, rango, reintento]);
 
   function cambiarParam(clave, valor) {
     const nuevos = new URLSearchParams(params);
@@ -151,7 +155,8 @@ export default function Detalle() {
             <ChipTipo tipo={carta.tipo} supertipo={carta.supertipo} />
           </div>
           <p className="detalle__meta">
-            {carta.expansion} · {carta.numero} · {carta.rareza} · {carta.supertipo} ({carta.subtipo})
+            {carta.expansion} · {carta.numero} · {carta.rareza} · {carta.supertipo}
+            {carta.subtipo ? ` (${carta.subtipo})` : ''}
           </p>
 
           <div className="detalle__precio-fila">
@@ -204,6 +209,13 @@ export default function Detalle() {
                   <strong>Sin historial para esta variante.</strong> Cuando TCGplayer publique precios, aparecerán aquí.
                 </p>
               </div>
+            ) : historial.error ? (
+              <div className="panel panel--vacio" role="alert">
+                <p>No pudimos cargar los precios. Intenta de nuevo.</p>
+                <Boton variante="contorno" onClick={() => setReintento((n) => n + 1)}>
+                  Reintentar
+                </Boton>
+              </div>
             ) : historial.cargando && serie.length === 0 ? (
               <div className="panel panel--cargando" aria-busy="true">
                 <span className="esqueleto esqueleto--grafica" />
@@ -224,6 +236,8 @@ export default function Detalle() {
               </button>
             )}
           </section>
+
+          <PanelTendencia cartaId={carta.id} variante={variante} rango={rango} etiquetaRango={etiquetaRango} />
         </div>
       </div>
     </div>

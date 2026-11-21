@@ -23,7 +23,8 @@ export default function GraficaPrecios({ serie, descripcion }) {
   // 5 marcas equidistantes en el eje de fechas, como en el mockup.
   const t0 = datos[0]?.t ?? 0;
   const t1 = datos[datos.length - 1]?.t ?? 0;
-  const marcas = Array.from({ length: 5 }, (_, i) => t0 + ((t1 - t0) * i) / 4);
+  // Con pocos días, una marca por registro para no repetir la misma fecha en el eje.
+  const marcas = datos.length <= 5 ? datos.map((d) => d.t) : Array.from({ length: 5 }, (_, i) => t0 + ((t1 - t0) * i) / 4);
 
   return (
     <figure className="grafica" aria-label={descripcion}>

@@ -35,14 +35,16 @@ export default function Inicio() {
         <img src={squirtle} alt="" className="portada__mascota" width="200" height="220" />
       </section>
 
-      <section className="contenedor seccion-recientes" aria-labelledby="titulo-recientes">
-        <TituloSeccion id="titulo-recientes">Consultadas recientemente</TituloSeccion>
-        <div className="cuadricula">
-          {recientes.map((c) => (
-            <TarjetaCarta key={c.id} carta={c} />
-          ))}
-        </div>
-      </section>
+      {recientes.length > 0 && (
+        <section className="contenedor seccion-recientes" aria-labelledby="titulo-recientes">
+          <TituloSeccion id="titulo-recientes">Consultadas recientemente</TituloSeccion>
+          <div className="cuadricula">
+            {recientes.map((c) => (
+              <TarjetaCarta key={c.id} carta={c} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

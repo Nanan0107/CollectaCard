@@ -6,7 +6,7 @@ export default function Pie() {
         Company ni TCGplayer.
       </p>
       <p className="pie__fuente">
-        Datos e imágenes: Pokémon TCG API (pokemontcg.io) · Precios de TCGplayer en USD · Las tendencias son descriptivas y no
+        Datos e imágenes: TCGdex (tcgdex.dev) · Precios de TCGplayer en USD · Las tendencias son descriptivas y no
         son asesoría de compra o venta.
       </p>
     </footer>

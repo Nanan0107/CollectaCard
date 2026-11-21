@@ -33,7 +33,7 @@ export function validarContrasenaLogin(valor) {
 export function validarContrasenaNueva(valor) {
   if (!valor) return 'Crea una contraseña.';
   if (valor.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
-  if (valor.length > 128) return 'La contraseña admite como máximo 128 caracteres.';
+  if (valor.length > 64) return 'La contraseña admite como máximo 64 caracteres.';
   if (!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(valor) || !/\d/.test(valor)) {
     return 'Incluye al menos una letra y un número.';
   }

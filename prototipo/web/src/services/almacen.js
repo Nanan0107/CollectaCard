@@ -24,11 +24,6 @@ export function borrar(clave) {
   }
 }
 
-/** Simula la latencia de red de la API. */
-export function esperar(ms = 250) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
 /** Error con el formato de la API: { codigo, mensaje }. */
 export class ErrorApi extends Error {
   constructor(codigo, mensaje, extra = {}) {

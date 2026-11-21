@@ -18,6 +18,18 @@ export function fechaLarga(fecha) {
   return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/** «2026-11-20» (fecha de la API) -> Date local a medianoche (evita el desfase de zona horaria). */
+export function fechaDesdeISO(iso) {
+  const [a, m, d] = iso.split('-').map(Number);
+  return new Date(a, m - 1, d);
+}
+
+/** Días entre una fecha de la API («2026-11-20») y hoy en la zona horaria del navegador (mínimo 0). */
+export function diasDesde(iso) {
+  if (!iso) return null;
+  return Math.max(0, Math.round((haceDias(0) - fechaDesdeISO(iso)) / 86400000));
+}
+
 /** Fecha (Date) de hace n días, a medianoche. */
 export function haceDias(n) {
   const d = new Date();

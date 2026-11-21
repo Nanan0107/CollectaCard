@@ -4,37 +4,37 @@ import * as auth from '../services/auth';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  // Se muestra el usuario recordado de inmediato y se confirma con el servidor (RF-12).
   const [usuario, setUsuario] = useState(() => auth.sesionActual());
 
-  // Renueva la actividad con la interacción y revisa la expiración cada minuto (RF-12).
   useEffect(() => {
-    if (!usuario) return undefined;
-    const actividad = () => auth.registrarActividad();
-    const eventos = ['click', 'keydown'];
-    eventos.forEach((e) => window.addEventListener(e, actividad));
-    const intervalo = setInterval(() => {
-      if (!auth.sesionActual()) setUsuario(null);
-    }, 60000);
-    return () => {
-      eventos.forEach((e) => window.removeEventListener(e, actividad));
-      clearInterval(intervalo);
+    auth.verificarSesion().then(setUsuario);
+  }, []);
+
+  // Cualquier respuesta 401 de la API (sesión cerrada, revocada o expirada por inactividad) cierra la sesión aquí.
+  useEffect(() => {
+    const perdida = () => {
+      auth.olvidarSesion();
+      setUsuario(null);
     };
-  }, [usuario]);
+    window.addEventListener('cc:sesion-perdida', perdida);
+    return () => window.removeEventListener('cc:sesion-perdida', perdida);
+  }, []);
 
   const entrar = useCallback(async (datos) => {
-    const s = await auth.iniciarSesion(datos);
-    setUsuario(s);
-    return s;
+    const u = await auth.iniciarSesion(datos);
+    setUsuario(u);
+    return u;
   }, []);
 
   const registrar = useCallback(async (datos) => {
-    const s = await auth.registrarUsuario(datos);
-    setUsuario(s);
-    return s;
+    const u = await auth.registrarUsuario(datos);
+    setUsuario(u);
+    return u;
   }, []);
 
-  const salir = useCallback(() => {
-    auth.cerrarSesion();
+  const salir = useCallback(async () => {
+    await auth.cerrarSesion();
     setUsuario(null);
   }, []);
 

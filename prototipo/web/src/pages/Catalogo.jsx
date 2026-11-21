@@ -6,14 +6,17 @@ import EstadoVacio from '../components/EstadoVacio';
 import Boton from '../components/Boton';
 import { TituloSeccion, TramaPuntos } from '../components/Decoraciones';
 import { IconoCerrar } from '../components/Iconos';
-import { buscarCartas, ORDENES, sugerirNombre } from '../services/catalogo';
-import { EXPANSIONES, RAREZAS, SUPERTIPOS } from '../data/cartas';
+import { buscarCartas, obtenerFiltros, ORDENES } from '../services/catalogo';
 
-const FILTROS = [
-  { clave: 'expansion', etiqueta: 'Expansión', opciones: EXPANSIONES, todas: 'Todas' },
-  { clave: 'rareza', etiqueta: 'Rareza', opciones: RAREZAS, todas: 'Todas' },
-  { clave: 'tipo', etiqueta: 'Tipo', opciones: SUPERTIPOS, todas: 'Todos' },
-];
+const SIN_OPCIONES = { expansiones: [], rarezas: [], tipos: ['Pokémon', 'Entrenador', 'Energía'] };
+
+function definirFiltros(opciones) {
+  return [
+    { clave: 'expansion', etiqueta: 'Expansión', opciones: opciones.expansiones, todas: 'Todas' },
+    { clave: 'rareza', etiqueta: 'Rareza', opciones: opciones.rarezas, todas: 'Todas' },
+    { clave: 'tipo', etiqueta: 'Tipo', opciones: opciones.tipos, todas: 'Todos' },
+  ];
+}
 
 export default function Catalogo() {
   const [params, setParams] = useSearchParams();
@@ -24,6 +27,13 @@ export default function Catalogo() {
 
   const [estado, setEstado] = useState({ cargando: true, datos: null, error: null });
   const [panelAbierto, setPanelAbierto] = useState(false);
+  const [opciones, setOpciones] = useState(SIN_OPCIONES);
+  const [reintento, setReintento] = useState(0);
+  const FILTROS = definirFiltros(opciones);
+
+  useEffect(() => {
+    obtenerFiltros().then(setOpciones).catch(() => setOpciones(SIN_OPCIONES));
+  }, []);
 
   useEffect(() => {
     let vigente = true;
@@ -36,7 +46,7 @@ export default function Catalogo() {
       vigente = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.toString()]);
+  }, [params.toString(), reintento]);
 
   function cambiar(clave, valor) {
     const nuevos = new URLSearchParams(params);
@@ -61,7 +71,7 @@ export default function Catalogo() {
     ...activos.map((f) => filtros[f.clave]),
     'precio de mercado TCGplayer (USD)',
   ].join(' · ');
-  const sugerencia = datos && total === 0 ? sugerirNombre(q) : null;
+  const sugerencia = datos && total === 0 ? datos.sugerencia : null;
 
   return (
     <div className="contenedor catalogo">
@@ -125,6 +135,11 @@ export default function Catalogo() {
         {error && (
           <div className="alerta alerta--error" role="alert">
             <p>{error.mensaje || error.message}</p>
+            {error.codigo !== 'ENTRADA_INVALIDA' && (
+              <Boton variante="contorno" onClick={() => setReintento((n) => n + 1)}>
+                Reintentar
+              </Boton>
+            )}
           </div>
         )}
 

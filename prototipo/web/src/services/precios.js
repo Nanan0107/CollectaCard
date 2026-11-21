@@ -1,8 +1,6 @@
-// Servicio de precios simulado. Equivale a GET /api/cartas/{id}/precios?variante=&rango=
-import { generarHistorial } from '../data/historial';
-import { obtenerCartaSync } from './catalogo';
-import { esperar, ErrorApi } from './almacen';
-import { haceDias } from '../utils/formato';
+// Servicio de precios: GET /api/cartas/{id}/precios y /tendencia (RF-06, RF-07, RF-13, RF-14).
+import { api } from './cliente';
+import { diasDesde, fechaDesdeISO } from '../utils/formato';
 
 export const RANGOS = [
   { valor: '7', etiqueta: '7 días', dias: 7 },
@@ -11,24 +9,26 @@ export const RANGOS = [
   { valor: 'todo', etiqueta: 'Todo', dias: Infinity },
 ];
 
+/** Último precio de una variante (ya viene en el detalle de la carta). */
 export function precioDeVariante(carta, nombreVariante) {
   const v = carta.variantes.find((x) => x.nombre === nombreVariante) || carta.variantes[0];
   return {
     variante: v.nombre,
+    clave: v.clave,
     precio: v.precio,
-    actualizado: v.actualizadoHaceDias == null ? null : haceDias(v.actualizadoHaceDias),
-    antiguedadDias: v.actualizadoHaceDias,
-    fuente: 'TCGplayer vía Pokémon TCG API',
+    actualizado: v.fecha ? fechaDesdeISO(v.fecha) : null,
+    antiguedadDias: diasDesde(v.fecha),
+    fuente: carta.fuente || 'TCGplayer, vía TCGdex',
   };
 }
 
+/** Serie [{fecha: Date, precio}] de la variante en el rango, de la más antigua a la más reciente. */
 export async function obtenerHistorial(cartaId, variante, rango = '30') {
-  await esperar(350);
-  const carta = obtenerCartaSync(cartaId);
-  if (!carta) throw new ErrorApi('NO_ENCONTRADA', 'No encontramos esa carta.');
-  const v = carta.variantes.find((x) => x.nombre === variante) || carta.variantes[0];
-  const r = RANGOS.find((x) => x.valor === rango) || RANGOS[1];
-  const serie = generarHistorial(carta.id, v.nombre, v.precio, v.actualizadoHaceDias || 0);
-  const limite = haceDias(r.dias === Infinity ? 100000 : r.dias);
-  return serie.filter((p) => p.fecha >= limite);
+  const datos = await api(`/api/cartas/${encodeURIComponent(cartaId)}/precios`, { parametros: { variante, rango } });
+  return datos.puntos.map((p) => ({ fecha: fechaDesdeISO(p.fecha), precio: p.precio }));
+}
+
+/** Resumen del Agente Analista de Tendencias para la variante y el rango. */
+export async function obtenerTendencia(cartaId, variante, rango = '30') {
+  return api(`/api/cartas/${encodeURIComponent(cartaId)}/tendencia`, { parametros: { variante, rango } });
 }
