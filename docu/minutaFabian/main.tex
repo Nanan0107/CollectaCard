@@ -1,0 +1,124 @@
+% =============================================================
+%  PLANTILLA: MINUTA DE TRABAJO INDIVIDUAL
+%  Compilar con: pdflatex minuta_trabajo_individual.tex
+% =============================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Paquetes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Datos de la minuta (EDITAR AQUÍ) ----------
+\newcommand{\institucion}{Instituo Tecnolóǵico de Costa Rica}
+\newcommand{\curso}{Diseño de Software}
+\newcommand{\autor}{Fabián Agüero Monge}
+\newcommand{\carne}{Carné / identificación}
+\newcommand{\numminuta}{01}
+\newcommand{\fecha}{16 de noviembre de 2026}
+\newcommand{\horainicio}{08:00}
+\newcommand{\horafin}{10:00}
+\newcommand{\lugar}{Virtual}
+
+% ---------- Estilo ----------
+\definecolor{principal}{RGB}{0,51,102}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.4}
+
+\titleformat{\section}
+  {\large\bfseries\color{principal}}
+  {\thesection.}{0.5em}{}[\vspace{-0.6em}\textcolor{principal}{\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \institucion}
+\fancyhead[R]{\small Minuta N.\textsuperscript{o} \numminuta}
+\fancyfoot[C]{\small Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist[itemize]{leftmargin=*, itemsep=2pt}
+\setlist[enumerate]{leftmargin=*, itemsep=2pt}
+
+% =============================================================
+\begin{document}
+
+% ---------- Encabezado ----------
+\begin{center}
+  {\LARGE\bfseries\color{principal} MINUTA DE TRABAJO INDIVIDUAL}\\[4pt]
+  {\large \curso}
+\end{center}
+\vspace{6pt}
+
+% ---------- Datos generales ----------
+\section{Datos generales}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4cm}X@{}}
+\toprule
+Responsable:      & \autor \\
+Carné / ID:       & \carne \\
+Minuta N.\textsuperscript{o}: & \numminuta \\
+Fecha:            & \fecha \\
+Horario:          & \horainicio\ -- \horafin \\
+Lugar / modalidad:& \lugar \\
+\bottomrule
+\end{tabularx}
+
+% ---------- Objetivo ----------
+\section{Objetivo de la sesión}
+El objetivo de esta sesión virtual fue la asignación de roles para la realización de la segunda etapa del proyecto.
+
+% ---------- Actividades ----------
+\section{Actividades realizadas}
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+\textbf{N.\textsuperscript{o}} & \textbf{Descripción de la actividad} & \textbf{Tiempo (min)} \\
+\midrule
+1 & Asignación de roles & 15 \\
+\midrule
+  & \hfill\textbf{Total} & \textbf{15min} \\
+\bottomrule
+\end{tabularx}
+
+% ---------- Resultados ----------
+\section{Resultados y avances}
+\begin{itemize}
+  \item Se asignaron de manera efectiva las labores que debía desempeñar cada miembro del equipo en esta segunda etapa del proyecto.
+\end{itemize}
+
+% ---------- Pendientes ----------
+\section{Tareas pendientes y próximos pasos}
+\begin{tabularx}{\linewidth}{@{}X p{3.2cm} c@{}}
+\toprule
+\textbf{Tarea} & \textbf{Fecha límite} & \textbf{Estado} \\
+\midrule
+Revisión del Documento Visión & 21/11/2026& $\square$ \\
+Revisión del ERS & 21/11/2026 & $\square$ \\
+Implementación del frontend & 21/11/2026 & $\square$ \\
+\bottomrule
+\end{tabularx}
+
+% ---------- Observaciones ----------
+\section{Observaciones}
+Las tareas pendientes que aparecen en esta minuta corresponden a las labores que fueron repartidas en la reunión y son individuales para cada miembro del equipo, aunque los campos de la minuta sean parecidos las tareas son lo que refleja la individualidad de la minuta.
+% ---------- Firma ----------
+\vspace{2cm}
+\begin{center}
+\begin{tabular}{c}
+\autor \\
+\end{tabular}
+\end{center}
+
+\end{document}
