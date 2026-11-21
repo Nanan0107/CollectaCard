@@ -1,17 +1,28 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Buscador from '../components/Buscador';
 import TarjetaCarta from '../components/TarjetaCarta';
 import { TituloSeccion, TramaPuntos } from '../components/Decoraciones';
-import { obtenerRecientes } from '../services/catalogo';
+import { buscarCartas, obtenerRecientes } from '../services/catalogo';
 import squirtle from '../assets/squirtle.png';
 
 const SUGERENCIAS = ['Charizard', 'Pikachu', 'Mew', '4/102'];
+const DESTACADAS = 8;
 
 export default function Inicio() {
   const recientes = obtenerRecientes();
+  // Cartas más valiosas del catálogo: se muestran sin necesidad de buscar.
+  const [valiosas, setValiosas] = useState({ cargando: true, cartas: [], error: false });
+
   useEffect(() => {
     document.title = 'CollectaCard · Precios de cartas Pokémon';
+    let vigente = true;
+    buscarCartas({ orden: 'precio-desc' })
+      .then((d) => vigente && setValiosas({ cargando: false, cartas: d.resultados.slice(0, DESTACADAS), error: false }))
+      .catch(() => vigente && setValiosas({ cargando: false, cartas: [], error: true }));
+    return () => {
+      vigente = false;
+    };
   }, []);
 
   return (
@@ -33,6 +44,24 @@ export default function Inicio() {
           </div>
         </div>
         <img src={squirtle} alt="" className="portada__mascota" width="200" height="220" />
+      </section>
+
+      <section className="contenedor seccion-recientes" aria-labelledby="titulo-valiosas" aria-busy={valiosas.cargando}>
+        <div className="seccion-inicio__cabecera">
+          <TituloSeccion id="titulo-valiosas">Cartas más valiosas</TituloSeccion>
+          <Link className="enlace" to="/catalogo?orden=precio-desc">
+            Ver todas
+          </Link>
+        </div>
+        {valiosas.error ? (
+          <p className="seccion-inicio__aviso">No pudimos cargar las cartas destacadas. Usa el buscador o abre el catálogo.</p>
+        ) : (
+          <div className="cuadricula">
+            {valiosas.cargando
+              ? Array.from({ length: DESTACADAS }, (_, i) => <div key={i} className="imagen-carta imagen-carta--cargando" />)
+              : valiosas.cartas.map((c) => <TarjetaCarta key={c.id} carta={c} />)}
+          </div>
+        )}
       </section>
 
       {recientes.length > 0 && (
