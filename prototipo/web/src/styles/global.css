@@ -2213,3 +2213,15 @@ a {
   margin: 0.25rem 0 0;
   opacity: 0.85;
 }
+
+/* --- Inicio: cartas más valiosas --- */
+.seccion-inicio__cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.seccion-inicio__aviso {
+  margin: 0;
+}
