@@ -44,3 +44,6 @@ def url_bd_directa() -> str:
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")
+    # Cookie de sesión (RNF-19): HttpOnly y SameSite=Lax siempre; Secure salvo en desarrollo local sin HTTPS.
+    COOKIE_SESION = "cc_sesion"
+    COOKIE_SEGURA = os.environ.get("COOKIE_SEGURA", "1") != "0"

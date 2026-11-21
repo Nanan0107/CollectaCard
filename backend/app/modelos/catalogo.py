@@ -36,6 +36,8 @@ class Carta(Base):
     nombre_busqueda: Mapped[str] = mapped_column(String(120))
     supertipo: Mapped[str] = mapped_column(String(20))
     subtipos: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
+    # Tipos de energía de un Pokémon en inglés, como los publica la fuente (Fire, Water). Nulo en entrenadores y energías.
+    tipos: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     rareza: Mapped[str | None] = mapped_column(String(40))
     url_imagen_peq: Mapped[str | None] = mapped_column(Text)
     url_imagen_gde: Mapped[str | None] = mapped_column(Text)

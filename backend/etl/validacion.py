@@ -4,12 +4,12 @@ Convierte las estructuras neutras de la fuente en registros listos para cargar. 
 ni a la base de datos, por lo que se prueba de forma aislada.
 """
 import logging
-import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
 from app.modelos import Variante
+from app.texto import normalizar_busqueda  # noqa: F401  (se reexporta para el ETL y las pruebas)
 
 from .fuente import CartaFuente, ExpansionFuente
 
@@ -25,13 +25,6 @@ LARGO = {"id_carta": 40, "id_expansion": 20, "numero": 10, "nombre": 120, "super
 
 class CartaInvalida(ValueError):
     """La carta no puede guardarse (falta un dato obligatorio o excede un largo); cuenta como fallida."""
-
-
-def normalizar_busqueda(texto: str) -> str:
-    """Minúsculas y sin tildes: 'Pokémon Flabébé' -> 'pokemon flabebe'."""
-    descompuesto = unicodedata.normalize("NFKD", texto)
-    sin_tildes = "".join(c for c in descompuesto if not unicodedata.combining(c))
-    return " ".join(sin_tildes.lower().split())[: LARGO["nombre"]]
 
 
 def convertir_fecha(texto: str | None) -> date | None:
@@ -100,6 +93,7 @@ def preparar_carta(c: CartaFuente, *, fuente: str) -> ResultadoCarta:
         "nombre_busqueda": normalizar_busqueda(c.nombre),
         "supertipo": c.supertipo,
         "subtipos": c.subtipos or None,
+        "tipos": c.tipos or None,
         "rareza": c.rareza,
         "url_imagen_peq": c.url_imagen_peq,
         "url_imagen_gde": c.url_imagen_gde,

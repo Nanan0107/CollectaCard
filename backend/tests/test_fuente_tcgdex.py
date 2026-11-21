@@ -25,6 +25,7 @@ def test_traduce_carta_pokemon_moderna():
     assert (c.id, c.id_expansion, c.numero, c.nombre) == ("sv03.5-006", "sv03.5", "006", "Charizard ex")
     assert c.supertipo == "Pokémon"
     assert c.subtipos == ["Stage2", "ex"]
+    assert c.tipos == ["Fire"]
     assert c.url_imagen_peq == "https://assets.tcgdex.net/en/sv/sv03.5/006/low.webp"
     assert [p.variante for p in c.precios] == ["holofoil"]
     assert c.fecha_precio.startswith("2026-")

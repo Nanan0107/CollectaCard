@@ -47,6 +47,7 @@ class CartaFuente:
     fecha_precio: str | None  # fecha en que la fuente actualizó el precio (texto ISO)
     precios: list[PrecioFuente]
     variantes_desconocidas: list[str] = field(default_factory=list)
+    tipos: list[str] = field(default_factory=list)  # tipos de energía (Fire, Water...)
 
 
 class FuenteDePrecios(Protocol):

@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
 from app.modelos import Carta, HistoricoPrecio
@@ -47,3 +47,30 @@ def frescura(sesion: Session, ahora: datetime) -> float | None:
         select(func.count(), func.count().filter(ultimo.c.ultima >= corte)).select_from(ultimo)
     ).one()
     return None if total == 0 else round(100 * frescas / total, 1)
+
+
+# --- Consultas de la API (PRE: RF-03, RF-06, RF-07, RF-13; AGT: RF-14) ---
+
+def ultimos_por_variante(sesion: Session, ids: list[str]) -> dict[str, list[HistoricoPrecio]]:
+    """Último precio registrado de cada variante de cada carta pedida."""
+    if not ids:
+        return {}
+    filas = sesion.scalars(
+        select(HistoricoPrecio)
+        .where(HistoricoPrecio.id_carta.in_(ids))
+        .ext(distinct_on(HistoricoPrecio.id_carta, HistoricoPrecio.variante))
+        .order_by(HistoricoPrecio.id_carta, HistoricoPrecio.variante, HistoricoPrecio.fecha_fuente.desc())
+    ).all()
+    resultado: dict[str, list[HistoricoPrecio]] = {}
+    for fila in filas:
+        resultado.setdefault(fila.id_carta, []).append(fila)
+    return resultado
+
+
+def historial(sesion: Session, id_carta: str, variante: str, desde=None) -> list[tuple]:
+    """Serie (fecha_fuente, precio_mercado) de una carta y variante, de la más antigua a la más reciente."""
+    consulta = select(HistoricoPrecio.fecha_fuente, HistoricoPrecio.precio_mercado).where(
+        HistoricoPrecio.id_carta == id_carta, HistoricoPrecio.variante == variante)
+    if desde is not None:
+        consulta = consulta.where(HistoricoPrecio.fecha_fuente >= desde)
+    return [tuple(f) for f in sesion.execute(consulta.order_by(HistoricoPrecio.fecha_fuente))]

@@ -80,6 +80,7 @@ def traducir_carta(datos: dict) -> CartaFuente:
         fecha_precio=_texto(tcgplayer.get("updated")),
         precios=precios,
         variantes_desconocidas=desconocidas,
+        tipos=[t for t in datos.get("types") or [] if isinstance(t, str) and t],
     )
 
 

@@ -178,7 +178,7 @@ def test_carta_tiene_actualizada_en_con_valor_por_defecto(sesion, carta):
 
 
 def test_migracion_de_actualizada_en_sube_y_baja(motor):
-    """downgrade -1 quita la columna; upgrade head la vuelve a crear con NOT NULL y rellena las filas existentes."""
+    """Bajar hasta antes de c3a7e1f04b52 quita la columna; upgrade head la vuelve a crear con NOT NULL y rellena las filas existentes."""
     from pathlib import Path
 
     from alembic import command
@@ -193,7 +193,7 @@ def test_migracion_de_actualizada_en_sube_y_baja(motor):
 
     assert columna() is not None
     try:
-        command.downgrade(cfg, "-1")
+        command.downgrade(cfg, "c3a7e1f04b52-1")  # justo antes de la migración que agrega la columna
         assert columna() is None
     finally:
         command.upgrade(cfg, "head")
