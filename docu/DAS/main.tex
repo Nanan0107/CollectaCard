@@ -123,6 +123,8 @@
     \hline
     1.3 & 20/11/2026 & Etapa 2, ETL hacia Neon: columna \texttt{CARTAS.actualizada\_en}; etapas del ETL ampliadas (segunda pasada de cartas fallidas, límite de tasa adaptativo, presupuesto de tiempo, límite de 70 minutos para ejecuciones abandonadas, carga troceada con detección de conflictos y reintento del lote); observabilidad (bitácora JSON, reporte de frescura); ADR-003 con dos cadenas de conexión (\emph{pooler} y directa), ramas \texttt{main} y \texttt{demo} de Neon y respaldo semanal implementado; historial sintético para la demostración. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2} (se actualiza durante la etapa). & Equipo \\
     \hline
+    1.4 & 21/11/2026 & Etapa 2, API y frontend integrados: correspondencia entre componentes del C4 nivel 3 y el código; verificación de las reglas de acoplamiento; columna \texttt{CARTAS.tipos}; salida del agente detallada (fechas de mínimo y máximo, motivo de datos insuficientes, método de cuartiles); \texttt{prototipo/api} integrada en \texttt{backend/app}. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -259,6 +261,27 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \hline
 \end{longtable}
 
+\textbf{Implementación (versión 1.4).} Cada componente corresponde a un módulo de \texttt{backend/app} (Flask 3, SQLAlchemy 2):
+
+{\small
+\begin{longtable}{|L{0.18\textwidth}|L{0.75\textwidth}|}
+    \hline
+    \textbf{Componente} & \textbf{Código} \\
+    \hline
+    \endhead
+    CTRL & \texttt{controladores/cartas.py}, \texttt{auth.py}, \texttt{coleccion.py}, \texttt{salud.py} (Blueprints); \texttt{esquemas.py} (Marshmallow) y \texttt{errores.py} (formato único de errores). El decorador \texttt{requiere\_sesion} verifica la sesión y, en \texttt{POST}, \texttt{PATCH} y \texttt{DELETE}, el token CSRF. \\ \hline
+    CAT & \texttt{servicios/catalogo.py}; \texttt{servicios/presentacion.py} traduce los modelos al JSON que consume el frontend. \\ \hline
+    PRE & \texttt{servicios/precios.py} (historial por variante y rango). \\ \hline
+    AGT & \texttt{agente/analista.py}: función pura \texttt{analizar(serie, hoy)}; la invoca \texttt{servicios/precios.tendencia}. \\ \hline
+    AUT & \texttt{servicios/autenticacion.py} (Argon2id, sesiones, CSRF, bloqueo, expiración). \\ \hline
+    COL & \texttt{servicios/coleccion.py}. \\ \hline
+    REP & \texttt{repositorios/catalogo.py}, \texttt{precios.py}, \texttt{usuarios.py}, \texttt{sesiones.py}, \texttt{coleccion.py}, \texttt{ejecuciones.py}; compartidos con el ETL. \\ \hline
+    FE & \texttt{prototipo/web} (React + Vite): \texttt{services/cliente.js} centraliza las llamadas, el token CSRF y los errores; cada servicio corresponde a un grupo de rutas. \\ \hline
+\end{longtable}
+}
+
+\textbf{Verificación de las reglas de acoplamiento} (sección 2): los controladores solo importan servicios, esquemas y errores; las consultas SQL están solo en \texttt{repositorios/}; el frontend solo conoce el contrato REST, documentado en \texttt{backend/README.md}. Se simplificó una regla: los servicios dependen de \emph{módulos} de repositorio en lugar de clases de interfaz (\texttt{RepositorioCartas}\ldots), porque con una sola implementación la interfaz no aportaba sustitución real; la interfaz sí se mantiene donde hay varias implementaciones (\texttt{FuenteDePrecios}).
+
 \subsection{Nivel 3: Componentes del Worker ETL}
 
 \begin{figure}[H]
@@ -326,6 +349,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     nombre\_busqueda & varchar(120) \\
     supertipo & varchar(20) \\
     subtipos & text[] \\
+    tipos & text[] \\
     rareza & varchar(40) \\
     url\_imagen\_peq & text \\
     url\_imagen\_gde & text \\
@@ -426,6 +450,7 @@ Convenciones: todas las fechas y horas se almacenan en UTC (\texttt{timestamptz}
     nombre\_busqueda & varchar(120) & No & Nombre en minúsculas y sin tildes, con índice trigram (\texttt{pg\_trgm}) para RF-01. \\ \hline
     supertipo & varchar(20) & No & \texttt{Pokémon}, \texttt{Trainer} o \texttt{Energy}. \\ \hline
     subtipos & text[] & Sí & Por ejemplo, \texttt{\{Basic, ex\}}. \\ \hline
+    tipos & text[] & Sí & Tipos de energía en inglés, como los publica la fuente (\texttt{\{Fire\}}); nulo en entrenadores y energías. La API los traduce al español para los chips y filtros (RF-04, RF-05). Nuevo en la versión 1.4. \\ \hline
     rareza & varchar(40) & Sí & Algunas cartas promocionales no tienen rareza. \\ \hline
     url\_imagen\_peq, url\_imagen\_gde & text & Sí & URL de la fuente; si son nulas o fallan, la interfaz muestra un marcador (RF-05). \\ \hline
     activa & boolean & No & Por defecto \texttt{true}; \texttt{false} si la carta ya no aparece en la fuente. \\ \hline
@@ -533,8 +558,9 @@ La fuente no entrega historial previo (ADR-006), por lo que el historial real cr
     \texttt{localId}, \texttt{name}, \texttt{rarity} & CARTAS.numero, nombre, rareza & \texttt{nombre\_busqueda} = minúsculas sin tildes \\ \hline
     \texttt{category} & CARTAS.supertipo & \texttt{Pokemon} a \texttt{Pokémon} \\ \hline
     \texttt{stage}, \texttt{suffix}, \texttt{trainerType}, \texttt{energyType} & CARTAS.subtipos & Lista sin nulos \\ \hline
+    \texttt{types} & CARTAS.tipos & Lista sin nulos \\ \hline
     \texttt{image} & CARTAS.\allowbreak{}url\_imagen\_peq/gde & Se agrega \texttt{/low.webp} o \texttt{/high.webp} \\ \hline
-    \texttt{pricing.\allowbreak{}tcgplayer.\allowbreak{}<variante>}: \texttt{marketPrice}, \texttt{lowPrice}, \texttt{highPrice} & HISTORICO\_PRECIOS & \texttt{Decimal}, 2 decimales; variante traducida (\texttt{reverse-holofoil}, \texttt{unlimited-holofoil}, \texttt{1st-edition-holofoil}\ldots) \\ \hline
+    \texttt{pricing.\allowbreak{}tcgplayer.\allowbreak{}<variante>}: \texttt{marketPrice}, \texttt{lowPrice}, \texttt{highPrice} & HISTORICO\_PRECIOS & \texttt{Decimal}, 2 decimales; variante traducida (\texttt{reverse-\allowbreak{}holofoil}, \texttt{unlimited-\allowbreak{}holofoil}, \texttt{1st-\allowbreak{}edition-\allowbreak{}holofoil}\ldots) \\ \hline
     \texttt{pricing.tcgplayer.updated} & HISTORICO\_PRECIOS.\allowbreak{}fecha\_fuente & ISO 8601 a \texttt{date} (UTC) \\ \hline
 \end{longtable}
 }
@@ -554,7 +580,7 @@ La fuente no entrega historial previo (ADR-006), por lo que el historial real cr
     Entradas & Registros de HISTORICO\_PRECIOS (\texttt{fecha\_fuente}, \texttt{precio\_mercado}) de una carta y variante dentro del rango solicitado (7, 30, 90 días o todo; RF-13). \\ \hline
     Herramientas & Módulo \texttt{statistics} de Python y \texttt{Decimal}; consultas mediante \texttt{RepositorioPrecios}. \\ \hline
     Ejecución & Al vuelo, en el endpoint \texttt{GET /api/cartas/\{id\}/tendencia?variante=\&rango=}, separado del endpoint de precios. El cálculo es lineal sobre a lo sumo unos cientos de registros, por lo que no se persiste; si en el futuro su costo creciera, se calcularía al final del ETL y se guardaría. \\ \hline
-    Salidas & JSON con \texttt{estado} (\texttt{suficiente} o \texttt{insuficiente}), \texttt{clasificacion}, \texttt{variacion\_pct}, \texttt{precio\_inicial}, \texttt{precio\_final}, \texttt{minimo}, \texttt{maximo}, \texttt{volatilidad\_pct}, \texttt{n\_registros}, \texttt{n\_atipicos}, \texttt{desde}, \texttt{hasta}. La interfaz lo muestra como texto y un ícono de flecha (RF-14). \\ \hline
+    Salidas & JSON con \texttt{estado} (\texttt{suficiente} o \texttt{insuficiente}) y, si es insuficiente, \texttt{motivo} (\texttt{pocos\_registros} o \texttt{desactualizado}) y un \texttt{mensaje}; si es suficiente, \texttt{clasificacion} (\texttt{al\_alza}, \texttt{a\_la\_baja}, \texttt{estable}), \texttt{variacion\_pct}, \texttt{precio\_inicial}, \texttt{precio\_final}, \texttt{minimo} y \texttt{maximo} (cada uno con precio y fecha), \texttt{volatilidad\_pct}, \texttt{n\_registros}, \texttt{n\_atipicos}, \texttt{n\_usados}, \texttt{desde}, \texttt{hasta}. Siempre incluye la \texttt{leyenda} ``Indicador descriptivo; no es una recomendación de compra o venta''. La interfaz (componente \texttt{PanelTendencia}) lo muestra como texto y una flecha; la clasificación se escribe, no depende solo del color (RF-14, RNF-18). \\ \hline
     Restricciones & Solo calcula si hay al menos 5 registros en días distintos dentro del rango y el registro más reciente tiene a lo sumo 7 días. Con una frecuencia diaria, 5 registros cubren al menos 5 días; en el rango de 7 días exige que falten como máximo 2 días. \\ \hline
 \end{longtable}
 

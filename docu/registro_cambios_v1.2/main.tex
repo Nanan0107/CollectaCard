@@ -47,6 +47,14 @@
 \newcommand{\cambio}[4]{#1 & #2 & #3 & #4 \\ \hline}
 
 % Misma tabla para los cambios del DAS 1.2 -> 1.3 (ETL hacia Neon)
+\newenvironment{cambiostres}{%
+\small
+\begin{longtable}{|L{0.15\textwidth}|L{0.27\textwidth}|L{0.33\textwidth}|L{0.15\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Elemento} & \textbf{Antes (v1.3)} & \textbf{Ahora (v1.4)} & \textbf{Motivo} \\
+    \hline
+    \endhead
+}{\end{longtable}\normalsize}
 \newenvironment{cambiosdos}{%
 \small
 \begin{longtable}{|L{0.15\textwidth}|L{0.27\textwidth}|L{0.33\textwidth}|L{0.15\textwidth}|}
@@ -94,7 +102,7 @@ Este documento registra los cambios de arquitectura y de especificación que sur
     Backend (código) & nuevo & \texttt{backend/} \\ \hline
     Planificador del ETL & nuevo & \texttt{.github/workflows/etl.yml} \\ \hline
     Respaldo semanal & nuevo (1.3) & \texttt{.github/workflows/respaldo.yml} \\ \hline
-    Historial sintético para la demostración & nuevo (1.3) & \texttt{backend/scripts/sembrar\_historial\_demo.py} \\ \hline
+    Historial sintético para la demostración & nuevo (1.3) & \texttt{backend/\allowbreak{}scripts/\allowbreak{}sembrar\_historial\_demo.py} \\ \hline
 \end{longtable}
 
 % ==================================================
@@ -152,6 +160,21 @@ Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Acti
 \cambio{Historial para la demostración}{Sin datos históricos.}{Script de siembra sintética, solo en la rama \texttt{demo}, ligado a una ejecución marcada \texttt{SINTÉTICO} y reversible con \texttt{--borrar}.}{RF-14 necesita historial; la fuente no lo entrega}
 \end{cambiosdos}
 
+\subsection{DAS y ERS (1.3 $\rightarrow$ 1.4): API, agente y frontend integrados}
+Cambios del 20 y 21/11/2026. Antes de esta versión el frontend (\texttt{prototipo/web}) usaba datos simulados en el navegador, la plantilla de API (\texttt{prototipo/api}) trabajaba con datos en memoria y el backend (\texttt{backend/app}) tenía modelos y repositorios pero ningún controlador: había dos aplicaciones Flask, mientras el DAS describe una sola.
+\begin{cambiostres}
+\cambio{API REST}{Dos aplicaciones: \texttt{prototipo/api} (rutas, sin base de datos) y \texttt{backend/app} (base de datos, sin rutas).}{Una sola API en \texttt{backend/app} con los controladores, esquemas y formato de errores de la plantilla, conectada a los repositorios reales. \texttt{prototipo/api} se elimina.}{ADR-001, criterio de correspondencia arquitectura--código}
+\cambio{Agente (AGT)}{\texttt{/tendencia} respondía 501.}{\texttt{agente/analista.py} implementa el DAS §6: atípicos con $IQR \times 3$ (cuartiles por el método \emph{inclusive}), medianas de los extremos, umbral de 5 \%, mínimo y máximo con fecha, coeficiente de variación.}{RF-14}
+\cambio{Autenticación (AUT)}{Usuarios en memoria; sesión en la cookie de Flask; bloqueo solo en el navegador.}{Tablas \texttt{USUARIOS} y \texttt{SESIONES}: Argon2id (m = 19 MiB, t = 2, p = 1), cookie HttpOnly con identificador aleatorio cuyo SHA-256 se guarda, token CSRF en la cabecera \texttt{X-CSRF-Token}, bloqueo de 15 min tras 5 fallos y expiración a los 30 min.}{RF-10 a RF-12, RNF-19}
+\cambio{Colección (COL)}{En \texttt{localStorage} del navegador.}{Tabla \texttt{COLECCION\_ITEMS}; rutas \texttt{/api/\allowbreak{}coleccion/\allowbreak{}\{carta\}/\allowbreak{}\{variante\}}; otro usuario recibe 404.}{RF-15 a RF-17}
+\cambio{Frontend}{Servicios simulados con \texttt{setTimeout} y datos fijos (\texttt{src/data}).}{\texttt{services/cliente.js} con \texttt{fetch}, CSRF y errores de la API; proxy de Vite; panel de tendencia; botones Reintentar (E4); filtros y sugerencia desde la API. Se eliminan los datos simulados.}{Integración frontend--backend--BD}
+\cambio{Modelo de datos}{Sin tipo de energía; la interfaz mostraba chips y filtros con datos inventados.}{\texttt{CARTAS.tipos} (\texttt{text[]}, migración \texttt{6212823e9518}); el ETL guarda \texttt{types} de TCGdex y la API lo traduce al español.}{RF-04, RF-05}
+\cambio{Regla de acoplamiento}{Servicios dependientes de clases de interfaz de repositorio.}{Servicios dependientes de módulos de repositorio; la interfaz se mantiene solo donde hay varias implementaciones (\texttt{FuenteDePrecios}).}{Simplicidad (una sola implementación)}
+\cambio{RF-11}{Contraseña de 8 a 64 caracteres.}{Además, al menos una letra y un número (misma regla en el frontend y la API; antes el frontend admitía hasta 128).}{Consistencia frontend--API}
+\cambio{Documentación de la API}{No existía.}{Tabla de rutas, parámetros, respuestas y códigos de error en \texttt{backend/README.md}.}{Criterio Backend y API}
+\cambio{Matriz de la ERS}{Solo RF-08, RNF-16 y RNF-17 implementados.}{RF-01 a RF-17, RNF-12, RNF-15 y RNF-19 implementados; RNF-09 parcial.}{SDD}
+\end{cambiostres}
+
 \subsection{Documento de visión (1.1 $\rightarrow$ 1.2)}
 \begin{cambios}
 \cambio{Definiciones}{Precio de mercado y fuente de precios ``vía la API de Pokémon TCG''.}{``Vía TCGdex''.}{ADR-006}
@@ -186,6 +209,10 @@ Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Acti
     Validador y normalizador & \texttt{backend/etl/validacion.py}. \\ \hline
     Repositorios (REP) & \texttt{backend/app/repositorios/} (\texttt{catalogo.py}, \texttt{precios.py}, \texttt{ejecuciones.py}), compartidos con la API. \\ \hline
     Base de datos & Modelos \texttt{backend/app/modelos/} y migraciones \texttt{backend/migraciones/versions/}. \\ \hline
+    Controladores REST (CTRL) & \texttt{backend/app/controladores/} (\texttt{cartas}, \texttt{auth}, \texttt{coleccion}, \texttt{salud}), \texttt{esquemas.py} y \texttt{errores.py}. Punto de entrada \texttt{backend/wsgi.py}. \\ \hline
+    Servicios CAT, PRE, AUT, COL & \texttt{backend/app/servicios/} (\texttt{catalogo}, \texttt{precios}, \texttt{autenticacion}, \texttt{coleccion}, \texttt{presentacion}). \\ \hline
+    Agente (AGT) & \texttt{backend/app/agente/analista.py}. \\ \hline
+    Frontend (FE) & \texttt{prototipo/web/} (React + Vite); \texttt{src/services/cliente.js} y un servicio por grupo de rutas. \\ \hline
 \end{longtable}
 }
 
@@ -194,7 +221,9 @@ Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Acti
 % ==================================================
 \textbf{Pruebas automáticas.} 55 pruebas con \texttt{pytest} (\texttt{backend/tests/}): restricciones del esquema, traducción de respuestas reales de TCGdex, validación de precios, reintentos del cliente HTTP y comportamiento del orquestador (idempotencia, nueva fecha de la fuente, cartas fallidas, fuente caída, reanudación, concurrencia, ejecuciones abandonadas y desactivación de cartas).
 
-\textbf{Pruebas agregadas el 20/11/2026 (no ejecutadas todavía).} Se escribieron pruebas nuevas en \texttt{backend/tests/}: \texttt{test\_cliente\_http.py} (\texttt{Retry-After} en fecha y con tope, intervalo adaptativo, \emph{jitter}, métricas), \texttt{test\_config.py} (URL de Neon, URL directa, espera de arranque en frío), \texttt{test\_reporte.py} (frescura con datos fijos), \texttt{test\_sembrar\_demo.py} (rechazo de la URL de producción, series sintéticas, idempotencia y \texttt{--borrar}) y casos nuevos en \texttt{test\_etl.py} (segunda pasada, tiempo agotado y reanudación, conflicto de número, troceo, \texttt{actualizada\_en}, reintento del lote) y \texttt{test\_esquema.py} (columna y migración). El entorno donde se escribieron no tenía Python ni Docker, por lo que \textbf{faltan por ejecutar} \texttt{pytest -q}, \texttt{alembic upgrade head} y \texttt{alembic downgrade -1}; no se indica un total de pruebas hasta hacerlo.
+\textbf{Pruebas agregadas el 20/11/2026 (ejecutadas el 20/11/2026: pasan).} Se escribieron pruebas nuevas en \texttt{backend/tests/}: \texttt{test\_cliente\_http.py} (\texttt{Retry-After} en fecha y con tope, intervalo adaptativo, \emph{jitter}, métricas), \texttt{test\_config.py} (URL de Neon, URL directa, espera de arranque en frío), \texttt{test\_reporte.py} (frescura con datos fijos), \texttt{test\_sembrar\_demo.py} (rechazo de la URL de producción, series sintéticas, idempotencia y \texttt{--borrar}) y casos nuevos en \texttt{test\_etl.py} (segunda pasada, tiempo agotado y reanudación, conflicto de número, troceo, \texttt{actualizada\_en}, reintento del lote) y \texttt{test\_esquema.py} (columna y migración). El entorno donde se escribieron no tenía Python ni Docker, por lo que \textbf{faltan por ejecutar} \texttt{pytest -q}, \texttt{alembic upgrade head} y \texttt{alembic downgrade -1}; no se indica un total de pruebas hasta hacerlo.
+
+\textbf{API, agente y frontend (20 y 21/11/2026).} 163 pruebas en verde. Nuevas: \texttt{test\_agente.py} (PU-12, series calculadas a mano: al alza, a la baja, umbral de 5 \%, precios constantes con $CV = 0$, 4 y 5 registros, último registro de hace 8 días, atípicos) y \texttt{test\_api.py} (búsqueda por nombre y número, filtros, orden por precio, sugerencia, historial por rango, tendencia, registro con hash Argon2id, correo duplicado, bloqueo tras 5 intentos, cierre y expiración de sesión, CSRF, colección completa y aislamiento entre usuarios). Además se recorrió la aplicación en Firefox contra la base local con datos reales: catálogo, detalle con historial y tendencia (por ejemplo, Charizard de Base Set: \emph{a la baja}, $-15{,}3$ \% en 30 días con el historial de demostración), inicio de sesión con la cuenta demo, colección (5 elementos, US\$~3\,429.58) y cierre de sesión.
 
 \textbf{Primera ejecución real (19/11/2026, base local PostgreSQL 16).}
 \begin{longtable}{|L{0.18\textwidth}|L{0.12\textwidth}|L{0.14\textwidth}|L{0.48\textwidth}|}
@@ -218,10 +247,12 @@ Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Acti
     \rowcolor{cab}\textbf{Pendiente} & \textbf{Detalle} \\ \hline
     \endhead
     \texttt{CARTAS.actualizada\_en} & \textbf{Cerrado (20/11/2026).} Se agregó la columna (migración \texttt{c3a7e1f04b52}, modelo y diccionario de datos del DAS 1.3). \\ \hline
-    Historial para el agente & \textbf{Código listo; falta sembrar.} La fuente no entrega historial previo. El script \texttt{sembrar\_historial\_demo.py} genera el historial sintético, marcado como tal, solo en la rama \texttt{demo} de Neon; falta ejecutarlo allí tras crear la rama. \\ \hline
+    Historial para el agente & \textbf{Sembrado en la base local de desarrollo} (21/11/2026: 140\,130 registros sintéticos, 90 días, ligados a una ejecución marcada \texttt{SINTÉTICO}). Falta sembrar la rama \texttt{demo} de Neon. La fuente no entrega historial previo: el historial real crece un registro por día. \\ \hline
     Proveedor de alojamiento & Pendiente; se registrará como ADR-007 (en la versión 1.1 se había reservado el número ADR-006, que ahora corresponde a la fuente de datos). \\ \hline
     Base de datos en Neon & \textbf{Código y flujos listos; falta la puesta en marcha manual.} Crear las ramas \texttt{main} y \texttt{demo}, configurar los secretos \texttt{DATABASE\_URL} y \texttt{DATABASE\_URL\_DIRECTA} en GitHub, ejecutar \texttt{alembic upgrade head} contra Neon, lanzar el flujo a mano y hacer \emph{merge} a \texttt{main} para activar el cron. \\ \hline
-    Verificación de la versión 1.3 & Ejecutar las pruebas (ver Evidencia), una corrida real contra Neon tras más de 5 minutos de inactividad (arranque en frío) y el respaldo manual. RF-08, RNF-16 y RNF-17 pasarán a \emph{Verificado} cuando pasen PI-03, PI-04, PI-07 y PI-09. \\ \hline
+    Verificación contra Neon & Las pruebas automáticas ya se ejecutaron (163 en verde, contra PostgreSQL local). Falta una corrida real contra Neon tras más de 5 minutos de inactividad (arranque en frío) y el respaldo manual. \\ \hline
+    Pruebas de rendimiento y accesibilidad & PR-01 a PR-05 (RNF-01 a RNF-04, RNF-07) y PA-01/PA-02 (RNF-18) siguen sin ejecutarse; por eso esos requisitos siguen como \emph{Especificado} en la matriz. \\ \hline
+    Zona horaria & La API calcula fechas en UTC (la fecha que publica la fuente); el frontend calcula la antigüedad del precio con la fecha local del navegador. \\ \hline
     Catálogo completo & Con TCGdex el catálogo completo (unas 20\,000 cartas) tomaría unas 2 horas por ejecución; el prototipo usa 5 expansiones. \\ \hline
 \end{longtable}
 
@@ -236,6 +267,8 @@ Cambios del 20/11/2026 que preparan el ETL para ejecutarse en Neon y GitHub Acti
     Claude Code (modelo Sonnet 5.5), 18 y 19/11/2026 & Implementación de prototipos de figma & Basado en este prototipo de figma: \url{https://www.figma.com/design/jCVCJivLWtFOwEk4ANkQoz/CollectaCard-%E2%80%93-Mockup?node-id=53-1511&t=JHVSeBChPAR5RTpd-1} implementa los wireframes, componentes y pantallas que vienen dentro del prototipo & El modelo implementó el prototipo de figma con bastante fidelidad sin embargo, se hicieron ajustes mínimos (errores en colores, centrado, etc) para mejorar la interfaz.\\ \hline
 
   Claude Code (modelo Claude Sonnet 5.5), 17/11/2026 & Encontrar alternativas para el proceso de ETL ya que la página propuesta en la etapa 1 se encuentra descontinuada.& Busca API's gratuitas y libres de uso que nos permitan generar un proceso de ETL para nuestra página de consulta de precios de cartas pokémon. La API debe tener como mínimo: Información de la carta, imagen de la carta y precio histórico del mercado de al menos 3 meses. & El modelo propuso TCGdex, y \textbf{el equipo tomó la decisión}. Actualizó la visión, la ERS, los casos de uso, el DAS y este registro. Validación hecha: 55 pruebas automáticas, ejecución real del ETL y compilación de los documentos. \textbf{Validación pendiente del equipo}: revisar el código y los documentos y aprobar la versión 1.2. \\ \hline
+    Claude Code (modelo Claude Opus 5.5), 18 y 19/11/2026 & Iniciar el backend y el ETL de la Etapa 2 & A partir del traspaso de la Etapa 1, la ERS y el DAS: crear la estructura del backend y la base de datos, luego el ETL; investigar fuentes alternativas cuando se detectó que la API de Pokémon TCG tenía los precios congelados. & Generó los modelos, las migraciones, el ETL, el workflow y 55 pruebas; consultó las API reales para verificar precios y formatos; comparó siete fuentes y propuso TCGdex; \textbf{el equipo tomó la decisión}. Actualizó la visión, la ERS, los casos de uso, el DAS (ADR-006) y este registro. Validación: pruebas automáticas, ejecución real del ETL y compilación de los documentos. \\ \hline
+    Claude Code (modelo Claude Opus 5.5), 20 y 21/11/2026 & Revisar el proyecto contra la rúbrica e integrar frontend, API y base de datos & ``Revisa todo el proyecto hasta las documentaciones y lista lo que hace falta''; luego, ``trabajemos en etapa2-jafeth \ldots\ comienza a trabajar'' sobre el plan acordado: una sola API en \texttt{backend/app}, agente, autenticación y colección persistentes, y frontend conectado. & Integró la plantilla de API de \texttt{prototipo/api} en \texttt{backend/app}, implementó el agente según el DAS §6, la autenticación y la colección; reemplazó los servicios simulados del frontend; agregó \texttt{CARTAS.tipos}; documentó la API; actualizó el DAS 1.4, la ERS 1.4 y este registro. Validación: 163 pruebas, compilación del frontend y recorrido en el navegador con datos reales. \textbf{Validación pendiente del equipo}: revisar el código y los documentos. \\ \hline
 \end{longtable}
 }
 

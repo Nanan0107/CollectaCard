@@ -139,6 +139,8 @@
     \hline
     1.3 & 20/11/2026 & Etapa 2, ETL hacia Neon: en la matriz de trazabilidad, RF-08, RNF-16 y RNF-17 pasan a \emph{Implementado} (la verificación con PI-03, PI-04, PI-07 y PI-09 queda pendiente de ejecutarse contra Neon). Sin cambios en el texto de los requisitos. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
     \hline
+    1.4 & 21/11/2026 & Etapa 2, API y frontend integrados: en la matriz, RF-01 a RF-17 (salvo RF-08, ya implementado), RNF-12, RNF-15 y RNF-19 pasan a \emph{Implementado}, y RNF-09 a \emph{Parcial}; RF-11 exige además al menos una letra y un número en la contraseña. Verificación: pruebas automáticas de \texttt{backend/tests} (agente y API) y recorrido en el navegador; las pruebas de rendimiento (PR) y de accesibilidad (PA) siguen pendientes. & Equipo \\
+    \hline
 \end{longtable}
 
 \section*{Aprobaciones}
@@ -386,7 +388,7 @@ Esta sección contiene los requisitos verificables que deberá satisfacer el sis
     \item[Actor:] Visitante
     \item[Precondiciones:] El visitante está en la pantalla de registro sin sesión activa.
     \item[Entradas:] Nombre visible (2 a 40 caracteres), correo electrónico, contraseña y confirmación.
-    \item[Proceso:] El sistema valida los campos; verifica que el correo no esté registrado (sin distinguir mayúsculas); comprueba que la contraseña tenga entre 8 y 64 caracteres y coincida con su confirmación; calcula el hash de la contraseña con Argon2id \parencite{owasp_password_storage} y almacena únicamente ese hash. La contraseña nunca se cifra de forma reversible ni se guarda en texto plano.
+    \item[Proceso:] El sistema valida los campos; verifica que el correo no esté registrado (sin distinguir mayúsculas); comprueba que la contraseña tenga entre 8 y 64 caracteres, con al menos una letra y un número, y coincida con su confirmación; calcula el hash de la contraseña con Argon2id \parencite{owasp_password_storage} y almacena únicamente ese hash. La contraseña nunca se cifra de forma reversible ni se guarda en texto plano.
     \item[Salidas:] Confirmación de cuenta creada e inicio de sesión automático; en caso de error, mensajes por campo (``Este correo ya está registrado'', ``La contraseña debe tener al menos 8 caracteres'').
     \item[Postcondiciones:] Si el registro es exitoso existe una cuenta activa con sesión iniciada; si falla, no se crea la cuenta y los campos válidos se conservan (excepto las contraseñas).
     \item[Prioridad:] Alta
@@ -612,23 +614,23 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     \textbf{ID} & \textbf{Origen} & \textbf{CU} & \textbf{Componentes} & \textbf{Pantalla} & \textbf{Pruebas} & \textbf{Estado} \\
     \hline
     \endhead
-    RF-01 & HU-01 & CU-01 & FE, CTRL, CAT, REP & P-01, P-02 & PU-01, PI-01, PS-01 & Especificado \\ \hline
-    RF-02 & HU-02 & CU-01 & FE, CTRL, CAT, REP & P-01, P-02 & PU-02, PI-01, PS-02 & Especificado \\ \hline
-    RF-03 & HU-03 & CU-02 & FE, CTRL, PRE, REP & P-03 & PU-03, PS-03 & Especificado \\ \hline
-    RF-04 & HU-04 & CU-01 & FE, CTRL, CAT, REP & P-02 & PU-04, PS-04 & Especificado \\ \hline
-    RF-05 & HU-05 & CU-02 & FE, CTRL, CAT, REP & P-03 & PU-05, PS-05 & Especificado \\ \hline
-    RF-06 & HU-06 & CU-02 & FE, CTRL, PRE, REP & P-03 & PU-06, PI-02, PS-06 & Especificado \\ \hline
-    RF-07 & HU-07 & CU-03 & FE, CTRL, PRE, REP & P-03 & PU-07, PI-02, PS-07 & Especificado \\ \hline
+    RF-01 & HU-01 & CU-01 & FE, CTRL, CAT, REP & P-01, P-02 & PU-01, PI-01, PS-01 & Implementado \\ \hline
+    RF-02 & HU-02 & CU-01 & FE, CTRL, CAT, REP & P-01, P-02 & PU-02, PI-01, PS-02 & Implementado \\ \hline
+    RF-03 & HU-03 & CU-02 & FE, CTRL, PRE, REP & P-03 & PU-03, PS-03 & Implementado \\ \hline
+    RF-04 & HU-04 & CU-01 & FE, CTRL, CAT, REP & P-02 & PU-04, PS-04 & Implementado \\ \hline
+    RF-05 & HU-05 & CU-02 & FE, CTRL, CAT, REP & P-03 & PU-05, PS-05 & Implementado \\ \hline
+    RF-06 & HU-06 & CU-02 & FE, CTRL, PRE, REP & P-03 & PU-06, PI-02, PS-06 & Implementado \\ \hline
+    RF-07 & HU-07 & CU-03 & FE, CTRL, PRE, REP & P-03 & PU-07, PI-02, PS-07 & Implementado \\ \hline
     RF-08 & Sistema & CU-08 & ETL, FUE, REP, LOG & --- & PU-08, PI-03, PI-04 & Implementado \\ \hline
-    RF-09 & HU-10 & CU-01, CU-02, CU-03 & FE, CTRL, LOG & P-02, P-03 & PS-08 (E1--E4) & Especificado \\ \hline
-    RF-10 & HU-12 & CU-05 & FE, CTRL, AUT, REP, LOG & P-04 & PU-09, PI-05, PS-09 & Especificado \\ \hline
-    RF-11 & HU-11 & CU-04 & FE, CTRL, AUT, REP & P-05 & PU-10, PI-05, PS-10 & Especificado \\ \hline
-    RF-12 & HU-13 & CU-06 & FE, CTRL, AUT, REP & P-01, P-06 & PI-06, PS-11 & Especificado \\ \hline
-    RF-13 & HU-08 & CU-03 & FE, CTRL, PRE & P-03 & PU-11, PS-12 & Especificado \\ \hline
-    RF-14 & HU-09 & CU-03 & FE, CTRL, AGT, REP & P-03 & PU-12, PS-13 & Especificado \\ \hline
-    RF-15 & HU-14 & CU-07 & FE, CTRL, COL, REP & P-03 & PU-13, PI-06, PS-14 & Especificado \\ \hline
-    RF-16 & HU-15 & CU-07 & FE, CTRL, COL, PRE, REP & P-06 & PU-14, PS-15 & Especificado \\ \hline
-    RF-17 & HU-16 & CU-07 & FE, CTRL, COL, REP & P-06 & PU-15, PI-06, PS-16 & Especificado \\ \hline
+    RF-09 & HU-10 & CU-01, CU-02, CU-03 & FE, CTRL, LOG & P-02, P-03 & PS-08 (E1--E4) & Implementado \\ \hline
+    RF-10 & HU-12 & CU-05 & FE, CTRL, AUT, REP, LOG & P-04 & PU-09, PI-05, PS-09 & Implementado \\ \hline
+    RF-11 & HU-11 & CU-04 & FE, CTRL, AUT, REP & P-05 & PU-10, PI-05, PS-10 & Implementado \\ \hline
+    RF-12 & HU-13 & CU-06 & FE, CTRL, AUT, REP & P-01, P-06 & PI-06, PS-11 & Implementado \\ \hline
+    RF-13 & HU-08 & CU-03 & FE, CTRL, PRE & P-03 & PU-11, PS-12 & Implementado \\ \hline
+    RF-14 & HU-09 & CU-03 & FE, CTRL, AGT, REP & P-03 & PU-12, PS-13 & Implementado \\ \hline
+    RF-15 & HU-14 & CU-07 & FE, CTRL, COL, REP & P-03 & PU-13, PI-06, PS-14 & Implementado \\ \hline
+    RF-16 & HU-15 & CU-07 & FE, CTRL, COL, PRE, REP & P-06 & PU-14, PS-15 & Implementado \\ \hline
+    RF-17 & HU-16 & CU-07 & FE, CTRL, COL, REP & P-06 & PU-15, PI-06, PS-16 & Implementado \\ \hline
     RNF-01 & Rendimiento & CU-01 & CAT, REP (índices) & P-02 & PR-01 & Especificado \\ \hline
     RNF-02 & Rendimiento & CU-01 a CU-03, CU-07 & Todos los del servidor & --- & PR-02 & Especificado \\ \hline
     RNF-03 & Rendimiento & CU-03 & PRE, REP & P-03 & PR-03 & Especificado \\ \hline
@@ -637,17 +639,17 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RNF-06 & Solidez & CU-02, CU-03 & FE, PRE & P-03 & PS-08 (E2) & Especificado \\ \hline
     RNF-07 & Disponibilidad & --- & Infraestructura, CTRL (salud) & --- & PR-05 (monitor) & Especificado \\ \hline
     RNF-08 & Frescura & CU-02, CU-07 & FE, PRE & P-02, P-03, P-06 & PS-08 (E3) & Especificado \\ \hline
-    RNF-09 & Registro & CU-05, CU-08 & LOG & --- & PU-16, PI-08 & Especificado \\ \hline
+    RNF-09 & Registro & CU-05, CU-08 & LOG & --- & PU-16, PI-08 & Parcial \\ \hline
     RNF-10 & Usabilidad & CU-01, CU-03 & FE & P-01 a P-03 & PS-18 & Especificado \\ \hline
     RNF-11 & Usabilidad & CU-01 a CU-07 & FE & Todas (3 anchos) & PS-19 & Especificado \\ \hline
-    RNF-12 & Usabilidad & CU-02, CU-07 & FE & P-02, P-03, P-06 & PU-17 & Especificado \\ \hline
+    RNF-12 & Usabilidad & CU-02, CU-07 & FE & P-02, P-03, P-06 & PU-17 & Implementado \\ \hline
     RNF-13 & Compatibilidad & CU-01 a CU-07 & FE & Todas & PS-20 & Especificado \\ \hline
     RNF-14 & Seguridad & Todos & Infraestructura & --- & PS-21 & Especificado \\ \hline
-    RNF-15 & Seguridad & Todos & CTRL & --- & PU-18, PS-17 & Especificado \\ \hline
+    RNF-15 & Seguridad & Todos & CTRL & --- & PU-18, PS-17 & Implementado \\ \hline
     RNF-16 & Mantenibilidad & CU-08 & FUE, ETL & --- & PI-07 & Implementado \\ \hline
     RNF-17 & Frescura & CU-08 & ETL, REP & --- & PI-09 & Implementado \\ \hline
     RNF-18 & Accesibilidad & CU-01 a CU-07 & FE & Todas; P-07 & PA-01, PA-02 & Especificado \\ \hline
-    RNF-19 & Seguridad & CU-05 a CU-07 & AUT, COL, CTRL & P-04 a P-06 & PI-06, PS-22 & Especificado \\ \hline
+    RNF-19 & Seguridad & CU-05 a CU-07 & AUT, COL, CTRL & P-04 a P-06 & PI-06, PS-22 & Implementado \\ \hline
 \end{longtable}
 }
 \end{landscape}
