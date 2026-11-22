@@ -281,3 +281,23 @@ def test_salud(cliente):
 def test_ruta_inexistente_responde_json(cliente):
     r = cliente.get("/api/nada")
     assert r.status_code == 404 and r.get_json()["error"]["codigo"] == "NO_ENCONTRADO"
+
+
+@pytest.mark.parametrize("ruta", [
+    "/api/cartas/%00",
+    "/api/cartas?q=a%00b",
+    "/api/cartas?expansion=%00",
+    "/api/cartas/base1-4/precios?variante=holo%00",
+    "/api/cartas/base1-4/tendencia?rango=30%00",
+])
+def test_caracter_nulo_en_ruta_o_parametros_responde_400(cliente, ruta):
+    """RNF-15: el carácter nulo no llega a PostgreSQL (antes provocaba un error 500)."""
+    r = cliente.get(ruta)
+    assert r.status_code == 400 and r.get_json()["error"]["codigo"] == "ENTRADA_INVALIDA"
+
+
+def test_caracter_nulo_en_el_cuerpo_responde_400(cliente):
+    r = cliente.post("/api/auth/login", json={"correo": "ash@example.com", "contrasena": "pika\u0000chu123"})
+    assert r.status_code == 400 and r.get_json()["error"]["codigo"] == "ENTRADA_INVALIDA"
+    r = cliente.post("/api/auth/login", data=b'{"correo": "a\x00@b.com", "contrasena": "x"}', content_type="application/json")
+    assert r.status_code == 400
