@@ -1,0 +1,39 @@
+# Respaldo semanal de la base de datos (ADR-003, consecuencia 4): pg_dump en formato custom.
+# Requiere el secreto DATABASE_URL_DIRECTA (cadena directa de Neon, formato postgresql://..., sin "-pooler").
+# El artefacto es privado (solo quienes tienen acceso al repositorio) y se conserva 30 días.
+name: Respaldo semanal
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"   # domingos 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL_DIRECTA: ${{ secrets.DATABASE_URL_DIRECTA }}
+    steps:
+      # El cliente debe ser de versión igual o mayor que el servidor de Neon.
+      - name: Instalar cliente de PostgreSQL 17
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Respaldar
+        run: |
+          fecha=$(date -u +%Y%m%d)
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --file="collectacard-${fecha}.dump" "$DATABASE_URL_DIRECTA"
+          ls -l "collectacard-${fecha}.dump"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-collectacard
+          path: collectacard-*.dump
+          retention-days: 30
+          if-no-files-found: error

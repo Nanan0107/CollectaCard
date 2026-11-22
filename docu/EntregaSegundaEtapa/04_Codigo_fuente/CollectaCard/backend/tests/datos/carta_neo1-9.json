@@ -1,0 +1,182 @@
+{
+ "category": "Pokemon",
+ "id": "neo1-9",
+ "illustrator": "Hironobu Yoshida",
+ "image": "https://assets.tcgdex.net/en/neo/neo1/9",
+ "localId": "9",
+ "name": "Lugia",
+ "rarity": "Rare",
+ "set": {
+  "cardCount": {
+   "official": 111,
+   "total": 111
+  },
+  "id": "neo1",
+  "logo": "https://assets.tcgdex.net/en/neo/neo1/logo",
+  "name": "Neo Genesis",
+  "symbol": "https://assets.tcgdex.net/univ/neo/neo1/symbol"
+ },
+ "variants": {
+  "firstEdition": true,
+  "holo": true,
+  "normal": false,
+  "reverse": false,
+  "wPromo": false
+ },
+ "variants_detailed": [
+  {
+   "type": "holo",
+   "size": "standard",
+   "thirdParty": {
+    "cardmarket": 274409,
+    "tcgplayer": 86903
+   },
+   "variantId": "jr7oetx1mqug9",
+   "pricing": {
+    "cardmarket": {
+     "updated": "2026-11-19T22:16:18.914Z",
+     "unit": "EUR",
+     "idProduct": 274409,
+     "avg": 545.29,
+     "low": 40,
+     "trend": 690.63,
+     "avg1": 624.94,
+     "avg7": 282.04,
+     "avg30": 506.89,
+     "avg-holo": null,
+     "low-holo": null,
+     "trend-holo": 48.89,
+     "avg1-holo": 46.99,
+     "avg7-holo": 70.33,
+     "avg30-holo": 78.77
+    },
+    "tcgplayer": {
+     "unit": "USD",
+     "updated": "2026-11-19T22:16:19.971Z",
+     "1st-edition-holofoil": {
+      "productId": 86903,
+      "lowPrice": 6100,
+      "midPrice": 8750,
+      "highPrice": 10000,
+      "marketPrice": 1300,
+      "directLowPrice": null
+     },
+     "unlimited-holofoil": {
+      "productId": 86903,
+      "lowPrice": 297.49,
+      "midPrice": 400.71,
+      "highPrice": 899.99,
+      "marketPrice": 513.49,
+      "directLowPrice": null
+     }
+    }
+   }
+  },
+  {
+   "type": "holo",
+   "size": "standard",
+   "stamp": [
+    "1st-edition"
+   ],
+   "thirdParty": {
+    "cardmarket": 274409,
+    "tcgplayer": 86903
+   },
+   "variantId": "3a83wf50ts0izj268xwv3crwi",
+   "pricing": {
+    "cardmarket": {
+     "updated": "2026-11-19T22:16:18.914Z",
+     "unit": "EUR",
+     "idProduct": 274409,
+     "avg": 545.29,
+     "low": 40,
+     "trend": 690.63,
+     "avg1": 624.94,
+     "avg7": 282.04,
+     "avg30": 506.89,
+     "avg-holo": null,
+     "low-holo": null,
+     "trend-holo": 48.89,
+     "avg1-holo": 46.99,
+     "avg7-holo": 70.33,
+     "avg30-holo": 78.77
+    },
+    "tcgplayer": {
+     "unit": "USD",
+     "updated": "2026-11-19T22:16:19.971Z",
+     "1st-edition-holofoil": {
+      "productId": 86903,
+      "lowPrice": 6100,
+      "midPrice": 8750,
+      "highPrice": 10000,
+      "marketPrice": 1300,
+      "directLowPrice": null
+     },
+     "unlimited-holofoil": {
+      "productId": 86903,
+      "lowPrice": 297.49,
+      "midPrice": 400.71,
+      "highPrice": 899.99,
+      "marketPrice": 513.49,
+      "directLowPrice": null
+     }
+    }
+   }
+  }
+ ],
+ "dexId": [
+  249
+ ],
+ "hp": 90,
+ "types": [
+  "Colorless"
+ ],
+ "stage": "Basic",
+ "resistances": [
+  {
+   "type": "Fighting",
+   "value": "-30"
+  }
+ ],
+ "retreat": 2,
+ "updated": "2026-08-27T17:26:22+01:00",
+ "pricing": {
+  "cardmarket": {
+   "updated": "2026-11-19T22:16:18.914Z",
+   "unit": "EUR",
+   "idProduct": 274409,
+   "avg": 545.29,
+   "low": 40,
+   "trend": 690.63,
+   "avg1": 624.94,
+   "avg7": 282.04,
+   "avg30": 506.89,
+   "avg-holo": null,
+   "low-holo": null,
+   "trend-holo": 48.89,
+   "avg1-holo": 46.99,
+   "avg7-holo": 70.33,
+   "avg30-holo": 78.77
+  },
+  "tcgplayer": {
+   "unit": "USD",
+   "updated": "2026-11-19T22:16:19.971Z",
+   "1st-edition-holofoil": {
+    "productId": 86903,
+    "lowPrice": 6100,
+    "midPrice": 8750,
+    "highPrice": 10000,
+    "marketPrice": 1300,
+    "directLowPrice": null
+   },
+   "unlimited-holofoil": {
+    "productId": 86903,
+    "lowPrice": 297.49,
+    "midPrice": 400.71,
+    "highPrice": 899.99,
+    "marketPrice": 513.49,
+    "directLowPrice": null
+   }
+  }
+ }
+}
