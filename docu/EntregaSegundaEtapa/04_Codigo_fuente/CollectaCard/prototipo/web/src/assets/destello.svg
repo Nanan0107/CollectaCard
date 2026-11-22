@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Destello" clip-path="url(#clip0_0_4)">
+<g id="Vector">
+<use xlink:href="#stroke0_0_4" fill="#FFCC01"/>
+<mask id="stroke1_0_4" fill="white">
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<path d="M17 0C17.85 8.78333 25.2167 16.15 34 17C25.2167 17.85 17.85 25.2167 17 34C16.15 25.2167 8.78333 17.85 0 17C8.78333 16.15 16.15 8.78333 17 0Z" stroke-width="2" stroke="#231F20" mask="url(#stroke1_0_4)"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="34" height="34" fill="white"/>
+</clipPath>
+<path id="stroke0_0_4" d="M17 0C17.85 8.78333 25.2167 16.15 34 17C25.2167 17.85 17.85 25.2167 17 34C16.15 25.2167 8.78333 17.85 0 17C8.78333 16.15 16.15 8.78333 17 0Z"/>
+</defs>
+</svg>

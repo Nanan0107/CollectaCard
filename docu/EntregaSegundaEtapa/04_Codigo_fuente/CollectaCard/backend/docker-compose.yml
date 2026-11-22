@@ -1,0 +1,15 @@
+# PostgreSQL 16 local para desarrollo (en producción se usa Neon, ADR-003).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: collectacard
+      POSTGRES_PASSWORD: collectacard
+      POSTGRES_DB: collectacard
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./scripts/crear_bd_pruebas.sql:/docker-entrypoint-initdb.d/crear_bd_pruebas.sql:ro
+      - datos:/var/lib/postgresql/data
+volumes:
+  datos:
