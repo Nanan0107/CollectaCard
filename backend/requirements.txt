@@ -7,3 +7,4 @@ marshmallow>=4,<5
 argon2-cffi>=25,<26
 python-dotenv>=1.1,<2
 pytest>=9,<10
+gunicorn>=23,<24
