@@ -30,6 +30,7 @@ export default function Detalle() {
 
   const [carta, setCarta] = useState(null);
   const [errorCarta, setErrorCarta] = useState(null);
+  const [reintentoCarta, setReintentoCarta] = useState(0);
   const [historial, setHistorial] = useState({ cargando: true, serie: [], error: null });
   const [reintento, setReintento] = useState(0);
   const [verTabla, setVerTabla] = useState(false);
@@ -53,7 +54,7 @@ export default function Detalle() {
     return () => {
       vigente = false;
     };
-  }, [id]);
+  }, [id, reintentoCarta]);
 
   useEffect(() => {
     if (!carta) return undefined;
@@ -90,6 +91,20 @@ export default function Detalle() {
     } finally {
       setAgregando(false);
     }
+  }
+
+  if (errorCarta && errorCarta.codigo !== 'NO_ENCONTRADA') {
+    // Escenario E4 de RF-09: el servidor no respondió; la carta puede existir.
+    return (
+      <div className="contenedor pagina">
+        <EstadoVacio
+          titulo="No pudimos cargar esta carta"
+          acciones={<Boton onClick={() => setReintentoCarta((n) => n + 1)}>Reintentar</Boton>}
+        >
+          <p role="alert">{errorCarta.message}</p>
+        </EstadoVacio>
+      </div>
+    );
   }
 
   if (errorCarta) {
