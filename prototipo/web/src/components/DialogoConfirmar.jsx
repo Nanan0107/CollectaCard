@@ -7,6 +7,8 @@ import Boton from './Boton';
  */
 export default function DialogoConfirmar({ abierto, titulo, children, textoConfirmar = 'Confirmar', onConfirmar, onCancelar }) {
   const ref = useRef(null);
+  const estado = useRef({ abierto, onCancelar });
+  estado.current = { abierto, onCancelar };
 
   useEffect(() => {
     const d = ref.current;
@@ -15,8 +17,21 @@ export default function DialogoConfirmar({ abierto, titulo, children, textoConfi
     if (!abierto && d.open) d.close();
   }, [abierto]);
 
+  // El navegador puede cerrar el <dialog> por su cuenta (Escape con el foco fuera de sus botones, por
+  // ejemplo) sin que React reciba «cancel». Se escucha «close» para que el estado no quede desfasado
+  // y el diálogo se pueda volver a abrir (PA-01).
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return undefined;
+    const alCerrar = () => {
+      if (estado.current.abierto) estado.current.onCancelar?.();
+    };
+    d.addEventListener('close', alCerrar);
+    return () => d.removeEventListener('close', alCerrar);
+  }, []);
+
   return (
-    <dialog ref={ref} className="dialogo" onCancel={onCancelar} aria-labelledby="dialogo-titulo">
+    <dialog ref={ref} className="dialogo" aria-labelledby="dialogo-titulo">
       <h2 id="dialogo-titulo">{titulo}</h2>
       <div className="dialogo__cuerpo">{children}</div>
       <div className="dialogo__acciones">
