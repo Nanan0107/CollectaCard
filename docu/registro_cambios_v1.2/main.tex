@@ -23,12 +23,12 @@
 \setlength{\emergencystretch}{3em}
 
 \hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue,
-    pdftitle={Registro de cambios v1.1 -> v1.2 - CollectaCard}}
+    pdftitle={Registro de cambios v1.1 -> v2.0 - CollectaCard}}
 
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{CollectaCard -- Registro de cambios v1.1 $\rightarrow$ v1.2}
+\fancyhead[L]{CollectaCard -- Registro de cambios v1.1 $\rightarrow$ v2.0}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 
@@ -47,6 +47,14 @@
 \newcommand{\cambio}[4]{#1 & #2 & #3 & #4 \\ \hline}
 
 % Misma tabla para los cambios del DAS 1.2 -> 1.3 (ETL hacia Neon)
+\newenvironment{cambiosv2}{%
+\small
+\begin{longtable}{|L{0.2\textwidth}|L{0.24\textwidth}|L{0.33\textwidth}|L{0.13\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Observación} & \textbf{Antes (v1.4)} & \textbf{Ahora (v2.0)} & \textbf{Evidencia} \\
+    \hline
+    \endhead
+}{\end{longtable}\normalsize}
 \newenvironment{cambiostres}{%
 \small
 \begin{longtable}{|L{0.15\textwidth}|L{0.27\textwidth}|L{0.33\textwidth}|L{0.15\textwidth}|}
@@ -73,13 +81,13 @@
     {\large Ingeniería en Computación -- Diseño de Software}\\[2.5cm]
     {\huge \textbf{CollectaCard}}\\[0.5cm]
     {\LARGE \textbf{Registro de cambios arquitectónicos}}\\[0.3cm]
-    {\Large Etapa 2: versión 1.1 $\rightarrow$ versión 1.2}\\[2.5cm]
+    {\Large Etapa 2: versión 1.1 $\rightarrow$ versión 2.0}\\[2.5cm]
     Fabián Agüero Monge\\[0.2cm]
     Jafeth Pérez Mora\\[0.2cm]
     Kevin Méndez Herrera\\
     \vfill
     {\large Centro Académico de Alajuela}\\[0.3cm]
-    {\large 19 de noviembre de 2026}
+    {\large 1 de diciembre de 2026}
 \end{titlepage}
 
 \tableofcontents
@@ -94,16 +102,36 @@ Este documento registra los cambios de arquitectura y de especificación que sur
 \begin{longtable}{|L{0.38\textwidth}|L{0.12\textwidth}|L{0.42\textwidth}|}
     \hline
     \rowcolor{cab}\textbf{Artefacto} & \textbf{Versión} & \textbf{Ubicación en el repositorio} \\ \hline
-    Documento de visión & 1.1 $\rightarrow$ 1.2 & \texttt{docu/docu\_vision/main.tex} \\ \hline
-    ERS & 1.1 $\rightarrow$ 1.3 & \texttt{docu/ers/main.tex} \\ \hline
-    Historias de usuario y casos de uso & 1.0 $\rightarrow$ 1.2 & \texttt{docu/historias\_casos/main.tex} \\ \hline
-    DAS & 1.1 $\rightarrow$ 1.3 & \texttt{docu/DAS/main.tex} y \texttt{seccion\_uiux.tex} \\ \hline
+    Documento de visión & 1.1 $\rightarrow$ 2.0 & \texttt{docu/docu\_vision/main.tex} \\ \hline
+    ERS & 1.1 $\rightarrow$ 2.0 & \texttt{docu/ers/main.tex} \\ \hline
+    Historias de usuario y casos de uso & 1.0 $\rightarrow$ 2.0 & \texttt{docu/historias\_casos/main.tex} \\ \hline
+    DAS & 1.1 $\rightarrow$ 2.0 & \texttt{docu/DAS/main.tex} y \texttt{seccion\_uiux.tex} \\ \hline
+    Informe de evidencias & nuevo (2.0) & \texttt{docu/evidencias/main.tex} \\ \hline
+    Sistema con Docker Compose y datos semilla & nuevo (2.0) & \texttt{docker-compose.yml}, \texttt{backend/datos/semilla} \\ \hline
+    Pruebas de accesibilidad del frontend & nuevo (2.0) & \texttt{pruebas/accesibilidad/} \\ \hline
     Bibliografía & compartida & \texttt{docu/referencias.bib} \\ \hline
     Backend (código) & nuevo & \texttt{backend/} \\ \hline
     Planificador del ETL & nuevo & \texttt{.github/workflows/etl.yml} \\ \hline
     Respaldo semanal & nuevo (1.3) & \texttt{.github/workflows/respaldo.yml} \\ \hline
     Historial sintético para la demostración & nuevo (1.3) & \texttt{backend/\allowbreak{}scripts/\allowbreak{}sembrar\_historial\_demo.py} \\ \hline
 \end{longtable}
+
+\textbf{Numeración.} Hasta la versión 1.4 cada documento tenía su propio número, y algunas portadas no se actualizaron (la Visión decía 1.1; la ERS y el DAS, 1.3; las Historias, 1.0). Desde la versión 2.0 todos los documentos comparten un mismo número, que coincide en la portada, en la tabla de control de versiones y en las referencias cruzadas.
+
+% ==================================================
+\section{Versión 2.0: respuesta a la revisión de la Etapa 2}
+% ==================================================
+Cambios del 1/12/2026 que atienden la retroalimentación de la Etapa 2 (nota 80,6/100). El Informe de evidencias (\texttt{docu/evidencias}) reúne los datos que permiten verificar cada punto.
+\begin{cambiosv2}
+\cambio{Versiones de los PDF distintas de su portada}{Visión 1.2 con portada 1.1; ERS 1.4 con portada 1.3; Historias 1.2 con portada 1.0; DAS 1.4 con portada 1.3.}{Todos en 2.0: portada, control de versiones y referencias cruzadas coherentes.}{Portadas y tablas de versiones}
+\cambio{Repositorio, PR y participación no verificables desde el paquete}{Solo el enlace al repositorio privado.}{Lista de los nueve PR con el autor de cada commit incluido, commits por integrante y todos los commits de la Etapa 2 con su mensaje, generados desde Git.}{Informe de evidencias, sección 3 y apéndice}
+\cambio{Sin evidencia de más de 50 datos ni de una ejecución exitosa del ETL}{Cifras en el registro de cambios.}{Conteo por tabla, muestra de datos y registro de \texttt{EJECUCIONES\_ETL}, incluida una ejecución exitosa en un entorno limpio el 01/12/2026 (986 cartas, 1\,557 precios, 0 fallas).}{Informe de evidencias, secciones 4 y 5}
+\cambio{Solución integrada no reproducible desde el paquete}{Instalación manual (Python, Node, Docker para la base) y datos que dependían de ejecutar el ETL.}{\texttt{docker compose up -{}-build} levanta base, API (gunicorn), frontend (nginx) y una ejecución del ETL; la API carga datos semilla y crea la cuenta demo. Validado desde un clon limpio; puerto configurable.}{Informe de evidencias, sección 2; README}
+\cambio{Pruebas del backend no ejecutadas por la revisión}{Conteo de pruebas en el registro.}{Pruebas por archivo y resultado de la ejecución (169 en verde).}{Informe de evidencias, sección 6}
+\cambio{Accesibilidad: teclado, lector de pantalla y contraste (P1)}{Plan PA-01/PA-02 sin ejecutar.}{axe-core en 12 pantallas: 0 violaciones; 18 pruebas de teclado y foco; contraste de 29 pares medido. Corregidos: Escape en menú móvil y filtros, foco al abrir filtros, foco inicial del diálogo en «Cancelar», foco tras quitar un elemento, estados deshabilitados legibles y textos de 12 a 13 px. Lector de pantalla: pendiente.}{\texttt{pruebas/\allowbreak{}accesibilidad}; DAS, UI/UX}
+\cambio{Estados de interacción y fallos de la API (P2)}{Con la API caída, el detalle decía «No encontramos esa carta» y el inicio no ofrecía reintentar; sin tiempo máximo de espera.}{Mensaje «No pudimos conectar con el servidor» con Reintentar en inicio, catálogo y detalle; tiempo máximo de 15 s; nginx arranca aunque la API esté caída.}{\texttt{fallos\_api.py}}
+\cambio{Revisión móvil en anchos intermedios y con zoom (P2)}{Video en un solo ancho.}{Sin desplazamiento horizontal en 8 pantallas y 8 anchos (320 a 1280 px, equivalente a zoom de hasta 400 \%).}{\texttt{reflujo.py}}
+\end{cambiosv2}
 
 % ==================================================
 \section{Cambio principal: fuente de datos (ADR-006)}
@@ -247,11 +275,11 @@ Cambios del 20 y 21/11/2026. Antes de esta versión el frontend (\texttt{prototi
     \rowcolor{cab}\textbf{Pendiente} & \textbf{Detalle} \\ \hline
     \endhead
     \texttt{CARTAS.actualizada\_en} & \textbf{Cerrado (20/11/2026).} Se agregó la columna (migración \texttt{c3a7e1f04b52}, modelo y diccionario de datos del DAS 1.3). \\ \hline
-    Historial para el agente & \textbf{Sembrado en la base local de desarrollo} (21/11/2026: 140\,130 registros sintéticos, 90 días, ligados a una ejecución marcada \texttt{SINTÉTICO}). Falta sembrar la rama \texttt{demo} de Neon. La fuente no entrega historial previo: el historial real crece un registro por día. \\ \hline
+    Historial para el agente & \textbf{Resuelto en la versión 2.0}: el historial sintético viaja en los datos semilla, ligado a una ejecución marcada \texttt{SINTÉTICO}, y se carga al levantar el sistema con Docker Compose. El historial real crece un registro por día con cada ejecución del ETL. \\ \hline
     Proveedor de alojamiento & Pendiente; se registrará como ADR-007 (en la versión 1.1 se había reservado el número ADR-006, que ahora corresponde a la fuente de datos). \\ \hline
     Base de datos en Neon & \textbf{Código y flujos listos; falta la puesta en marcha manual.} Crear las ramas \texttt{main} y \texttt{demo}, configurar los secretos \texttt{DATABASE\_URL} y \texttt{DATABASE\_URL\_DIRECTA} en GitHub, ejecutar \texttt{alembic upgrade head} contra Neon, lanzar el flujo a mano y hacer \emph{merge} a \texttt{main} para activar el cron. \\ \hline
-    Verificación contra Neon & Las pruebas automáticas ya se ejecutaron (163 en verde, contra PostgreSQL local). Falta una corrida real contra Neon tras más de 5 minutos de inactividad (arranque en frío) y el respaldo manual. \\ \hline
-    Pruebas de rendimiento y accesibilidad & PR-01 a PR-05 (RNF-01 a RNF-04, RNF-07) y PA-01/PA-02 (RNF-18) siguen sin ejecutarse; por eso esos requisitos siguen como \emph{Especificado} en la matriz. \\ \hline
+    Verificación contra Neon & Las pruebas automáticas se ejecutan contra PostgreSQL local (169 en verde en la versión 2.0) y el sistema completo se validó con Docker Compose en un entorno limpio. Falta una corrida real contra Neon tras más de 5 minutos de inactividad (arranque en frío) y el respaldo manual. \\ \hline
+    Pruebas de rendimiento y accesibilidad & \textbf{Accesibilidad ejecutada en la versión 2.0} (PA-01 y PA-02 automatizadas; ver la sección 2.0). Pendientes: revisión con lector de pantalla y pruebas de rendimiento PR-01 a PR-05 (RNF-01 a RNF-04, RNF-07). \\ \hline
     Zona horaria & La API calcula fechas en UTC (la fecha que publica la fuente); el frontend calcula la antigüedad del precio con la fecha local del navegador. \\ \hline
     Catálogo completo & Con TCGdex el catálogo completo (unas 20\,000 cartas) tomaría unas 2 horas por ejecución; el prototipo usa 5 expansiones. \\ \hline
 \end{longtable}
@@ -269,6 +297,7 @@ Cambios del 20 y 21/11/2026. Antes de esta versión el frontend (\texttt{prototi
   Claude Code (modelo Claude Sonnet 5.5), 17/11/2026 & Encontrar alternativas para el proceso de ETL ya que la página propuesta en la etapa 1 se encuentra descontinuada.& Busca API's gratuitas y libres de uso que nos permitan generar un proceso de ETL para nuestra página de consulta de precios de cartas pokémon. La API debe tener como mínimo: Información de la carta, imagen de la carta y precio histórico del mercado de al menos 3 meses. & El modelo propuso TCGdex, y \textbf{el equipo tomó la decisión}. Actualizó la visión, la ERS, los casos de uso, el DAS y este registro. Validación hecha: 55 pruebas automáticas, ejecución real del ETL y compilación de los documentos. \textbf{Validación pendiente del equipo}: revisar el código y los documentos y aprobar la versión 1.2. \\ \hline
     Claude Code (modelo Claude Opus 5.5), 18 y 19/11/2026 & Iniciar el backend y el ETL de la Etapa 2 & A partir del traspaso de la Etapa 1, la ERS y el DAS: crear la estructura del backend y la base de datos, luego el ETL; investigar fuentes alternativas cuando se detectó que la API de Pokémon TCG tenía los precios congelados. & Generó los modelos, las migraciones, el ETL, el workflow y 55 pruebas; consultó las API reales para verificar precios y formatos; comparó siete fuentes y propuso TCGdex; \textbf{el equipo tomó la decisión}. Actualizó la visión, la ERS, los casos de uso, el DAS (ADR-006) y este registro. Validación: pruebas automáticas, ejecución real del ETL y compilación de los documentos. \\ \hline
     Claude Code (modelo Claude Opus 5.5), 20 y 21/11/2026 & Revisar el proyecto contra la rúbrica e integrar frontend, API y base de datos & ``Revisa todo el proyecto hasta las documentaciones y lista lo que hace falta''; luego, ``trabajemos en etapa2-jafeth \ldots\ comienza a trabajar'' sobre el plan acordado: una sola API en \texttt{backend/app}, agente, autenticación y colección persistentes, y frontend conectado. & Integró la plantilla de API de \texttt{prototipo/api} en \texttt{backend/app}, implementó el agente según el DAS §6, la autenticación y la colección; reemplazó los servicios simulados del frontend; agregó \texttt{CARTAS.tipos}; documentó la API; actualizó el DAS 1.4, la ERS 1.4 y este registro. Validación: 163 pruebas, compilación del frontend y recorrido en el navegador con datos reales. \textbf{Validación pendiente del equipo}: revisar el código y los documentos. \\ \hline
+    Claude Code (modelo Claude Opus 5.5), 1/12/2026 & Atender la retroalimentación de la Etapa 2 & La retroalimentación de la profesora y: «corrijamos lo que entregó mi profesora sobre la segunda etapa para continuar con la tercera». El equipo eligió versión 2.0 común, Docker Compose con datos semilla, reporte del repositorio y rama \texttt{correcciones-etapa2}. & Creó el \texttt{docker-compose.yml}, los Dockerfile, la carga de datos semilla y las pruebas de accesibilidad (axe-core, teclado, reflujo, contraste y fallos de la API) y corrigió los problemas que encontraron; generó el Informe de evidencias desde Git y la base de datos; actualizó todos los documentos a la versión 2.0. Validación hecha: arranque desde un clon limpio, 169 pruebas del backend y las pruebas de accesibilidad. \textbf{Validación pendiente del equipo}: revisar los cambios y probar con lector de pantalla. \\ \hline
 \end{longtable}
 }
 

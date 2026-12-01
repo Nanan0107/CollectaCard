@@ -1,6 +1,6 @@
 # Backend de CollectaCard
 
-API REST en Flask y Worker ETL (DAS v1.3, ADR-001 a ADR-006). Probado con Python 3.14 y PostgreSQL 16.
+API REST en Flask y Worker ETL (DAS versión 2.0, ADR-001 a ADR-006). Probado con Python 3.14 y PostgreSQL 16.
 
 ## Puesta en marcha
 

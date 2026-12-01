@@ -105,6 +105,8 @@ API) están en [pruebas/accesibilidad](pruebas/accesibilidad/README.md), con sus
 
 ## Documentación (Spec-Driven Development)
 
+Todos los documentos están en la **versión 2.0** (portada, control de versiones y referencias coherentes).
+
 | Documento | Ubicación |
 |---|---|
 | Documento de visión | `docu/docu_vision/main.pdf` |
@@ -112,7 +114,8 @@ API) están en [pruebas/accesibilidad](pruebas/accesibilidad/README.md), con sus
 | Historias de usuario y casos de uso | `docu/historias_casos/main.pdf` |
 | Documento de arquitectura (DAS): C4, modelo de datos, ETL, agente, ADR, UI/UX | `docu/DAS/main.pdf` |
 | Registro de cambios Etapa 1 (v1.0 → v1.1) | `docu/registro_cambios/main.pdf` |
-| Registro de cambios arquitectónicos Etapa 2 (v1.1 → v1.2) | `docu/registro_cambios_v1.2/main.pdf` |
+| Registro de cambios arquitectónicos Etapa 2 (v1.1 → v2.0) | `docu/registro_cambios_v1.2/main.pdf` |
+| Informe de evidencias (respuesta a la revisión de la Etapa 2) | `docu/evidencias/main.pdf` |
 | Diseño en Figma | Archivo «CollectaCard – Mockup», pantallas v1.2 |
 
 Los documentos se compilan con `latexmk -pdf main.tex` dentro de cada carpeta (requiere `biber`).
