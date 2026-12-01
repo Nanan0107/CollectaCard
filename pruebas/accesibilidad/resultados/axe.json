@@ -1,0 +1,50 @@
+{
+ "inicio": {
+  "aprobadas": 25,
+  "violaciones": []
+ },
+ "catalogo": {
+  "aprobadas": 26,
+  "violaciones": []
+ },
+ "busqueda": {
+  "aprobadas": 26,
+  "violaciones": []
+ },
+ "sin_resultados": {
+  "aprobadas": 26,
+  "violaciones": []
+ },
+ "detalle": {
+  "aprobadas": 31,
+  "violaciones": []
+ },
+ "login": {
+  "aprobadas": 25,
+  "violaciones": []
+ },
+ "registro": {
+  "aprobadas": 25,
+  "violaciones": []
+ },
+ "no_encontrada": {
+  "aprobadas": 25,
+  "violaciones": []
+ },
+ "detalle_tabla": {
+  "aprobadas": 33,
+  "violaciones": []
+ },
+ "registro_errores": {
+  "aprobadas": 25,
+  "violaciones": []
+ },
+ "coleccion": {
+  "aprobadas": 28,
+  "violaciones": []
+ },
+ "movil_catalogo": {
+  "aprobadas": 26,
+  "violaciones": []
+ }
+}

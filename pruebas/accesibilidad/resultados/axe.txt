@@ -1,0 +1,12 @@
+inicio: 0 violaciones, 25 reglas aprobadas
+catalogo: 0 violaciones, 26 reglas aprobadas
+busqueda: 0 violaciones, 26 reglas aprobadas
+sin_resultados: 0 violaciones, 26 reglas aprobadas
+detalle: 0 violaciones, 31 reglas aprobadas
+login: 0 violaciones, 25 reglas aprobadas
+registro: 0 violaciones, 25 reglas aprobadas
+no_encontrada: 0 violaciones, 25 reglas aprobadas
+detalle_tabla: 0 violaciones, 33 reglas aprobadas
+registro_errores: 0 violaciones, 25 reglas aprobadas
+coleccion: 0 violaciones, 28 reglas aprobadas
+movil_catalogo: 0 violaciones, 26 reglas aprobadas
