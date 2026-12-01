@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ImagenCarta from '../components/ImagenCarta';
 import SelectorCantidad from '../components/SelectorCantidad';
@@ -18,6 +18,7 @@ export default function Coleccion() {
   const avisar = useAviso();
   const [lista, setLista] = useState(null);
   const [porQuitar, setPorQuitar] = useState(null);
+  const titulo = useRef(null);
 
   const cargar = useCallback(() => obtenerColeccion(usuario.correo).then(setLista), [usuario.correo]);
 
@@ -45,6 +46,7 @@ export default function Coleccion() {
     await quitarElemento(usuario.correo, e.id);
     setLista((l) => l.filter((x) => x.id !== e.id));
     avisar(`${e.carta.nombre} se quitó de tu colección.`);
+    titulo.current?.focus(); // el botón «Quitar» desapareció: el foco no debe perderse (PA-01)
   }
 
   if (!lista) {
@@ -64,7 +66,9 @@ export default function Coleccion() {
       <section className="banner banner--coleccion" aria-labelledby="titulo-coleccion">
         <img src={squirtle} alt="" className="banner__mascota" width="96" height="106" />
         <div className="banner__texto">
-          <h1 id="titulo-coleccion">Mi colección</h1>
+          <h1 id="titulo-coleccion" ref={titulo} tabIndex={-1}>
+            Mi colección
+          </h1>
           <p>
             {r.elementos} {r.elementos === 1 ? 'elemento' : 'elementos'} · {r.cartas} {r.cartas === 1 ? 'carta' : 'cartas'} · privada
           </p>

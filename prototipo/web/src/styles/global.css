@@ -139,8 +139,12 @@ a {
   box-shadow: var(--foco);
 }
 
+/* Deshabilitado legible: colores propios en lugar de transparencia (texto 6,3:1 sobre su fondo). */
 .boton:disabled {
-  opacity: 0.55;
+  background: #e5e7eb;
+  color: var(--texto-secundario);
+  border-color: #9ca3af;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -221,7 +225,7 @@ a {
 
 .enlace:disabled {
   color: var(--texto-secundario);
-  opacity: 0.6;
+  text-decoration: none;
   cursor: default;
 }
 
@@ -895,7 +899,7 @@ a {
 }
 
 .selector--variante .selector__etiqueta {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   font-weight: 600;
   color: var(--texto-secundario);
@@ -1286,7 +1290,7 @@ a {
   color: var(--blanco);
   border-radius: 6px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
 }
 
@@ -1354,7 +1358,7 @@ a {
 }
 
 .cantidad__boton:disabled {
-  color: var(--gris-linea);
+  color: #6b7280; /* 4,8:1 sobre blanco */
   cursor: not-allowed;
 }
 
@@ -2145,7 +2149,7 @@ a {
   .tabla-coleccion td[data-etiqueta]::before {
     content: attr(data-etiqueta);
     display: block;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--texto-secundario);
   }

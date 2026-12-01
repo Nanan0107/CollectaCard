@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Selector from '../components/Selector';
 import TarjetaCarta from '../components/TarjetaCarta';
@@ -27,6 +27,25 @@ export default function Catalogo() {
 
   const [estado, setEstado] = useState({ cargando: true, datos: null, error: null });
   const [panelAbierto, setPanelAbierto] = useState(false);
+  const botonFiltros = useRef(null);
+  const botonCerrarFiltros = useRef(null);
+
+  // Panel de filtros en móvil (PA-01): al abrir, el foco entra al panel; Escape o «Cerrar» lo cierran
+  // y el foco vuelve al botón «Filtros».
+  useEffect(() => {
+    if (!panelAbierto) return undefined;
+    botonCerrarFiltros.current?.focus();
+    const alPresionar = (e) => {
+      if (e.key === 'Escape') cerrarPanel();
+    };
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  }, [panelAbierto]);
+
+  function cerrarPanel() {
+    setPanelAbierto(false);
+    botonFiltros.current?.focus();
+  }
   const [opciones, setOpciones] = useState(SIN_OPCIONES);
   const [reintento, setReintento] = useState(0);
   const FILTROS = definirFiltros(opciones);
@@ -78,7 +97,13 @@ export default function Catalogo() {
       <aside className={`filtros ${panelAbierto ? 'filtros--abierto' : ''}`} aria-label="Filtros" id="panel-filtros">
         <div className="filtros__cabecera">
           <TituloSeccion>Filtros</TituloSeccion>
-          <button type="button" className="filtros__cerrar" onClick={() => setPanelAbierto(false)} aria-label="Cerrar filtros">
+          <button
+            ref={botonCerrarFiltros}
+            type="button"
+            className="filtros__cerrar"
+            onClick={cerrarPanel}
+            aria-label="Cerrar filtros"
+          >
             <IconoCerrar width="22" height="22" />
           </button>
         </div>
@@ -108,6 +133,7 @@ export default function Catalogo() {
 
         <div className="catalogo__barra">
           <button
+            ref={botonFiltros}
             type="button"
             className="boton boton--amarillo catalogo__boton-filtros"
             aria-expanded={panelAbierto}
@@ -214,7 +240,7 @@ export default function Catalogo() {
           </>
         )}
       </section>
-      {panelAbierto && <div className="velo" onClick={() => setPanelAbierto(false)} aria-hidden="true" />}
+      {panelAbierto && <div className="velo" onClick={cerrarPanel} aria-hidden="true" />}
     </div>
   );
 }
