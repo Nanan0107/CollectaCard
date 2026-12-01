@@ -13,17 +13,19 @@ export default function Inicio() {
   const recientes = obtenerRecientes();
   // Cartas más valiosas del catálogo: se muestran sin necesidad de buscar.
   const [valiosas, setValiosas] = useState({ cargando: true, cartas: [], error: false });
+  const [reintento, setReintento] = useState(0);
 
   useEffect(() => {
     document.title = 'CollectaCard · Precios de cartas Pokémon';
     let vigente = true;
+    setValiosas((v) => ({ ...v, cargando: true, error: false }));
     buscarCartas({ orden: 'precio-desc' })
       .then((d) => vigente && setValiosas({ cargando: false, cartas: d.resultados.slice(0, DESTACADAS), error: false }))
       .catch(() => vigente && setValiosas({ cargando: false, cartas: [], error: true }));
     return () => {
       vigente = false;
     };
-  }, []);
+  }, [reintento]);
 
   return (
     <>
@@ -54,7 +56,12 @@ export default function Inicio() {
           </Link>
         </div>
         {valiosas.error ? (
-          <p className="seccion-inicio__aviso">No pudimos cargar las cartas destacadas. Usa el buscador o abre el catálogo.</p>
+          <div className="seccion-inicio__aviso" role="alert">
+            <p>No pudimos cargar las cartas destacadas. Intenta de nuevo o usa el buscador.</p>
+            <button type="button" className="boton boton--contorno" onClick={() => setReintento((n) => n + 1)}>
+              Reintentar
+            </button>
+          </div>
         ) : (
           <div className="cuadricula">
             {valiosas.cargando

@@ -96,9 +96,9 @@
     
     % --- Título del curso y proyecto ---
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
-    \fontsize{14.5}{20}\selectfont \textbf{Etapa 1 del proyecto}}\\[0.4cm]
+    \fontsize{14.5}{20}\selectfont \textbf{Etapas 1 y 2 del proyecto}}\\[0.4cm]
     \fontsize{14}{17}\selectfont \textbf{Especificación de Requerimientos de Software (ERS)}\\[0.3cm]
-    \fontsize{12}{15}\selectfont Versión 1.3
+    \fontsize{12}{15}\selectfont Versión 2.0
     
     \vspace{4.0cm}
     
@@ -113,7 +113,7 @@
     % --- Pie de página / Ubicación y Fecha ---
     {\fontsize{12}{16}\selectfont 
     Centro Académico de Alajuela\\[0.3cm]
-    \today}
+    1 de diciembre de 2026}
     
     \vspace*{0.2cm}
 \end{center}
@@ -140,6 +140,8 @@
     1.3 & 20/11/2026 & Etapa 2, ETL hacia Neon: en la matriz de trazabilidad, RF-08, RNF-16 y RNF-17 pasan a \emph{Implementado} (la verificación con PI-03, PI-04, PI-07 y PI-09 queda pendiente de ejecutarse contra Neon). Sin cambios en el texto de los requisitos. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
     \hline
     1.4 & 21/11/2026 & Etapa 2, API y frontend integrados: en la matriz, RF-01 a RF-17 (salvo RF-08, ya implementado), RNF-12, RNF-15 y RNF-19 pasan a \emph{Implementado}, y RNF-09 a \emph{Parcial}; RF-11 exige además al menos una letra y un número en la contraseña. Verificación: pruebas automáticas de \texttt{backend/tests} (agente y API) y recorrido en el navegador; las pruebas de rendimiento (PR) y de accesibilidad (PA) siguen pendientes. & Equipo \\
+    \hline
+    2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: portada y control de versiones coherentes (la portada indicaba 1.3). En la matriz, RNF-05, RNF-06, RNF-08 y RNF-11 pasan a \emph{Implementado} y RNF-18 a \emph{Parcial}, con la evidencia de las pruebas automatizadas de accesibilidad, reflujo y fallos (\texttt{pruebas/accesibilidad} e Informe de evidencias); queda pendiente la revisión con lector de pantalla. & Equipo \\
     \hline
 \end{longtable}
 
@@ -176,7 +178,7 @@ Los términos \emph{precio de mercado}, \emph{variante de impresión}, \emph{nú
     \item \textbf{Visitante}: persona que usa la aplicación sin sesión iniciada.
     \item \textbf{Usuario registrado}: persona con cuenta y sesión activa.
     \item \textbf{Catálogo local}: copia de las cartas y precios almacenada en la base de datos de CollectaCard por el proceso de actualización (RF-08). Las consultas de los usuarios se responden desde el catálogo local, nunca llamando a la fuente externa en el momento de la consulta.
-    \item \textbf{HU-xx / CU-xx}: historias de usuario y casos de uso, documentados en \emph{Historias de usuario y casos de uso v1.0}.
+    \item \textbf{HU-xx / CU-xx}: historias de usuario y casos de uso, documentados en \emph{Historias de usuario y casos de uso} (versión 2.0).
     \item \textbf{PU / PI / PS / PR / PA}: pruebas unitarias, de integración, de sistema, de rendimiento y de accesibilidad.
 \end{itemize}
 
@@ -635,20 +637,20 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RNF-02 & Rendimiento & CU-01 a CU-03, CU-07 & Todos los del servidor & --- & PR-02 & Especificado \\ \hline
     RNF-03 & Rendimiento & CU-03 & PRE, REP & P-03 & PR-03 & Especificado \\ \hline
     RNF-04 & Rendimiento & CU-02 & FE, CAT & P-03 & PR-04 & Especificado \\ \hline
-    RNF-05 & Solidez & CU-01 & FE, CTRL & P-02 & PS-17 & Especificado \\ \hline
-    RNF-06 & Solidez & CU-02, CU-03 & FE, PRE & P-03 & PS-08 (E2) & Especificado \\ \hline
+    RNF-05 & Solidez & CU-01 & FE, CTRL & P-02 & PS-17 & Implementado \\ \hline
+    RNF-06 & Solidez & CU-02, CU-03 & FE, PRE & P-03 & PS-08 (E2) & Implementado \\ \hline
     RNF-07 & Disponibilidad & --- & Infraestructura, CTRL (salud) & --- & PR-05 (monitor) & Especificado \\ \hline
-    RNF-08 & Frescura & CU-02, CU-07 & FE, PRE & P-02, P-03, P-06 & PS-08 (E3) & Especificado \\ \hline
+    RNF-08 & Frescura & CU-02, CU-07 & FE, PRE & P-02, P-03, P-06 & PS-08 (E3) & Implementado \\ \hline
     RNF-09 & Registro & CU-05, CU-08 & LOG & --- & PU-16, PI-08 & Parcial \\ \hline
     RNF-10 & Usabilidad & CU-01, CU-03 & FE & P-01 a P-03 & PS-18 & Especificado \\ \hline
-    RNF-11 & Usabilidad & CU-01 a CU-07 & FE & Todas (3 anchos) & PS-19 & Especificado \\ \hline
+    RNF-11 & Usabilidad & CU-01 a CU-07 & FE & Todas (3 anchos) & PS-19 & Implementado \\ \hline
     RNF-12 & Usabilidad & CU-02, CU-07 & FE & P-02, P-03, P-06 & PU-17 & Implementado \\ \hline
     RNF-13 & Compatibilidad & CU-01 a CU-07 & FE & Todas & PS-20 & Especificado \\ \hline
     RNF-14 & Seguridad & Todos & Infraestructura & --- & PS-21 & Especificado \\ \hline
     RNF-15 & Seguridad & Todos & CTRL & --- & PU-18, PS-17 & Implementado \\ \hline
     RNF-16 & Mantenibilidad & CU-08 & FUE, ETL & --- & PI-07 & Implementado \\ \hline
     RNF-17 & Frescura & CU-08 & ETL, REP & --- & PI-09 & Implementado \\ \hline
-    RNF-18 & Accesibilidad & CU-01 a CU-07 & FE & Todas; P-07 & PA-01, PA-02 & Especificado \\ \hline
+    RNF-18 & Accesibilidad & CU-01 a CU-07 & FE & Todas; P-07 & PA-01, PA-02 & Parcial \\ \hline
     RNF-19 & Seguridad & CU-05 a CU-07 & AUT, COL, CTRL & P-04 a P-06 & PI-06, PS-22 & Implementado \\ \hline
 \end{longtable}
 }

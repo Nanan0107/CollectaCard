@@ -34,11 +34,46 @@ Navegador ── SPA React + Vite ──► API REST Flask ──► PostgreSQL 
 | `backend/` | API REST (`app/`), Worker ETL (`etl/`), migraciones Alembic, scripts y pruebas. Ver [backend/README.md](backend/README.md), que incluye la documentación de la API. |
 | `prototipo/web/` | Frontend React + Vite. Ver [prototipo/web/README.md](prototipo/web/README.md). |
 | `.github/workflows/` | `etl.yml` (ETL diario) y `respaldo.yml` (respaldo semanal de la base). |
+| `docker-compose.yml` | Sistema completo (base, API, frontend y ETL) con un solo comando. |
+| `pruebas/accesibilidad/` | Pruebas automatizadas de accesibilidad y de fallos del frontend, con resultados. |
 | `docu/` | Especificaciones en LaTeX (con su PDF): visión, ERS, historias y casos de uso, DAS, registros de cambios y minutas. |
 
-## Ejecutar en local
+## Ejecutar
 
-Requisitos: Python 3.12+ (probado con 3.14), Node 18+, Docker.
+### Opción A: un solo comando con Docker (recomendada)
+
+Requisito: Docker con Docker Compose. Desde la raíz del repositorio:
+
+```bash
+docker compose up --build
+```
+
+Cuando la consola muestre `Listening at: http://0.0.0.0:5000`, abra **http://localhost:8080**.
+Cuenta de demostración: `demo@collectacard.test` / `demo1234`.
+
+Qué hace al arrancar (validado desde un clon limpio, sin nada instalado aparte de Docker):
+
+1. **db**: PostgreSQL 16.
+2. **api**: aplica las migraciones, carga los **datos semilla** si la base está vacía (`backend/datos/semilla`:
+   986 cartas de 5 expansiones y 143 345 precios, incluido el historial sintético de demostración marcado
+   como tal), crea la cuenta demo y atiende con gunicorn.
+3. **web**: el frontend compilado, servido por nginx, que reenvía `/api` a la API.
+4. **etl**: una ejecución del Worker ETL que trae los precios del día desde TCGdex (unos 6 minutos). Si
+   TCGdex no responde, la aplicación funciona igual con los datos semilla.
+
+Comandos útiles:
+
+```bash
+PUERTO_WEB=8090 docker compose up --build              # si el puerto 8080 está ocupado
+docker compose logs etl                                # resultado de la ejecución del ETL
+docker compose exec api python -m etl.reporte          # ejecuciones, frescura y conteo de filas
+docker compose exec api python -m scripts.crear_usuario_demo   # restablece la cuenta demo
+docker compose down -v                                 # detiene todo y borra los datos
+```
+
+### Opción B: instalación manual (desarrollo)
+
+Requisitos: Python 3.12+ (probado con 3.14), Node 18+ y Docker (solo para la base de datos).
 
 ```bash
 # 1. Base de datos y API
@@ -48,7 +83,7 @@ cp .env.example .env                       # en local: COOKIE_SEGURA=0
 docker compose up -d                       # PostgreSQL 16 en localhost:5433
 set -a; . ./.env; set +a
 .venv/bin/alembic upgrade head             # crea el esquema
-.venv/bin/python -m etl.actualizar         # carga ~986 cartas y sus precios (~6 min)
+.venv/bin/python -m scripts.semilla importar      # datos semilla (o el ETL: python -m etl.actualizar)
 .venv/bin/python -m scripts.crear_usuario_demo
 .venv/bin/flask --app wsgi run --port 5000
 
@@ -56,11 +91,6 @@ set -a; . ./.env; set +a
 cd prototipo/web
 npm install && npm run dev                 # http://localhost:5173
 ```
-
-Cuenta de demostración: `demo@collectacard.test` / `demo1234`.
-
-Para que la tendencia tenga datos desde el primer día, el historial sintético de demostración se
-genera con `scripts/sembrar_historial_demo.py` (solo sobre una base de demostración; ver el README del backend).
 
 ## Pruebas
 
@@ -70,7 +100,12 @@ cd backend && set -a; . ./.env; set +a
 cd ../prototipo/web && npm run build
 ```
 
+Las pruebas de accesibilidad y de fallos del frontend (axe-core, teclado, reflujo, contraste y caída de la
+API) están en [pruebas/accesibilidad](pruebas/accesibilidad/README.md), con sus resultados.
+
 ## Documentación (Spec-Driven Development)
+
+Todos los documentos están en la **versión 2.0** (portada, control de versiones y referencias coherentes).
 
 | Documento | Ubicación |
 |---|---|
@@ -79,7 +114,8 @@ cd ../prototipo/web && npm run build
 | Historias de usuario y casos de uso | `docu/historias_casos/main.pdf` |
 | Documento de arquitectura (DAS): C4, modelo de datos, ETL, agente, ADR, UI/UX | `docu/DAS/main.pdf` |
 | Registro de cambios Etapa 1 (v1.0 → v1.1) | `docu/registro_cambios/main.pdf` |
-| Registro de cambios arquitectónicos Etapa 2 (v1.1 → v1.2) | `docu/registro_cambios_v1.2/main.pdf` |
+| Registro de cambios arquitectónicos Etapa 2 (v1.1 → v2.0) | `docu/registro_cambios_v1.2/main.pdf` |
+| Informe de evidencias (respuesta a la revisión de la Etapa 2) | `docu/evidencias/main.pdf` |
 | Diseño en Figma | Archivo «CollectaCard – Mockup», pantallas v1.2 |
 
 Los documentos se compilan con `latexmk -pdf main.tex` dentro de cada carpeta (requiere `biber`).

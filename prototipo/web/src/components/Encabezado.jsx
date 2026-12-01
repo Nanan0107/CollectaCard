@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Buscador from './Buscador';
 import { IconoMenu, IconoCerrar, IconoUsuario } from './Iconos';
@@ -9,6 +9,20 @@ import logo from '../assets/logo.png';
 export default function Encabezado() {
   const { usuario, salir } = useAuth();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const botonMenu = useRef(null);
+
+  // Escape cierra el menú móvil y devuelve el foco al botón que lo abrió (PA-01).
+  useEffect(() => {
+    if (!menuAbierto) return undefined;
+    const alPresionar = (e) => {
+      if (e.key === 'Escape') {
+        setMenuAbierto(false);
+        botonMenu.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  }, [menuAbierto]);
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,6 +53,7 @@ export default function Encabezado() {
       <div className="encabezado__fila">
         <button
           type="button"
+          ref={botonMenu}
           className="encabezado__menu"
           aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={menuAbierto}

@@ -1,0 +1,21 @@
+# Resultado ANTES de las correcciones (commit 48b5747), con la primera versión de la prueba.
+# Fallas reales encontradas: el menú móvil no se cerraba con Escape; el panel de filtros no recibía
+# el foco ni se cerraba con Escape. Las dos primeras fallas (enlace «Saltar al contenido») eran un
+# artefacto de esa versión de la prueba, que hacía clic en la página antes del Tab; se corrigió la
+# prueba y el enlace funciona (ver teclado_despues.txt). La prueba se interrumpió en el diálogo.
+
+FALLA Primer Tab enfoca «Saltar al contenido» -> a.enlace «Ver todas»
+FALLA Enter en el salto lleva el foco a <main> -> body «Saltar al contenidoBuscar cartas por nom»
+OK    El control enfocado tiene indicador visible -> none | 3px | rgb(255, 255, 255) 0px 0px 0px 2px, rgb(30, 85, 187) 0px 0px 0px 5px
+OK    Enter en el botón abre el menú móvil -> aria-expanded=true
+FALLA Escape cierra el menú móvil -> abierto
+OK    Tras cerrar, el foco vuelve al botón del menú -> button.encabezado__menu «Cerrar menú»
+FALLA Al abrir filtros, el foco entra al panel -> button.boton «Filtros»
+FALLA Escape cierra el panel de filtros -> abierto
+OK    Tras cerrar filtros, el foco vuelve al botón «Filtros» -> button.boton «Filtros»
+9 comprobaciones, 5 fallas
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-joss-collect-a-card-CollectaCard/7bee0058-6b7e-45b8-997b-a2e1f85e05b7/scratchpad/auditoria/teclado.py", line 57, in <module>
+    quitar = [b for b in d.find_elements(By.TAG_NAME, "button") if b.text.strip() == "Quitar"][0]
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range

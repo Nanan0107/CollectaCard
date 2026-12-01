@@ -5,6 +5,8 @@
 import { ErrorApi } from './almacen';
 
 const CLAVE_CSRF = 'cc_csrf';
+const ESPERA_MAXIMA_MS = 15000; // si la API no responde en este tiempo, se trata como no disponible (E4)
+const SIN_CONEXION = 'No pudimos conectar con el servidor. Intenta de nuevo.';
 let csrf = null;
 
 function leerCsrf() {
@@ -48,16 +50,21 @@ export async function api(ruta, { metodo = 'GET', cuerpo, parametros } = {}) {
   if (metodo !== 'GET' && leerCsrf()) cabeceras['X-CSRF-Token'] = leerCsrf();
 
   let respuesta;
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), ESPERA_MAXIMA_MS);
   try {
     respuesta = await fetch(url, {
       method: metodo,
       headers: cabeceras,
       credentials: 'same-origin',
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      signal: control.signal,
     });
   } catch {
-    // Escenario E4 de RF-09: servidor no disponible.
-    throw new ErrorApi('SIN_CONEXION', 'No pudimos conectar con el servidor. Intenta de nuevo.');
+    // Escenario E4 de RF-09: servidor no disponible o sin respuesta dentro del tiempo máximo.
+    throw new ErrorApi('SIN_CONEXION', SIN_CONEXION);
+  } finally {
+    clearTimeout(temporizador);
   }
 
   if (respuesta.status === 204) return null;
@@ -68,6 +75,10 @@ export async function api(ruta, { metodo = 'GET', cuerpo, parametros } = {}) {
     datos = null;
   }
   if (!respuesta.ok) {
+    // 502/503/504 sin cuerpo JSON: el proxy no alcanzó la API (caída o reiniciándose).
+    if ([502, 503, 504].includes(respuesta.status) && !datos?.error) {
+      throw new ErrorApi('SIN_CONEXION', SIN_CONEXION, { estado: respuesta.status });
+    }
     const error = datos?.error || {};
     const campos = error.campos || null;
     const campo = campos ? Object.keys(campos).find((k) => k !== '_') : undefined;

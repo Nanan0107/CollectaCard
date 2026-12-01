@@ -89,6 +89,15 @@ La pantalla anotada (figura siguiente) documenta el orden de tabulación, el rol
 
 \mockup{p07_accesibilidad}{\textwidth}{P-07 Anotaciones de accesibilidad del detalle: orden de tabulación (rojo: enfocable; gris: región anunciada), rol y nombre accesible de cada elemento.}
 
+\subsection{Verificación de accesibilidad en la aplicación (versión 2.0)}
+Las pruebas PA-01 y PA-02 se ejecutaron sobre la aplicación integrada, levantada con Docker Compose, con pruebas automatizadas en Firefox (\texttt{pruebas/accesibilidad}; detalle en el Informe de evidencias):
+\begin{itemize}
+    \item \textbf{PA-01}: axe-core 4.10 con las reglas de WCAG 2.0, 2.1 y 2.2 (A y AA) en 12 pantallas y estados, incluida la vista móvil y los formularios con errores: \textbf{0 violaciones}. El contraste de 29 pares de colores del sistema de diseño se midió con la fórmula de WCAG: todos cumplen AA (el texto más bajo, 4,83:1).
+    \item \textbf{PA-02} (teclado): 18 comprobaciones de enlace de salto, foco visible, menú móvil, panel de filtros y diálogo de confirmación, todas correctas tras corregir el cierre con Escape del menú y de los filtros, el destino del foco al quitar un elemento y el foco inicial del diálogo (en «Cancelar»). La revisión con lector de pantalla (NVDA u Orca) queda pendiente.
+    \item \textbf{Reflujo} (RNF-11): sin desplazamiento horizontal en 8 pantallas y 8 anchos, de 320 px (equivalente a zoom al 400 \%) a 1280 px.
+    \item \textbf{Estados de fallo} (RF-09, E4): con la API detenida, cada pantalla muestra «No pudimos conectar con el servidor» con Reintentar, y se recupera al volver la API.
+\end{itemize}
+
 \subsection{Imágenes y contenido de las cartas}
 El prototipo reserva el espacio de la imagen de cada carta (componente ``Imagen de carta'') en lugar de recrear su arte. En la aplicación, la imagen proviene de la URL que entrega TCGdex (campo \texttt{image} con los sufijos \texttt{/low.webp} y \texttt{/high.webp}, ADR-006) y se muestra con atribución visible. Si la URL no existe o falla, se usa la variante ``Sin imagen'' del componente, con el nombre y el número (RF-05). El proyecto no está afiliado a los titulares de la marca, como indica el pie de página.
 

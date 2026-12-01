@@ -96,9 +96,9 @@
 
     {\huge \textbf{CollectaCard}} \\[0.5cm]
     {\Large \textbf{Documento de Arquitectura de Software (DAS)}} \\[0.4cm]
-    {\large Versión 1.3} \\[1.5cm]
+    {\large Versión 2.0} \\[1.5cm]
 
-    \textbf{Etapa 1: Análisis y Arquitectura del Sistema} \\[2cm]
+    \textbf{Etapas 1 y 2: Análisis, Arquitectura y Prototipo} \\[2cm]
 
     Fabián Agüero Monge \\[0.2cm]
     Jafeth Pérez Mora \\[0.2cm]
@@ -106,7 +106,7 @@
 
     \vfill
     {\large Centro Académico de Alajuela} \\[0.3cm]
-    {\large \today}
+    {\large 1 de diciembre de 2026}
 \end{titlepage}
 
 \section*{Control de versiones}
@@ -124,6 +124,8 @@
     1.3 & 20/11/2026 & Etapa 2, ETL hacia Neon: columna \texttt{CARTAS.actualizada\_en}; etapas del ETL ampliadas (segunda pasada de cartas fallidas, límite de tasa adaptativo, presupuesto de tiempo, límite de 70 minutos para ejecuciones abandonadas, carga troceada con detección de conflictos y reintento del lote); observabilidad (bitácora JSON, reporte de frescura); ADR-003 con dos cadenas de conexión (\emph{pooler} y directa), ramas \texttt{main} y \texttt{demo} de Neon y respaldo semanal implementado; historial sintético para la demostración. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2} (se actualiza durante la etapa). & Equipo \\
     \hline
     1.4 & 21/11/2026 & Etapa 2, API y frontend integrados: correspondencia entre componentes del C4 nivel 3 y el código; verificación de las reglas de acoplamiento; columna \texttt{CARTAS.tipos}; salida del agente detallada (fechas de mínimo y máximo, motivo de datos insuficientes, método de cuartiles); \texttt{prototipo/api} integrada en \texttt{backend/app}. Detalle en el \emph{Registro de cambios v1.1 $\rightarrow$ v1.2}. & Equipo \\
+    \hline
+    2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: portada y control de versiones coherentes (la portada indicaba 1.3); despliegue reproducible con Docker Compose (base, API con gunicorn, frontend con nginx y ETL) y datos semilla; resultados de las pruebas de accesibilidad PA-01 y PA-02 en la sección de UI/UX. & Equipo \\
     \hline
 \end{longtable}
 
@@ -202,7 +204,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
 \label{fig:c4-2}
 \end{figure}
 
-\textbf{Despliegue.} La aplicación web se publica como archivos estáticos y la API REST en un servidor de aplicaciones con HTTPS; el proveedor de alojamiento de ambos se decidirá en la Etapa 2 (decisión pendiente, con los requisitos de soportar HTTPS, variables de entorno secretas y un endpoint de salud para RNF-07). La base de datos está en Neon (ADR-003) y el worker se ejecuta en GitHub Actions (ADR-005).
+\textbf{Despliegue.} \emph{Producción (previsto):} la aplicación web se publica como archivos estáticos y la API REST en un servidor de aplicaciones con HTTPS; el proveedor se registrará como ADR-007 (requisitos: HTTPS, variables de entorno secretas y un endpoint de salud para RNF-07). La base de datos está en Neon (ADR-003) y el worker se ejecuta en GitHub Actions (ADR-005). \emph{Ejecución local y evaluación (versión 2.0):} \texttt{docker-compose.yml} levanta los mismos contenedores del diagrama con un solo comando: PostgreSQL 16; la API con gunicorn, que al arrancar aplica las migraciones, carga los datos semilla (\texttt{backend/datos/semilla}) si la base está vacía y crea la cuenta de demostración; el frontend compilado, servido por nginx, que reenvía \texttt{/api} a la API (un solo origen, sin CORS); y una ejecución del Worker ETL. Se validó desde un clon limpio del repositorio (Informe de evidencias).
 
 \subsection{Nivel 3: Componentes de la API REST}
 \label{sec:c4-3}
