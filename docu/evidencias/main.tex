@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{csquotes}
+
+\geometry{left=2cm,right=2cm,top=2.3cm,bottom=2.3cm}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, pdftitle={Informe de evidencias - CollectaCard}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{CollectaCard -- Informe de evidencias (versión 2.0)}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{cab}{HTML}{EAF1FB}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.45\textwidth]{logoTec.jpg}\\[0.6cm]
+    {\large \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}}\\[0.2cm]
+    {\large Ingeniería en Computación -- Diseño de Software}\\[2.5cm]
+    {\huge \textbf{CollectaCard}}\\[0.5cm]
+    {\LARGE \textbf{Informe de evidencias}}\\[0.3cm]
+    {\Large Respuesta a la revisión de la Etapa 2}\\[0.2cm]
+    {\large Versión 2.0}\\[2.5cm]
+    Fabián Agüero Monge\\[0.2cm]
+    Jafeth Pérez Mora\\[0.2cm]
+    Kevin Méndez Herrera\\
+    \vfill
+    {\large Centro Académico de Alajuela}\\[0.3cm]
+    {\large 1 de diciembre de 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================================================
+\section{Propósito}
+% ==================================================
+La revisión de la Etapa 2 señaló que varios aspectos no se podían verificar desde el paquete entregado: la ejecución de la solución integrada, el repositorio y sus pull requests, la carga de datos, la ejecución del ETL y la accesibilidad del frontend. Este informe reúne esa evidencia; todos los datos de las tablas se generan con \texttt{docu/evidencias/generar\_datos.py} a partir del repositorio, de la base de datos del sistema en ejecución y de las pruebas, de modo que se pueden volver a obtener.
+
+\begin{longtable}{|L{0.36\textwidth}|L{0.56\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Observación de la revisión} & \textbf{Respuesta y evidencia} \\ \hline \endhead
+    Versiones de los PDF distintas de su portada (Visión, ERS) & Todos los documentos pasan a la versión 2.0, con portada, control de versiones y referencias cruzadas coherentes (Registro de cambios, sección 2.0). \\ \hline
+    No se pudo corroborar el repositorio, los PR ni la participación & Sección~\ref{sec:repo}: lista de PR con autor de cada commit, commits por integrante y, en el apéndice, todos los commits de la Etapa 2 con su mensaje. \\ \hline
+    Falta evidencia de más de 50 datos y de una ejecución exitosa del ETL & Secciones~\ref{sec:bd} y~\ref{sec:etl}: conteo por tabla, muestra de datos y registro de las ejecuciones del ETL, incluida una ejecución exitosa en un entorno limpio el 01/12/2026. \\ \hline
+    Pruebas del backend no ejecutadas por la revisión & Sección~\ref{sec:pruebas}: pruebas por archivo y resultado de la ejecución. \\ \hline
+    Falta evidencia de teclado, lector de pantalla, contraste y fallos del frontend & Sección~\ref{sec:front}: auditoría automatizada con axe-core, pruebas de teclado y foco, reflujo en 8 anchos, contraste medido y estados de fallo de la API; se corrigieron los problemas encontrados. \\ \hline
+    Documentar cómo levantar la solución desde cero y validarlo en un entorno limpio & Sección~\ref{sec:repro}: un solo comando (\texttt{docker compose up -{}-build}) validado desde un clon limpio del repositorio. \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Reproducibilidad: levantar la solución desde cero}
+\label{sec:repro}
+% ==================================================
+\textbf{Requisito:} Docker con Docker Compose. \textbf{Comando} (desde la raíz del repositorio):
+\begin{center}\texttt{docker compose up -{}-build} \quad $\rightarrow$ \quad \url{http://localhost:8080}\end{center}
+Cuenta de demostración: \texttt{demo@collectacard.test} / \texttt{demo1234}. Si el puerto 8080 está ocupado: \texttt{PUERTO\_WEB=8090 docker compose up -{}-build}.
+
+\begin{longtable}{|L{0.14\textwidth}|L{0.78\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Servicio} & \textbf{Qué hace al arrancar} \\ \hline \endhead
+    \texttt{db} & PostgreSQL 16 (en producción, Neon; ADR-003). \\ \hline
+    \texttt{api} & Aplica las migraciones, carga los datos semilla si la base está vacía (\texttt{backend/datos/semilla}: catálogo, precios y ejecuciones del ETL; nunca usuarios), crea la cuenta demo y atiende con gunicorn. \\ \hline
+    \texttt{web} & Frontend compilado servido por nginx, que reenvía \texttt{/api} a la API (un solo origen: la cookie de sesión funciona sin CORS). \\ \hline
+    \texttt{etl} & Una ejecución del Worker ETL que trae los precios del día desde TCGdex. Si TCGdex no responde, la aplicación funciona con los datos semilla. \\ \hline
+\end{longtable}
+
+\textbf{Validación en un entorno limpio (01/12/2026).} Se clonó el repositorio en una carpeta nueva, sin entorno virtual, sin \texttt{node\_modules}, sin archivo \texttt{.env} y sin base de datos previa, y se ejecutó el comando anterior. Resultado: los cuatro servicios arrancaron; la API aplicó las migraciones, cargó 986 cartas y 143\,345 precios, y creó la cuenta demo; la portada, el catálogo, la búsqueda, el detalle, el inicio de sesión y la colección respondieron; el ETL terminó como \emph{exitosa} (ejecución 6 de la tabla de la sección~\ref{sec:etl}). Durante esta validación se encontraron y corrigieron dos problemas: el puerto 8080 podía estar ocupado (ahora es configurable) y nginx no arrancaba si la API estaba caída (ahora resuelve la API en cada solicitud).
+
+La instalación manual para desarrollo sigue documentada en el \texttt{README.md}.
+
+% ==================================================
+\section{Repositorio, pull requests y participación}
+\label{sec:repo}
+% ==================================================
+Repositorio: \url{https://github.com/Nanan0107/CollectaCard} (privado). Los datos siguientes se extraen del historial de Git; el apéndice~\ref{ap:commits} lista todos los commits de la Etapa 2 con su autor y mensaje.
+
+\textbf{Pull requests fusionados en \texttt{main}.} La columna de commits indica quién escribió cada commit incluido en el PR.
+\input{datos_repositorio.tex}
+
+\textbf{Observaciones.} El trabajo de la Etapa 2 se integró mediante nueve pull requests. La distribución de commits es desigual: parte del trabajo de backend, ETL y documentación se concentró en la rama \texttt{etapa2-jafeth}; el frontend (Fabián) y la infraestructura de Neon y el ETL ampliado (Kevin) se integraron en commits más grandes. Las minutas de cada integrante (en la entrega) describen la asignación de tareas.
+
+% ==================================================
+\section{Base de datos}
+\label{sec:bd}
+% ==================================================
+Datos de la base del entorno limpio de la sección~\ref{sec:repro}, después de la carga de la semilla y de la ejecución del ETL.
+\input{datos_bd.tex}
+
+\textbf{Muestra de datos}: las doce cartas con mayor precio de mercado y su último precio registrado.
+\input{datos_muestra.tex}
+
+% ==================================================
+\section{Ejecuciones del ETL}
+\label{sec:etl}
+% ==================================================
+Registro de la tabla \texttt{EJECUCIONES\_ETL} (RF-08, RNF-17). Las ejecuciones 1 a 5 vienen en los datos semilla (equipo de desarrollo, 19 a 22/11/2026); la 4 es la siembra del historial sintético de demostración, marcada como tal; la \textbf{6 se ejecutó en el entorno limpio el 01/12/2026} y trajo de TCGdex los precios publicados ese día.
+\input{datos_etl.tex}
+En la ejecución 6 la fuente respondió 994 solicitudes con 3 reintentos y ninguna respuesta 429; ninguna carta quedó como fallida. El reporte se obtiene con \texttt{docker compose exec api python -m etl.reporte}.
+
+% ==================================================
+\section{Pruebas automatizadas del backend}
+\label{sec:pruebas}
+% ==================================================
+Ejecutadas con \texttt{pytest} contra una base PostgreSQL de pruebas (\texttt{cd backend \&\& .venv/bin/pytest -q}).
+\input{datos_pruebas.tex}
+
+% ==================================================
+\section{Frontend: accesibilidad, reflujo y estados de fallo}
+\label{sec:front}
+% ==================================================
+Pruebas automatizadas en Firefox contra el sistema levantado con Docker Compose. Los scripts y sus resultados completos están en \texttt{pruebas/accesibilidad/} (PA-01 y PA-02 de la ERS; escenario E4 de RF-09).
+
+\begin{longtable}{|L{0.28\textwidth}|L{0.48\textwidth}|L{0.15\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Prueba} & \textbf{Alcance} & \textbf{Resultado} \\ \hline \endhead
+    axe-core 4.10 (WCAG 2.0, 2.1 y 2.2, niveles A y AA) & 12 pantallas y estados: inicio, catálogo, búsqueda, sin resultados, detalle, vista de tabla, inicio de sesión, registro con errores, página no encontrada, colección con sesión y catálogo en móvil & 0 violaciones \\ \hline
+    Teclado y foco & Enlace de salto, foco visible, menú móvil, panel de filtros, diálogo modal (foco inicial, recorrido, Escape, reapertura, confirmación y destino del foco) & 18 de 18 \\ \hline
+    Reflujo (WCAG 1.4.10) & 8 pantallas en 8 anchos, de 320 a 1280 px (320 px equivale a zoom al 400 \%; 640 px, al 200 \%) & 64 de 64 sin desplazamiento horizontal \\ \hline
+    Contraste (WCAG 1.4.3 y 1.4.11) & 29 pares de colores del sistema de diseño, incluidos estados deshabilitados, chips de tipo y gráfica & 29 de 29; mínimo 4,83:1 en texto \\ \hline
+    Fallos de la API (E4) & Con la API detenida, inicio, catálogo, detalle e inicio de sesión muestran «No pudimos conectar con el servidor»; al volver la API, Reintentar recupera la página & Correcto \\ \hline
+\end{longtable}
+
+\textbf{Problemas encontrados y corregidos.}
+\begin{longtable}{|L{0.3\textwidth}|L{0.3\textwidth}|L{0.32\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Problema} & \textbf{Antes} & \textbf{Ahora} \\ \hline \endhead
+    Menú móvil & No se cerraba con Escape. & Escape lo cierra y el foco vuelve al botón del menú. \\ \hline
+    Panel de filtros (móvil) & El foco no entraba al panel; Escape no lo cerraba. & El foco pasa a «Cerrar filtros»; Escape lo cierra y el foco vuelve a «Filtros». \\ \hline
+    Diálogo de confirmación & Foco inicial en la acción destructiva; tras quitar un elemento el foco se perdía. & Foco inicial en «Cancelar»; tras quitar, el foco va al título de la colección. \\ \hline
+    Detalle con la API caída & Decía «No encontramos esa carta». & Distingue la carta inexistente del fallo del servidor y ofrece Reintentar. \\ \hline
+    Inicio con la API caída & Aviso sin anuncio ni forma de reintentar. & Aviso anunciado (\texttt{role=alert}) con Reintentar. \\ \hline
+    API que no responde & El navegador esperaba indefinidamente. & Tiempo máximo de 15 s y mensaje de servidor no disponible. \\ \hline
+    Estados deshabilitados & Transparencia: texto casi ilegible. & Colores propios: 6,1:1 (botones) y 4,8:1 (botón «$-$»). \\ \hline
+    Texto pequeño & Tres textos de 12 px. & 13 px. \\ \hline
+\end{longtable}
+
+\textbf{Lector de pantalla.} Las pruebas automáticas verifican lo que un lector de pantalla necesita (roles, nombres accesibles, encabezados, regiones \texttt{aria-live}, tabla equivalente a la gráfica, anuncios de error con \texttt{role=alert}), pero no sustituyen escucharlo. La revisión manual con NVDA u Orca queda registrada como pendiente para la Etapa 3.
+
+% ==================================================
+\section{Pendientes}
+% ==================================================
+\begin{itemize}
+    \item Revisión manual con lector de pantalla (NVDA u Orca) de los flujos completos.
+    \item Pruebas de rendimiento PR-01 a PR-05 (RNF-01 a RNF-04 y RNF-07).
+    \item Despliegue en la nube: base en Neon con los secretos en GitHub Actions y proveedor de alojamiento (ADR-007).
+\end{itemize}
+
+\appendix
+\section{Commits de la Etapa 2}
+\label{ap:commits}
+Todos los commits (sin merges) desde el inicio de la Etapa 2 hasta la versión entregada, en orden cronológico.
+\input{datos_commits.tex}
+
+\end{document}
