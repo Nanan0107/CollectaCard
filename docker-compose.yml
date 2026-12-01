@@ -1,5 +1,5 @@
 # CollectaCard completo con un solo comando:  docker compose up --build
-# Abre http://localhost:8080  ·  cuenta demo: demo@collectacard.test / demo1234
+# Abre http://localhost:8080 (o el puerto de PUERTO_WEB)  ·  cuenta demo: demo@collectacard.test / demo1234
 #
 # - db:  PostgreSQL 16 (en producción, Neon; ADR-003).
 # - api: aplica migraciones, carga los datos semilla si la base está vacía, crea la cuenta demo y sirve la API.
@@ -42,7 +42,7 @@ services:
   web:
     build: ./prototipo/web
     ports:
-      - "8080:80"
+      - "${PUERTO_WEB:-8080}:80"   # otro puerto: PUERTO_WEB=8090 docker compose up --build
     depends_on:
       api:
         condition: service_healthy
