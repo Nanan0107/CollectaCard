@@ -144,6 +144,7 @@ Todos los documentos están en la **versión 3.0** (portada, control de versione
 | Registro de cambios Etapa 3 (prototipo v2.0 → versión final v3.0) | `docu/registro_cambios_v3/main.pdf` |
 | Informe de evidencias 3.0 (pruebas, agente, ETL, base de datos, repositorio) | `docu/evidencias/main.pdf` |
 | Informe técnico del producto | [informe.md](informe.md) |
+| Guía para probar la aplicación como usuario | [guide.md](guide.md) |
 | Preparación de la defensa técnica | [defensa.md](defensa.md) |
 | Diseño en Figma | Archivo «CollectaCard – Mockup», pantallas v1.2 |
 
