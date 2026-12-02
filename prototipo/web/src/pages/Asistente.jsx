@@ -125,37 +125,39 @@ export default function Asistente() {
           </div>
         )}
 
-        {/* role="log": el lector de pantalla anuncia solo los mensajes nuevos (PA-01). */}
-        <ol className="asistente__mensajes" role="log" aria-live="polite" aria-relevant="additions">
-          {turnos.map((t, i) => (
-            <li key={i} className={`mensaje mensaje--${t.rol === 'user' ? 'usuario' : 'asistente'}`}>
-              <p className="mensaje__autor">{t.rol === 'user' ? 'Tú' : 'Asistente'}</p>
-              {/* Texto plano: nunca se interpreta HTML que venga del modelo. */}
-              <p className="mensaje__texto">{t.texto}</p>
-              {t.acciones?.map((a) => {
-                const hecha = agregadas[`${a.cartaId}~${a.variante}`];
-                return (
-                  <div key={`${a.cartaId}~${a.variante}`} className="mensaje__accion">
-                    <p>
-                      Propuesta: agregar {a.cantidad} × {a.nombre} ({a.nombreVariante}) a tu colección.
-                    </p>
-                    <Boton type="button" onClick={() => confirmarAgregar(a)} disabled={hecha}>
-                      {hecha ? 'Agregada' : 'Confirmar y agregar'}
-                    </Boton>
+        {/* role="log" en un contenedor (no en la lista, que perdería su semántica): se anuncian solo los mensajes nuevos (PA-01). */}
+        <div role="log" aria-live="polite" aria-relevant="additions">
+          <ol className="asistente__mensajes">
+            {turnos.map((t, i) => (
+              <li key={i} className={`mensaje mensaje--${t.rol === 'user' ? 'usuario' : 'asistente'}`}>
+                <p className="mensaje__autor">{t.rol === 'user' ? 'Tú' : 'Asistente'}</p>
+                {/* Texto plano: nunca se interpreta HTML que venga del modelo. */}
+                <p className="mensaje__texto">{t.texto}</p>
+                {t.acciones?.map((a) => {
+                  const hecha = agregadas[`${a.cartaId}~${a.variante}`];
+                  return (
+                    <div key={`${a.cartaId}~${a.variante}`} className="mensaje__accion">
+                      <p>
+                        Propuesta: agregar {a.cantidad} × {a.nombre} ({a.nombreVariante}) a tu colección.
+                      </p>
+                      <Boton type="button" onClick={() => confirmarAgregar(a)} disabled={hecha}>
+                        {hecha ? 'Agregada' : 'Confirmar y agregar'}
+                      </Boton>
+                    </div>
+                  );
+                })}
+                {t.cartas?.length > 0 && (
+                  <div className="cuadricula mensaje__cartas">
+                    {t.cartas.map((c) => (
+                      <TarjetaCarta key={c.id} carta={c} />
+                    ))}
                   </div>
-                );
-              })}
-              {t.cartas?.length > 0 && (
-                <div className="cuadricula mensaje__cartas">
-                  {t.cartas.map((c) => (
-                    <TarjetaCarta key={c.id} carta={c} />
-                  ))}
-                </div>
-              )}
-              {t.leyenda && <p className="mensaje__leyenda">{t.leyenda}</p>}
-            </li>
-          ))}
-        </ol>
+                )}
+                {t.leyenda && <p className="mensaje__leyenda">{t.leyenda}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
         {enviando && (
           <p className="asistente__pensando" role="status">
             El asistente está consultando los datos…
@@ -192,7 +194,10 @@ export default function Asistente() {
           rows={2}
           maxLength={LARGO_MAX_MENSAJE}
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            setTexto(e.target.value);
+            if (error?.validacion) setError(null); // el aviso de validación se retira al corregir
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();

@@ -1,0 +1,22 @@
+﻿[OK] Un único h1 «Asistente»
+[OK] Registro de mensajes con role=log y aria-live=polite
+[OK] Campo con etiqueta visible asociada — Tu pregunta
+[OK] Campo con ayuda asociada (aria-describedby)
+[OK] El campo se alcanza con Tab — 3 pulsaciones
+[OK] Enviar vacío muestra role=alert
+[OK] El campo queda marcado aria-invalid y conserva el foco
+[OK] Mayús+Enter agrega una línea sin enviar
+[OK] Al escribir desaparece el aviso de validación
+[OK] Mientras espera anuncia «consultando» (role=status)
+[OK] La respuesta se agrega al registro (pregunta y respuesta)
+[OK] El foco vuelve al campo tras responder
+[OK] La respuesta incluye la leyenda informativa
+[OK] Las cartas mostradas son enlaces con texto — 1 enlaces
+[OK] El agente propone la acción con un botón con nombre accesible
+[OK] La conversación y la propuesta se restauran desde sessionStorage
+[OK] El botón de confirmar se alcanza con Mayús+Tab
+[OK] Confirmar anuncia el resultado (role=status) — Pikachu (Normal) se agregó a tu colección.
+[OK] El botón queda deshabilitado como «Agregada»
+[OK] «Nueva conversación» vacía el registro y lleva el foco al campo
+
+20/20 verificaciones correctas

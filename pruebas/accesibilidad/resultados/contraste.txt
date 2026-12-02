@@ -1,4 +1,4 @@
-OK  17.81:1 (mín. 4.5:1)  Texto principal sobre fondo cálido  [#111111 / #fbf8f2]
+﻿OK  17.81:1 (mín. 4.5:1)  Texto principal sobre fondo cálido  [#111111 / #fbf8f2]
 OK   7.13:1 (mín. 4.5:1)  Texto secundario sobre fondo cálido  [#4b5563 / #fbf8f2]
 OK   7.56:1 (mín. 4.5:1)  Texto secundario sobre blanco (tarjetas)  [#4b5563 / #ffffff]
 OK   6.51:1 (mín. 4.5:1)  Texto secundario sobre crema (banners)  [#4b5563 / #faeec3]

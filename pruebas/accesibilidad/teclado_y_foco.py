@@ -1,5 +1,5 @@
 """Pruebas de teclado y gestión del foco (PA-01): enlace de salto, menú móvil, panel de filtros y diálogo."""
-import sys, time
+import os, sys, time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -9,7 +9,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 BASE = sys.argv[1]
 op = Options(); op.add_argument("-headless")
-d = webdriver.Firefox(options=op); w = WebDriverWait(d, 20)
+d = (webdriver.Remote(os.environ["SELENIUM_REMOTO"], options=op) if os.environ.get("SELENIUM_REMOTO") else webdriver.Firefox(options=op)); w = WebDriverWait(d, 20)
 res = []
 def activo():
     return d.execute_script("""const e = document.activeElement; if (!e) return 'ninguno';

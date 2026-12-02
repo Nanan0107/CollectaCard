@@ -1,9 +1,10 @@
-  320px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-  375px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-  480px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-  640px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-  768px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-  900px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
- 1024px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
- 1280px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok     
-64 combinaciones, 0 con desplazamiento horizontal
+﻿  320px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+  375px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+  480px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+  640px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+  768px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+  900px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+ 1024px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+ 1280px  /         :ok       /catalogo :ok       /catalogo :ok       /carta/bas:ok       /carta/bas:ok       /login    :ok       /registro :ok       /coleccion:ok       /asistente:ok     
+
+72 combinaciones, 0 con desplazamiento horizontal

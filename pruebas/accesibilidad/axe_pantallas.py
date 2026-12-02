@@ -1,5 +1,5 @@
 """Auditoría axe-core (WCAG 2.0/2.1/2.2 A y AA) de las pantallas de CollectaCard en Firefox headless."""
-import json, sys, time
+import os, json, sys, time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.options import Options
@@ -8,7 +8,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 BASE, AXE, SALIDA = sys.argv[1], sys.argv[2], sys.argv[3]
 axe_js = open(AXE, encoding="utf-8").read()
 op = Options(); op.add_argument("-headless")
-d = webdriver.Firefox(options=op); d.set_window_size(1366, 900)
+d = (webdriver.Remote(os.environ["SELENIUM_REMOTO"], options=op) if os.environ.get("SELENIUM_REMOTO") else webdriver.Firefox(options=op)); d.set_window_size(1366, 900)
 w = WebDriverWait(d, 20)
 
 def esperar_estable():
@@ -51,8 +51,14 @@ try:
     d.find_element(By.CSS_SELECTOR, ".tarjeta-formulario button[type=submit]").click()
     w.until(lambda x: "/login" not in x.current_url)
     d.get(BASE + "/coleccion"); esperar_estable(); auditar("coleccion")
-    # Vista móvil del catálogo
+    # Asistente (RF-18): vacío y con una respuesta real (tarjetas de cartas y leyenda); usa una consulta a Gemini.
+    d.get(BASE + "/asistente"); esperar_estable(); auditar("asistente_vacio")
+    d.find_elements(By.CSS_SELECTOR, ".asistente__sugerencia")[1].click()  # tendencia de Charizard: muestra tarjeta
+    WebDriverWait(d, 60).until(lambda x: x.find_elements(By.CSS_SELECTOR, ".mensaje--asistente, .asistente__error"))
+    esperar_estable(); auditar("asistente_conversacion")
+    # Vista móvil del catálogo y del asistente
     d.set_window_size(390, 844); d.get(BASE + "/catalogo?q=charizard"); esperar_estable(); auditar("movil_catalogo")
+    d.get(BASE + "/asistente"); esperar_estable(); auditar("movil_asistente")
 finally:
     json.dump(resultados, open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     d.quit()

@@ -1,4 +1,4 @@
-OK    Primer Tab enfoca «Saltar al contenido» -> a.saltar «Saltar al contenido»
+﻿OK    Primer Tab enfoca «Saltar al contenido» -> a.saltar «Saltar al contenido»
 OK    Enter en el salto lleva el foco a <main> -> main#contenido «¿Cuánto vale tu carta Pokémon?Consulta e»
 OK    El control enfocado tiene indicador visible -> none | 3px | rgb(255, 255, 255) 0px 0px 0px 2px, rgb(30, 85, 187) 0px 0px 0px 5px
 OK    Enter en el botón abre el menú móvil -> aria-expanded=true
@@ -11,9 +11,10 @@ OK    Al abrir el diálogo, el foco está dentro -> button.boton «Cancelar»
 OK    El foco inicial está en la opción no destructiva (Cancelar) -> button.boton «Cancelar»
 OK    Tab y Mayús+Tab recorren los botones del diálogo -> button.boton «Quitar» / button.boton «Cancelar»
 OK    El diálogo es modal (el navegador deja inerte el resto de la página) -> :modal
-OK    Escape cierra el diálogo y el foco vuelve a «Quitar» -> button.enlace «Quitar Charizard ex»
+OK    Escape cierra el diálogo y el foco vuelve a «Quitar» -> button.enlace «Quitar Charizard»
 OK    Enter vuelve a abrir el diálogo tras cerrarlo con Escape -> button.boton «Cancelar»
 OK    Tab desde «Cancelar» llega al botón de confirmar -> button.boton «Quitar»
-OK    Confirmar con el teclado quita el elemento -> 5 -> 4 elementos
+OK    Confirmar con el teclado quita el elemento -> 6 -> 5 elementos
 OK    Tras confirmar, el foco queda en un lugar útil (no en <body>) -> h1#titulo-coleccion «Mi colección»
+
 18 comprobaciones, 0 fallas
