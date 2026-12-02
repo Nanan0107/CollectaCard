@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{csquotes}
+
+\geometry{left=2cm,right=2cm,top=2.3cm,bottom=2.3cm}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue,
+    pdftitle={Registro de cambios v2.0 -> v3.0 - CollectaCard}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{CollectaCard -- Registro de cambios v2.0 $\rightarrow$ v3.0}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\definecolor{cab}{HTML}{EAF1FB}
+
+\newenvironment{cambios}{%
+\small
+\begin{longtable}{|L{0.15\textwidth}|L{0.25\textwidth}|L{0.35\textwidth}|L{0.15\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Elemento} & \textbf{Prototipo (v2.0)} & \textbf{Versión final (v3.0)} & \textbf{Motivo} \\
+    \hline
+    \endhead
+}{\end{longtable}\normalsize}
+\newcommand{\cambio}[4]{#1 & #2 & #3 & #4 \\ \hline}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.45\textwidth]{logoTec.jpg}\\[0.6cm]
+    {\large \textbf{INSTITUTO TECNOLÓGICO DE COSTA RICA}}\\[0.2cm]
+    {\large Ingeniería en Computación -- Diseño de Software}\\[2.5cm]
+    {\huge \textbf{CollectaCard}}\\[0.5cm]
+    {\LARGE \textbf{Registro de cambios arquitectónicos}}\\[0.3cm]
+    {\Large Etapa 3: del prototipo (v2.0) a la versión final (v3.0)}\\[2.5cm]
+    Fabián Agüero Monge\\[0.2cm]
+    Jafeth Pérez Mora\\[0.2cm]
+    Kevin Méndez Herrera\\
+    \vfill
+    {\large Centro Académico de Alajuela}\\[0.3cm]
+    {\large 2 de diciembre de 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================================================
+\section{Propósito}
+% ==================================================
+Este documento registra los cambios entre el prototipo funcional entregado en la Etapa 2 (versión 2.0) y el producto final de la Etapa 3 (versión 3.0). Siguiendo el enfoque \emph{Spec-Driven Development}, cada cambio del código se reflejó en la especificación: aquí se indica qué había, qué hay ahora y por qué cambió. El historial anterior está en los registros v1.0 $\rightarrow$ v1.1 (\texttt{docu/registro\_cambios}) y v1.1 $\rightarrow$ v2.0 (\texttt{docu/registro\_cambios\_v1.2}).
+
+\textbf{Artefactos y versiones.}
+\begin{longtable}{|L{0.38\textwidth}|L{0.12\textwidth}|L{0.42\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Artefacto} & \textbf{Versión} & \textbf{Ubicación en el repositorio} \\ \hline
+    Documento de visión & 2.0 $\rightarrow$ 3.0 & \texttt{docu/docu\_vision/main.tex} \\ \hline
+    ERS & 2.0 $\rightarrow$ 3.0 & \texttt{docu/ers/main.tex} \\ \hline
+    Historias de usuario y casos de uso & 2.0 $\rightarrow$ 3.0 & \texttt{docu/historias\_casos/main.tex} \\ \hline
+    DAS & 2.0 $\rightarrow$ 3.0 & \texttt{docu/DAS/main.tex} \\ \hline
+    Informe de evidencias & 2.0 $\rightarrow$ 3.0 & \texttt{docu/evidencias/main.tex} \\ \hline
+    Registro de cambios & nuevo (3.0) & \texttt{docu/registro\_cambios\_v3/main.tex} \\ \hline
+    Código del Asistente & nuevo (3.0) & \texttt{backend/app/agente/asistente.py}, \texttt{backend/app/servicios/agente.py}, \texttt{backend/app/controladores/agente.py}, \texttt{prototipo/web/src/pages/Asistente.jsx} \\ \hline
+    Evaluación del agente & nuevo (3.0) & \texttt{pruebas/agente/} \\ \hline
+    Defensa e informe técnico & nuevo (3.0) & \texttt{defensa.md}, \texttt{informe.md} \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Cambio principal: agente de inteligencia artificial}
+% ==================================================
+La Etapa 3 exige un agente de IA diseñado e integrado en la arquitectura. En la versión 2.0 el único ``agente'' era el Analista de Tendencias, un componente determinista (estadística sobre el historial, sin IA). En la versión 3.0 se agrega el \textbf{Asistente CollectaCard} (AGT-IA): un modelo de lenguaje (Google Gemini) que entiende la pregunta y \emph{decide} qué herramientas usar, mientras que las cifras siguen saliendo de los servicios ya probados, entre ellos el Analista.
+
+\begin{cambios}
+\cambio{Agente}{Analista de Tendencias determinista; la persona navega pantallas para obtener cada dato.}{Se mantiene el Analista y se agrega el Asistente (orquestador con LLM y 5 herramientas: \texttt{buscar\_cartas}, \texttt{detalle\_carta}, \texttt{tendencia\_precio}, \texttt{resumen\_coleccion}, \texttt{proponer\_agregar}).}{Requisito de la Etapa 3; DAS §\,Asistente y ADR-007.}
+\cambio{Proveedor de IA}{Ninguno.}{Google Gemini, nivel gratuito, SDK \texttt{google-genai}, modelo \texttt{gemini-3.5-flash-lite} configurable con \texttt{GEMINI\_MODELO}.}{Costo cero y llamadas a funciones; mediciones en ADR-007.}
+\cambio{API REST}{Rutas de catálogo, precios, autenticación y colección.}{Nueva ruta \texttt{POST /api/agente/chat} (sesión + CSRF) con \texttt{ChatSchema}; nuevos códigos de error \texttt{AGENTE\_NO\_CONFIGURADO} (503), \texttt{AGENTE\_NO\_DISPONIBLE} (503) y \texttt{AGENTE\_OCUPADO} (429 con \texttt{Retry-After}).}{RF-18, RNF-21.}
+\cambio{Escritura de datos}{Solo la persona modifica su colección.}{Igual: el Asistente no escribe; \texttt{proponer\_agregar} devuelve una acción que la persona confirma con el endpoint existente.}{Humano en el bucle; seguridad (RNF-19, RNF-20).}
+\cambio{Estado del servidor}{Sin estado de conversación (no existía).}{El historial lo guarda el navegador en \texttt{sessionStorage} (máximo 10 turnos); no hay tablas ni migraciones nuevas.}{Simplicidad y privacidad (RNF-22).}
+\cambio{Frontend}{Inicio, catálogo, detalle, sesión, registro y colección.}{Nueva página \texttt{/asistente} (protegida), enlace en el encabezado, botón ``Preguntar al asistente por esta carta'' en el detalle; el cliente \texttt{api()} acepta un tiempo de espera por solicitud (45 s para el chat).}{RF-18; accesibilidad (RNF-18).}
+\cambio{Configuración}{\texttt{DATABASE\_URL} y variables del ETL.}{\texttt{GEMINI\_API\_KEY} y \texttt{GEMINI\_MODELO} en \texttt{.env} (plantillas \texttt{.env.example}); Docker Compose las pasa a la API. Sin clave, todo funciona menos el Asistente.}{Secretos fuera del repositorio.}
+\cambio{Servidor de aplicaciones}{gunicorn con el tiempo de espera por defecto (30 s).}{\texttt{-{}-timeout 60}, para que una respuesta lenta del modelo (hasta 25 s) no reinicie el proceso.}{Medición en la integración.}
+\end{cambios}
+
+% ==================================================
+\section{Cambios en la especificación}
+% ==================================================
+\begin{cambios}
+\cambio{Visión}{Siete funcionalidades; sin servicios de IA.}{Octava funcionalidad (Asistente), frontera de acceso (requiere cuenta) y restricciones del nivel gratuito y de privacidad.}{Alcance de la Etapa 3.}
+\cambio{ERS}{RF-01 a RF-17 y RNF-01 a RNF-19.}{Nuevo RF-18 (consultar al Asistente) y RNF-20 (respuestas basadas en datos y controladas), RNF-21 (degradación y límites) y RNF-22 (privacidad); matriz de trazabilidad con PU-19, PI-10, PF-AG y PA-03.}{Requisitos medibles del agente.}
+\cambio{Historias y casos de uso}{HU-01 a HU-16 y CU-01 a CU-08.}{Nuevas HU-17 y CU-09 con flujos alternativos (entrada inválida, carta inexistente, fuera de dominio, cuota, servicio caído, no confirmar).}{Trazabilidad del RF-18.}
+\cambio{DAS}{C4 sin servicios de IA; ADR-001 a ADR-006.}{Gemini como sistema externo en C4 1 a 3; componente AGT-IA; sección del Asistente con herramientas, diagrama de secuencia, controles, limitaciones y validación; ADR-007 (Gemini con llamadas a funciones); el alojamiento pasa a ADR-008; seguridad del Asistente.}{Diseño del agente documentado.}
+\cambio{Referencias cruzadas}{La ERS, el DAS y los casos de uso todavía citaban la Visión o la ERS ``v1.1''.}{Todas las referencias apuntan a la versión 3.0.}{Observación pendiente de la revisión de la Etapa 2.}
+\cambio{Diagrama de casos de uso}{Actor ``API de Pokémon TCG'' en CU-08.}{Actor TCGdex (fuente desde la versión 1.2) y Google Gemini en CU-09.}{Inconsistencia detectada al actualizar.}
+\end{cambios}
+
+% ==================================================
+\section{Cambios de calidad y de operación}
+% ==================================================
+\begin{cambios}
+\cambio{Pruebas del backend}{169 pruebas.}{195 pruebas (23 nuevas del Asistente con un modelo falso: bucle, controles, endpoint y aislamiento de colecciones).}{RNF-20, RNF-21.}
+\cambio{Evaluación del agente}{No existía.}{\texttt{pruebas/agente/evaluar.py}: 12 casos contra el modelo real con verificación automática; 12/12 en un clon limpio.}{Validar el comportamiento real del LLM.}
+\cambio{Accesibilidad}{axe en 12 pantallas, reflujo 64/64, teclado 18/18.}{axe en 15 pantallas (0 violaciones), reflujo 72/72, teclado 18/18, teclado del Asistente 20/20, contraste 29/29; las pruebas pueden usar un Firefox en Docker (\texttt{SELENIUM\_REMOTO}); protocolo NVDA escrito.}{RNF-18; observación de la Etapa 2.}
+\cambio{Fin de línea de los scripts}{Un clon en Windows convertía \texttt{iniciar\_api.sh} a CRLF y la API no arrancaba.}{\texttt{.gitattributes} fuerza LF en \texttt{*.sh}.}{Defecto encontrado en la validación desde cero.}
+\cambio{Prueba de fallos de la API}{Esperaba 3 s el mensaje de error.}{Espera hasta 20 s (nginx tarda unos 4 s en devolver 502 con la API detenida).}{Prueba inestable.}
+\end{cambios}
+
+% ==================================================
+\section{Decisiones descartadas}
+% ==================================================
+\begin{longtable}{|L{0.28\textwidth}|L{0.64\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Alternativa} & \textbf{Por qué se descartó} \\ \hline \endhead
+    API de IA de pago (OpenAI, Anthropic) & Presupuesto nulo (restricción de la Visión). \\ \hline
+    Modelo local (Ollama) & Varios GB de descarga y memoria; lento sin GPU en los equipos de la demostración. \\ \hline
+    RAG con embeddings & Los datos ya son estructurados y los servicios hacen búsquedas exactas; un índice vectorial agregaría mantenimiento sin mejorar las cifras. \\ \hline
+    LangChain u otro marco de agentes & Dependencias extra y menos control; el bucle propio tiene unas 40 líneas y está probado. \\ \hline
+    Permitir que el agente escriba en la colección & Un error del modelo o una inyección de instrucciones modificaría datos; se eligió proponer y confirmar. \\ \hline
+    Guardar las conversaciones en la base & Datos personales adicionales y una migración sin beneficio para el alcance; el historial vive en el navegador. \\ \hline
+    \texttt{gemini-2.5-flash} y \texttt{gemini-3.5-flash} & El primero ya no se ofrece a claves nuevas; el segundo respondió 429, 503 y 504 en el nivel gratuito (01/12/2026). \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Pendientes}
+% ==================================================
+\begin{longtable}{|L{0.28\textwidth}|L{0.64\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Pendiente} & \textbf{Detalle} \\ \hline \endhead
+    Lector de pantalla & Ejecutar el protocolo NVDA de \texttt{pruebas/accesibilidad/README.md} (manual). \\ \hline
+    Rendimiento & PR-01 a PR-05 (RNF-01 a RNF-04 y RNF-07) siguen especificadas, sin ejecutar. \\ \hline
+    Despliegue en la nube & Neon y proveedor de alojamiento (ADR-008); la entrega se demuestra con Docker Compose. \\ \hline
+    Límite por usuario del Asistente & En memoria por proceso (hasta 3 veces el valor con 3 procesos); moverlo a la base o a Redis si se escala. \\ \hline
+    Cuota del nivel gratuito & Suficiente para demostración y uso académico, no para producción; un plan de pago solo requiere otra clave. \\ \hline
+\end{longtable}
+
+% ==================================================
+\section{Registro de uso de inteligencia artificial}
+% ==================================================
+{\small
+\begin{longtable}{|L{0.13\textwidth}|L{0.16\textwidth}|L{0.26\textwidth}|L{0.33\textwidth}|}
+    \hline
+    \rowcolor{cab}\textbf{Herramienta} & \textbf{Propósito} & \textbf{Prompt o especificación} & \textbf{Resultado, modificaciones y validación} \\ \hline
+    \endhead
+    Claude Code (modelo Claude Opus 5.5), 1 y 2/12/2026 & Integrar un agente de IA con Gemini y cerrar la Etapa 3 & Actuar como arquitecto de software senior: analizar el repositorio y el enunciado de la Etapa 3, confirmar las correcciones de la Etapa 2, validar la viabilidad del nivel gratuito de Gemini y proponer un plan; no programar antes de la aprobación. El equipo eligió: clave propia, documentos LaTeX compilados en Docker y que el agente \emph{proponga} cambios que la persona confirma. & Tras aprobar el plan: implementó el Asistente (backend, frontend, pruebas y evaluación), midió modelos y eligió Flash-Lite, repitió las pruebas de accesibilidad, validó desde un clon limpio, actualizó los documentos a la versión 3.0 y redactó \texttt{defensa.md} e \texttt{informe.md}. Validación hecha: 195 pruebas, evaluación 12/12, axe sin violaciones, compilación de los documentos. \textbf{Validación pendiente del equipo}: revisar el código y los documentos, ejecutar el protocolo NVDA y grabar el video de respaldo. \\ \hline
+\end{longtable}
+}
+
+\end{document}

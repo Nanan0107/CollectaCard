@@ -96,9 +96,9 @@
     \vspace{3.5cm}
 
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
-    \fontsize{14.5}{20}\selectfont \textbf{Etapas 1 y 2 del proyecto}}\\[0.4cm]
+    \fontsize{14.5}{20}\selectfont \textbf{Etapas 1 a 3 del proyecto}}\\[0.4cm]
     \fontsize{14}{17}\selectfont \textbf{Historias de usuario y casos de uso}\\[0.3cm]
-    \fontsize{12}{15}\selectfont Versión 2.0
+    \fontsize{12}{15}\selectfont Versión 3.0
 
     \vspace{4.0cm}
 
@@ -110,7 +110,7 @@
     \vfill
     {\fontsize{12}{16}\selectfont
     Centro Académico de Alajuela\\[0.3cm]
-    1 de diciembre de 2026}
+    2 de diciembre de 2026}
     \vspace*{0.2cm}
 \end{center}
 \newpage
@@ -128,6 +128,8 @@
     \hline
     2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: portada y control de versiones coherentes (la portada indicaba 1.0); el documento pasa a la versión 2.0 común a todo el proyecto. Las historias y los casos de uso no cambian. & Equipo \\
     \hline
+    3.0 & 02/12/2026 & Etapa 3: nueva historia HU-17 y nuevo caso de uso CU-09 (consultar al Asistente de IA, RF-18); actor secundario Google Gemini en el diagrama. Correcciones: el diagrama todavía mostraba la ``API de Pokémon TCG'' como actor de CU-08 (es TCGdex desde la versión 1.2) y la introducción citaba la ERS ``v1.1''. & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -137,7 +139,7 @@
 % ==================================================
 \section{Introducción}
 % ==================================================
-Este documento reúne las historias de usuario y los casos de uso de \textit{CollectaCard}. Las historias expresan qué necesita cada perfil de usuario y por qué \parencite{cohn_userstories}; los casos de uso describen la interacción completa entre los actores y el sistema, incluidas las alternativas y los errores \parencite{cockburn_usecases}. Ambos se relacionan con los requisitos de la \emph{ERS v1.1} mediante la matriz de trazabilidad de la sección~\ref{sec:trazabilidad}.
+Este documento reúne las historias de usuario y los casos de uso de \textit{CollectaCard}. Las historias expresan qué necesita cada perfil de usuario y por qué \parencite{cohn_userstories}; los casos de uso describen la interacción completa entre los actores y el sistema, incluidas las alternativas y los errores \parencite{cockburn_usecases}. Ambos se relacionan con los requisitos de la \emph{ERS v3.0} mediante la matriz de trazabilidad de la sección~\ref{sec:trazabilidad}.
 
 \textbf{Perfiles y actores.} Los perfiles \emph{jugador}, \emph{coleccionista} y \emph{revendedor} del Documento de visión son perfiles de uso, no roles con permisos. Para los casos de uso se usan los actores según su acceso:
 \begin{itemize}
@@ -250,6 +252,14 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
   \item Dado que presiono ``Quitar'' y confirmo en la misma página, entonces el elemento desaparece y las demás cartas no cambian.
 \end{itemize}}
 
+\historia{HU-17}{Preguntar al asistente}{coleccionista}{preguntar en lenguaje natural por una carta, su tendencia o el valor de mi colección}{obtener la respuesta con datos confiables sin recorrer varias pantallas}{Could}{RF-18}{%
+\begin{itemize}[leftmargin=*,nosep]
+  \item Dado que pregunto ``¿cómo ha variado el Charizard de Base Set en 30 días?'', entonces recibo la variación, la fuente y la fecha, y una tarjeta enlazada a la carta.
+  \item Dado que pido ``agrega 2 Charizard holofoil a mi colección'', entonces veo una propuesta con un botón y la colección solo cambia si confirmo.
+  \item Dado que pregunto algo ajeno a Pokémon TCG o pido un consejo de inversión, entonces el asistente explica amablemente que no puede ayudar con eso.
+  \item Dado que el servicio de IA no está disponible, entonces veo un mensaje con ``Reintentar'' y el resto de la aplicación funciona.
+\end{itemize}}
+
 % ==================================================
 \section{Casos de uso}
 % ==================================================
@@ -275,24 +285,27 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
     \node[uc] (cu6) at (0,-2.15) {CU-06\\Cerrar sesión};
     \node[uc] (cu7) at (0,-3.9) {CU-07\\Gestionar colección};
     \node[uc] (cu8) at (0,-5.65) {CU-08\\Actualizar precios};
+    \node[uc] (cu9) at (0,-7.4) {CU-09\\Consultar al Asistente de IA};
 
     % Frontera del sistema
-    \node[draw, thick, rounded corners, inner sep=10pt, fit=(cu1)(cu8), label={[font=\bfseries]above:CollectaCard}] (sys) {};
+    \node[draw, thick, rounded corners, inner sep=10pt, fit=(cu1)(cu9), label={[font=\bfseries]above:CollectaCard}] (sys) {};
 
     % Actores
     \node[actor] (vis) at (-6.0, 3.0) {\Large\textopenbullet\\[-2pt]Visitante};
     \node[actor] (usr) at (-6.0,-3.0) {\Large\textopenbullet\\[-2pt]Usuario\\registrado};
     \node[actor] (pla) at ( 6.6,-6.6) {Planificador\\(temporizador)};
-    \node[actor, draw, thick, fill=gray!15, inner sep=4pt] (api) at (6.6,-3.4) {\guillemotleft sistema\guillemotright\\API de\\Pokémon TCG};
+    \node[actor, draw, thick, fill=gray!15, inner sep=4pt] (api) at (6.6,-3.4) {\guillemotleft sistema\guillemotright\\TCGdex};
+    \node[actor, draw, thick, fill=gray!15, inner sep=4pt] (gem) at (6.6,-8.6) {\guillemotleft sistema\guillemotright\\Google\\Gemini};
 
     % Asociaciones del visitante
     \foreach \c in {cu1,cu2,cu3,cu4,cu5} \draw[assoc] (vis) -- (\c.west);
     % Asociaciones del usuario registrado
-    \foreach \c in {cu6,cu7} \draw[assoc] (usr) -- (\c.west);
+    \foreach \c in {cu6,cu7,cu9} \draw[assoc] (usr) -- (\c.west);
     \draw[gen] (usr) -- node[left, font=\scriptsize]{hereda} (vis);
     % Sistemas externos
     \draw[assoc] (pla) -- (cu8.south east);
     \draw[assoc] (api) -- (cu8.east);
+    \draw[assoc] (gem) -- (cu9.east);
 
     % Relaciones entre casos de uso
     \draw[incl] (cu7.east) to[out=0,in=0,looseness=0.9] node[pos=0.5, right, font=\scriptsize]{\guillemotleft extend\guillemotright} (cu2.east);
@@ -480,6 +493,35 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
 \fila{Postcondiciones}{Catálogo y precios actualizados sin duplicados; el registro de ejecución indica el resultado. Si falla, los datos previos no se alteran.}
 \end{casouso}
 
+% ---------------------------------------------------------------- CU-09
+\begin{casouso}{CU-09: Consultar al Asistente de IA}
+\fila{Actor principal}{Usuario registrado}
+\fila{Actor secundario}{Google Gemini (modelo de lenguaje)}
+\fila{Requisitos}{RF-18; RNF-19, RNF-20, RNF-21, RNF-22}
+\fila{Historias}{HU-17}
+\fila{Precondiciones}{Sesión activa.}
+\fila{Flujo principal}{%
+\begin{enumerate}[leftmargin=*,nosep]
+  \item El actor abre ``Asistente'' (o ``Preguntar al asistente por esta carta'' desde el detalle, que propone la pregunta).
+  \item El actor escribe una pregunta y la envía.
+  \item El sistema valida el mensaje y muestra ``El asistente está consultando los datos\ldots''.
+  \item El sistema envía la pregunta y el historial al modelo junto con las herramientas disponibles.
+  \item El modelo pide una herramienta (por ejemplo, la tendencia de una carta); el sistema valida los argumentos, la ejecuta con los servicios de CollectaCard y le devuelve el resultado. Se repite hasta 3 veces.
+  \item El modelo redacta la respuesta; el sistema agrega las cartas consultadas, las acciones propuestas y la leyenda.
+  \item El sistema muestra la respuesta, las tarjetas enlazadas y, si las hay, las propuestas con su botón.
+  \item El actor presiona ``Confirmar y agregar'' en una propuesta; el sistema agrega la carta (CU-07) y lo anuncia.
+\end{enumerate}}
+\fila{Flujos alternativos}{%
+\textbf{2a. Mensaje vacío, de más de 500 caracteres o con \texttt{<>\{\}}}: mensaje junto al campo; no se consulta al modelo.\\
+\textbf{5a. Argumentos inválidos o carta inexistente}: el error vuelve al modelo, que lo explica o corrige la llamada; no se muestran cartas inventadas.\\
+\textbf{5b. Pregunta fuera de dominio, consejo de inversión o intento de cambiar las reglas}: el modelo responde sin herramientas explicando qué puede hacer.\\
+\textbf{3a. Más de 6 mensajes en un minuto o cuota del modelo agotada}: ``Intenta de nuevo en N s'' con Reintentar.\\
+\textbf{4a. Servicio de IA no configurado o no disponible}: ``El asistente no está disponible'' con Reintentar; el resto de la aplicación funciona.\\
+\textbf{8a. El actor no confirma}: la colección no cambia.\\
+\textbf{*a. Sesión expirada}: el sistema pide iniciar sesión.}
+\fila{Postcondiciones}{La conversación queda en el navegador (se pierde al cerrar la pestaña); el servidor no la guarda. Sin confirmación, ningún dato cambia.}
+\end{casouso}
+
 % ==================================================
 \section{Trazabilidad historias -- casos de uso -- requisitos}
 \label{sec:trazabilidad}
@@ -506,6 +548,7 @@ Este documento reúne las historias de usuario y los casos de uso de \textit{Col
     HU-15 & Ver el valor de mi colección & CU-07 & RF-16 \\ \hline
     HU-16 & Modificar mi colección & CU-07 & RF-17 \\ \hline
     --- & Necesidad del sistema & CU-08 & RF-08, RNF-16, RNF-17 \\ \hline
+    HU-17 & Preguntar al asistente & CU-09 & RF-18, RNF-20, RNF-21, RNF-22 \\ \hline
 \end{longtable}
 
 \printbibliography[title={Referencias}]
