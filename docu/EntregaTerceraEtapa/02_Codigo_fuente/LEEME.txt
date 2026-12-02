@@ -1,0 +1,1 @@
+Coloque aquí CollectaCard.bundle (ver ../LEEME.md). No se versiona: es una copia completa del repositorio.

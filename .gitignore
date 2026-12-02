@@ -23,3 +23,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+
+# Copia del repositorio para la entrega (se genera con git bundle; no se versiona)
+*.bundle
