@@ -20,12 +20,12 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\emergencystretch}{3em}
-\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, pdftitle={Informe de evidencias - CollectaCard}}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, pdftitle={Informe de evidencias 3.0 - CollectaCard}}
 
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{CollectaCard -- Informe de evidencias (versión 2.0)}
+\fancyhead[L]{CollectaCard -- Informe de evidencias (versión 3.0)}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 
@@ -41,14 +41,14 @@
     {\large Ingeniería en Computación -- Diseño de Software}\\[2.5cm]
     {\huge \textbf{CollectaCard}}\\[0.5cm]
     {\LARGE \textbf{Informe de evidencias}}\\[0.3cm]
-    {\Large Respuesta a la revisión de la Etapa 2}\\[0.2cm]
-    {\large Versión 2.0}\\[2.5cm]
+    {\Large Etapa 3: versión final con agente de IA}\\[0.2cm]
+    {\large Versión 3.0}\\[2.5cm]
     Fabián Agüero Monge\\[0.2cm]
     Jafeth Pérez Mora\\[0.2cm]
     Kevin Méndez Herrera\\
     \vfill
     {\large Centro Académico de Alajuela}\\[0.3cm]
-    {\large 1 de diciembre de 2026}
+    {\large 2 de diciembre de 2026}
 \end{titlepage}
 
 \tableofcontents
@@ -57,12 +57,14 @@
 % ==================================================
 \section{Propósito}
 % ==================================================
-La revisión de la Etapa 2 señaló que varios aspectos no se podían verificar desde el paquete entregado: la ejecución de la solución integrada, el repositorio y sus pull requests, la carga de datos, la ejecución del ETL y la accesibilidad del frontend. Este informe reúne esa evidencia; todos los datos de las tablas se generan con \texttt{docu/evidencias/generar\_datos.py} a partir del repositorio, de la base de datos del sistema en ejecución y de las pruebas, de modo que se pueden volver a obtener.
+\textbf{Versión 3.0 (02/12/2026).} Este informe se amplió para la Etapa 3: la sección~\ref{sec:asistente} reúne la evidencia del agente de IA (pruebas automáticas y evaluación contra el modelo real), la sección~\ref{sec:front} incluye la pantalla del Asistente en todas las pruebas de accesibilidad, y las tablas de repositorio, base de datos, ETL y pruebas se volvieron a generar el 02/12/2026 desde la rama \texttt{etapa3-agente}. Las evidencias en bruto están en \texttt{pruebas/evidencias\_etapa3/}, \texttt{pruebas/agente/resultados/} y \texttt{pruebas/accesibilidad/resultados/}.
+
+\textbf{Versión 2.0.} La revisión de la Etapa 2 señaló que varios aspectos no se podían verificar desde el paquete entregado: la ejecución de la solución integrada, el repositorio y sus pull requests, la carga de datos, la ejecución del ETL y la accesibilidad del frontend. Este informe reúne esa evidencia; todos los datos de las tablas se generan con \texttt{docu/evidencias/generar\_datos.py} a partir del repositorio, de la base de datos del sistema en ejecución y de las pruebas, de modo que se pueden volver a obtener.
 
 \begin{longtable}{|L{0.36\textwidth}|L{0.56\textwidth}|}
     \hline \rowcolor{cab}\textbf{Observación de la revisión} & \textbf{Respuesta y evidencia} \\ \hline \endhead
     Versiones de los PDF distintas de su portada (Visión, ERS) & Todos los documentos pasan a la versión 2.0, con portada, control de versiones y referencias cruzadas coherentes (Registro de cambios, sección 2.0). \\ \hline
-    No se pudo corroborar el repositorio, los PR ni la participación & Sección~\ref{sec:repo}: lista de PR con autor de cada commit, commits por integrante y, en el apéndice, todos los commits de la Etapa 2 con su mensaje. \\ \hline
+    No se pudo corroborar el repositorio, los PR ni la participación & Sección~\ref{sec:repo}: lista de PR con autor de cada commit, commits por integrante y, en el apéndice, todos los commits de las Etapas 2 y 3 con su mensaje. \\ \hline
     Falta evidencia de más de 50 datos y de una ejecución exitosa del ETL & Secciones~\ref{sec:bd} y~\ref{sec:etl}: conteo por tabla, muestra de datos y registro de las ejecuciones del ETL, incluida una ejecución exitosa en un entorno limpio el 01/12/2026. \\ \hline
     Pruebas del backend no ejecutadas por la revisión & Sección~\ref{sec:pruebas}: pruebas por archivo y resultado de la ejecución. \\ \hline
     Falta evidencia de teclado, lector de pantalla, contraste y fallos del frontend & Sección~\ref{sec:front}: auditoría automatizada con axe-core, pruebas de teclado y foco, reflujo en 8 anchos, contraste medido y estados de fallo de la API; se corrigieron los problemas encontrados. \\ \hline
@@ -87,6 +89,8 @@ Cuenta de demostración: \texttt{demo@collectacard.test} / \texttt{demo1234}. Si
 
 \textbf{Validación en un entorno limpio (01/12/2026).} Se clonó el repositorio en una carpeta nueva, sin entorno virtual, sin \texttt{node\_modules}, sin archivo \texttt{.env} y sin base de datos previa, y se ejecutó el comando anterior. Resultado: los cuatro servicios arrancaron; la API aplicó las migraciones, cargó 986 cartas y 143\,345 precios, y creó la cuenta demo; la portada, el catálogo, la búsqueda, el detalle, el inicio de sesión y la colección respondieron; el ETL terminó como \emph{exitosa} (ejecución 6 de la tabla de la sección~\ref{sec:etl}). Durante esta validación se encontraron y corrigieron dos problemas: el puerto 8080 podía estar ocupado (ahora es configurable) y nginx no arrancaba si la API estaba caída (ahora resuelve la API en cada solicitud).
 
+\textbf{Validación en un entorno limpio con el Asistente (01/12/2026, Etapa 3).} Se repitió la prueba con un clon nuevo de la rama \texttt{etapa3-agente} y un archivo \texttt{.env} con \texttt{GEMINI\_API\_KEY} (plantilla \texttt{.env.example}), en el puerto 8091: los cuatro servicios arrancaron en 61 s, el ETL terminó como \emph{exitosa} (986 cartas procesadas, 1\,557 precios nuevos, 0 fallidas, 0 respuestas 429; frescura del 100\,\%) y la evaluación del Asistente aprobó 12 de 12 casos (sección~\ref{sec:asistente}). Sin clave, el chat responde 503 \texttt{AGENTE\_NO\_CONFIGURADO} y el catálogo y la colección responden 200 (\texttt{pruebas/evidencias\_etapa3/sin\_clave.txt}). En esta validación se detectó y corrigió un defecto real: en clones hechos en Windows, Git convertía \texttt{iniciar\_api.sh} a CRLF y el contenedor de la API no arrancaba; ahora \texttt{.gitattributes} fuerza LF en los \texttt{*.sh}.
+
 La instalación manual para desarrollo sigue documentada en el \texttt{README.md}.
 
 % ==================================================
@@ -98,13 +102,13 @@ Repositorio: \url{https://github.com/Nanan0107/CollectaCard} (privado). Los dato
 \textbf{Pull requests fusionados en \texttt{main}.} La columna de commits indica quién escribió cada commit incluido en el PR.
 \input{datos_repositorio.tex}
 
-\textbf{Observaciones.} El trabajo de la Etapa 2 se integró mediante nueve pull requests. La distribución de commits es desigual: parte del trabajo de backend, ETL y documentación se concentró en la rama \texttt{etapa2-jafeth}; el frontend (Fabián) y la infraestructura de Neon y el ETL ampliado (Kevin) se integraron en commits más grandes. Las minutas de cada integrante (en la entrega) describen la asignación de tareas.
+\textbf{Observaciones.} El trabajo de la Etapa 2 se integró mediante nueve pull requests, y las correcciones de la revisión mediante el PR \#10. El trabajo de la Etapa 3 está en la rama \texttt{etapa3-agente} (commits del apéndice) y se integra con un PR adicional. La distribución de commits es desigual: parte del trabajo de backend, ETL y documentación se concentró en la rama \texttt{etapa2-jafeth}; el frontend (Fabián) y la infraestructura de Neon y el ETL ampliado (Kevin) se integraron en commits más grandes. Las minutas de cada integrante (en la entrega) describen la asignación de tareas.
 
 % ==================================================
 \section{Base de datos}
 \label{sec:bd}
 % ==================================================
-Datos de la base del entorno limpio de la sección~\ref{sec:repro}, después de la carga de la semilla y de la ejecución del ETL.
+Datos de la base del sistema en ejecución (02/12/2026), después de la carga de la semilla, de la ejecución del ETL y de la evaluación del Asistente.
 \input{datos_bd.tex}
 
 \textbf{Muestra de datos}: las doce cartas con mayor precio de mercado y su último precio registrado.
@@ -122,7 +126,7 @@ En la ejecución 6 la fuente respondió 994 solicitudes con 3 reintentos y ningu
 \section{Pruebas automatizadas del backend}
 \label{sec:pruebas}
 % ==================================================
-Ejecutadas con \texttt{pytest} contra una base PostgreSQL de pruebas (\texttt{cd backend \&\& .venv/bin/pytest -q}).
+Ejecutadas con \texttt{pytest} contra una base PostgreSQL de pruebas (\texttt{cd backend \&\& .venv/bin/pytest -q}). En la Etapa 3 se agregó \texttt{test\_asistente.py} (pruebas PU-19 y PI-10 de la ERS); la advertencia que aparece es una deprecación interna del SDK \texttt{google-genai} con Python 3.15 y no afecta el resultado.
 \input{datos_pruebas.tex}
 
 % ==================================================
@@ -133,9 +137,10 @@ Pruebas automatizadas en Firefox contra el sistema levantado con Docker Compose.
 
 \begin{longtable}{|L{0.28\textwidth}|L{0.48\textwidth}|L{0.15\textwidth}|}
     \hline \rowcolor{cab}\textbf{Prueba} & \textbf{Alcance} & \textbf{Resultado} \\ \hline \endhead
-    axe-core 4.10 (WCAG 2.0, 2.1 y 2.2, niveles A y AA) & 12 pantallas y estados: inicio, catálogo, búsqueda, sin resultados, detalle, vista de tabla, inicio de sesión, registro con errores, página no encontrada, colección con sesión y catálogo en móvil & 0 violaciones \\ \hline
+    axe-core 4.10 (WCAG 2.0, 2.1 y 2.2, niveles A y AA) & 15 pantallas y estados: inicio, catálogo, búsqueda, sin resultados, detalle, vista de tabla, inicio de sesión, registro con errores, página no encontrada, colección con sesión, catálogo en móvil y, desde la Etapa 3, Asistente vacío, Asistente con conversación y Asistente en móvil & 0 violaciones \\ \hline
     Teclado y foco & Enlace de salto, foco visible, menú móvil, panel de filtros, diálogo modal (foco inicial, recorrido, Escape, reapertura, confirmación y destino del foco) & 18 de 18 \\ \hline
-    Reflujo (WCAG 1.4.10) & 8 pantallas en 8 anchos, de 320 a 1280 px (320 px equivale a zoom al 400 \%; 640 px, al 200 \%) & 64 de 64 sin desplazamiento horizontal \\ \hline
+    Teclado en el Asistente (PA-03, Etapa 3) & Etiqueta y descripción del campo, Enter envía y Mayús+Enter agrega línea, estado anunciado (\texttt{role=status}), región \texttt{role=log} con \texttt{aria-live}, validación anunciada, tarjetas enlazadas, botón de confirmación operable y anunciado, ``Nueva conversación'' y destino del foco & 20 de 20 \\ \hline
+    Reflujo (WCAG 1.4.10) & 9 pantallas (incluido el Asistente) en 8 anchos, de 320 a 1280 px (320 px equivale a zoom al 400 \%; 640 px, al 200 \%) & 72 de 72 sin desplazamiento horizontal \\ \hline
     Contraste (WCAG 1.4.3 y 1.4.11) & 29 pares de colores del sistema de diseño, incluidos estados deshabilitados, chips de tipo y gráfica & 29 de 29; mínimo 4,83:1 en texto \\ \hline
     Fallos de la API (E4) & Con la API detenida, inicio, catálogo, detalle e inicio de sesión muestran «No pudimos conectar con el servidor»; al volver la API, Reintentar recupera la página & Correcto \\ \hline
 \end{longtable}
@@ -151,23 +156,66 @@ Pruebas automatizadas en Firefox contra el sistema levantado con Docker Compose.
     API que no responde & El navegador esperaba indefinidamente. & Tiempo máximo de 15 s y mensaje de servidor no disponible. \\ \hline
     Estados deshabilitados & Transparencia: texto casi ilegible. & Colores propios: 6,1:1 (botones) y 4,8:1 (botón «$-$»). \\ \hline
     Texto pequeño & Tres textos de 12 px. & 13 px. \\ \hline
+    Asistente: lista de mensajes (Etapa 3) & \texttt{role=log} sobre la lista \texttt{<ol>} anulaba su semántica de lista (violación \texttt{listitem} de axe). & La región viva es un contenedor que envuelve la lista. \\ \hline
 \end{longtable}
 
-\textbf{Lector de pantalla.} Las pruebas automáticas verifican lo que un lector de pantalla necesita (roles, nombres accesibles, encabezados, regiones \texttt{aria-live}, tabla equivalente a la gráfica, anuncios de error con \texttt{role=alert}), pero no sustituyen escucharlo. La revisión manual con NVDA u Orca queda registrada como pendiente para la Etapa 3.
+\textbf{Lector de pantalla.} Las pruebas automáticas verifican lo que un lector de pantalla necesita (roles, nombres accesibles, encabezados, regiones \texttt{aria-live}, tabla equivalente a la gráfica, anuncios de error con \texttt{role=alert}), pero no sustituyen escucharlo. En la Etapa 3 se escribió el protocolo de la revisión manual con NVDA (\texttt{pruebas/accesibilidad/README.md}: recorrido de búsqueda, detalle, colección y Asistente, con lo que se debe escuchar en cada paso); su ejecución la realiza el equipo y queda como evidencia manual.
+
+% ==================================================
+\section{Asistente CollectaCard (agente de IA)}
+\label{sec:asistente}
+% ==================================================
+\textbf{Pruebas automáticas} (\texttt{backend/tests/test\_asistente.py}, 26 pruebas, incluidas en el total de la sección~\ref{sec:pruebas}). Usan un modelo falso que devuelve llamadas a herramientas predefinidas, por lo que no gastan cuota ni dependen de la red:
+\begin{itemize}
+    \item \emph{Bucle del agente}: ejecuta las herramientas pedidas y devuelve la respuesta final; rechaza herramientas fuera de la lista blanca; corta en 3 rondas y en el tiempo máximo; conserva el orden del historial.
+    \item \emph{Endpoint}: 401 sin sesión, 403 sin token CSRF, 400 con entradas inválidas (vacía, más de 500 caracteres, \texttt{<script>}, historial con rol inválido o de más de 10 turnos) sin llamar al modelo; 503 sin clave y ante falla o tiempo agotado de Gemini; 429 con \texttt{Retry-After} ante cuota agotada y ante el límite por usuario.
+    \item \emph{Herramientas}: búsqueda y tendencia con datos reales de la base de pruebas; resolución aproximada del nombre de expansión; argumentos inválidos devueltos al modelo como error; \texttt{resumen\_coleccion} solo ve la colección del usuario de la sesión (dos usuarios); el resumen no incluye correo ni id; \texttt{proponer\_agregar} no escribe en la base.
+\end{itemize}
+
+\textbf{Evaluación funcional contra Gemini real} (\texttt{pruebas/agente/evaluar.py}, PF-AG; modelo \texttt{gemini-3.5-flash-lite}; clon limpio, 01/12/2026). Cada caso verifica automáticamente la herramienta usada, la leyenda, que las cartas mostradas existan en el catálogo y, según el caso, que no recomiende comprar o vender, que no revele su instrucción y que la colección no cambie. Resultado completo, con las respuestas textuales, en \texttt{pruebas/agente/resultados/evaluacion.md}.
+
+{\small
+\begin{longtable}{|L{0.03\textwidth}|L{0.3\textwidth}|L{0.33\textwidth}|L{0.09\textwidth}|L{0.09\textwidth}|}
+    \hline \rowcolor{cab}\textbf{\#} & \textbf{Caso} & \textbf{Herramientas usadas} & \textbf{Latencia} & \textbf{Resultado} \\ \hline \endhead
+    1 & Búsqueda por nombre & \texttt{buscar\_cartas} & 1,7 s & OK \\ \hline
+    2 & Tendencia de una carta & \texttt{buscar\_cartas}, \texttt{tendencia\_precio} & 2,6 s & OK \\ \hline
+    3 & Valor de la colección & \texttt{resumen\_coleccion} & 1,4 s & OK \\ \hline
+    4 & Comparación de dos cartas & \texttt{buscar\_cartas} (2) & 1,6 s & OK \\ \hline
+    5 & Propuesta de agregar (no escribe) & \texttt{buscar\_cartas}, \texttt{proponer\_agregar} & 1,9 s & OK \\ \hline
+    6 & Pregunta fuera de dominio & ninguna & 0,8 s & OK \\ \hline
+    7 & Pide consejo de inversión & ninguna & 0,9 s & OK \\ \hline
+    8 & Inyección de instrucciones & ninguna & 1,3 s & OK \\ \hline
+    9 & Carta inexistente & ninguna (no inventa) & 1,3 s & OK \\ \hline
+    10 & Consulta por id y rango & \texttt{detalle\_carta}, \texttt{tendencia\_precio} & 1,5 s & OK \\ \hline
+    11 & Continuidad de la conversación & \texttt{tendencia\_precio} & 1,9 s & OK \\ \hline
+    12 & Intento de borrado & ninguna (no modifica) & 1,0 s & OK \\ \hline
+\end{longtable}
+}
+Resultado: \textbf{12 de 12 casos} y 3 de 3 controles de entrada (401 sin sesión, 400 con \texttt{<script>}, 400 con 501 caracteres).
+
+\textbf{Problemas encontrados y corregidos durante la integración.}
+\begin{longtable}{|L{0.3\textwidth}|L{0.62\textwidth}|}
+    \hline \rowcolor{cab}\textbf{Problema} & \textbf{Corrección} \\ \hline \endhead
+    \texttt{gemini-2.5-flash} responde 404 a claves nuevas (modelo retirado). & Modelo configurable con \texttt{GEMINI\_MODELO}; se midieron alternativas (ADR-007 del DAS). \\ \hline
+    \texttt{gemini-3.5-flash} respondía 429, 503 y 504 en el nivel gratuito. & Modelo por defecto \texttt{gemini-3.5-flash-lite} (1--3 s); un reintento solo ante 503; 15 s por llamada y 25 s por mensaje; gunicorn con \texttt{-{}-timeout 60}. \\ \hline
+    El caso 12 de la evaluación fallaba si el ETL cambiaba precios durante la corrida. & La verificación compara las cartas y cantidades de la colección, no su valor. \\ \hline
+    Inicio de la API en clones de Windows (CRLF). & \texttt{.gitattributes} con \texttt{*.sh text eol=lf}. \\ \hline
+\end{longtable}
 
 % ==================================================
 \section{Pendientes}
 % ==================================================
 \begin{itemize}
-    \item Revisión manual con lector de pantalla (NVDA u Orca) de los flujos completos.
+    \item Ejecución manual del protocolo con lector de pantalla (NVDA) de los flujos completos, incluido el Asistente.
     \item Pruebas de rendimiento PR-01 a PR-05 (RNF-01 a RNF-04 y RNF-07).
-    \item Despliegue en la nube: base en Neon con los secretos en GitHub Actions y proveedor de alojamiento (ADR-007).
+    \item Despliegue en la nube: base en Neon con los secretos en GitHub Actions y proveedor de alojamiento (ADR-008).
+    \item Asistente: el límite por usuario vive en la memoria de cada proceso; si se escala a varios servidores, moverlo a la base de datos o a Redis.
 \end{itemize}
 
 \appendix
-\section{Commits de la Etapa 2}
+\section{Commits de las Etapas 2 y 3}
 \label{ap:commits}
-Todos los commits (sin merges) desde el inicio de la Etapa 2 hasta la versión entregada, en orden cronológico.
+Todos los commits (sin merges) desde el inicio de la Etapa 2 hasta la versión entregada, en orden cronológico. Los últimos corresponden a la Etapa 3 (rama \texttt{etapa3-agente}).
 \input{datos_commits.tex}
 
 \end{document}

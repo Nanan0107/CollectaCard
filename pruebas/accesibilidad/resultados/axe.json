@@ -43,8 +43,20 @@
   "aprobadas": 28,
   "violaciones": []
  },
+ "asistente_vacio": {
+  "aprobadas": 27,
+  "violaciones": []
+ },
+ "asistente_conversacion": {
+  "aprobadas": 27,
+  "violaciones": []
+ },
  "movil_catalogo": {
   "aprobadas": 26,
+  "violaciones": []
+ },
+ "movil_asistente": {
+  "aprobadas": 27,
   "violaciones": []
  }
 }

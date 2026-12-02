@@ -35,7 +35,7 @@ function sesionPerdida() {
   window.dispatchEvent(new Event('cc:sesion-perdida'));
 }
 
-export async function api(ruta, { metodo = 'GET', cuerpo, parametros } = {}) {
+export async function api(ruta, { metodo = 'GET', cuerpo, parametros, esperaMs = ESPERA_MAXIMA_MS } = {}) {
   let url = ruta;
   if (parametros) {
     const p = new URLSearchParams();
@@ -51,7 +51,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, parametros } = {}) {
 
   let respuesta;
   const control = new AbortController();
-  const temporizador = setTimeout(() => control.abort(), ESPERA_MAXIMA_MS);
+  const temporizador = setTimeout(() => control.abort(), esperaMs);
   try {
     respuesta = await fetch(url, {
       method: metodo,

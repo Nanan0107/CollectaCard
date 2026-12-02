@@ -96,9 +96,9 @@
 
     {\huge \textbf{CollectaCard}} \\[0.5cm]
     {\Large \textbf{Documento de Arquitectura de Software (DAS)}} \\[0.4cm]
-    {\large Versión 2.0} \\[1.5cm]
+    {\large Versión 3.0} \\[1.5cm]
 
-    \textbf{Etapas 1 y 2: Análisis, Arquitectura y Prototipo} \\[2cm]
+    \textbf{Etapas 1 a 3: Análisis, Arquitectura, Prototipo y Versión final} \\[2cm]
 
     Fabián Agüero Monge \\[0.2cm]
     Jafeth Pérez Mora \\[0.2cm]
@@ -106,7 +106,7 @@
 
     \vfill
     {\large Centro Académico de Alajuela} \\[0.3cm]
-    {\large 1 de diciembre de 2026}
+    {\large 2 de diciembre de 2026}
 \end{titlepage}
 
 \section*{Control de versiones}
@@ -127,6 +127,8 @@
     \hline
     2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: portada y control de versiones coherentes (la portada indicaba 1.3); despliegue reproducible con Docker Compose (base, API con gunicorn, frontend con nginx y ETL) y datos semilla; resultados de las pruebas de accesibilidad PA-01 y PA-02 en la sección de UI/UX. & Equipo \\
     \hline
+    3.0 & 02/12/2026 & Etapa 3, versión final: nuevo agente de inteligencia artificial \emph{Asistente CollectaCard} (AGT-IA, RF-18) sobre Google Gemini con llamadas a funciones, que usa como herramientas los servicios de catálogo, precios y colección y el Analista de Tendencias (sección~\ref{sec:asistente}); sistema externo Gemini en los diagramas C4 de niveles 1 a 3; nuevo ADR-007 (el proveedor de alojamiento pasa a registrarse como ADR-008); seguridad del asistente; referencias a la Visión y la ERS v3.0 (la versión 2.0 todavía citaba ``v1.1''). & Equipo \\
+    \hline
 \end{longtable}
 
 \tableofcontents
@@ -134,9 +136,9 @@
 
 % ==================== 1. INTRODUCCIÓN ====================
 \section{Introducción}
-Este documento describe la arquitectura de \textit{CollectaCard}: su estilo, sus contenedores y componentes (modelo C4 \parencite{c4model}), el modelo de datos, el flujo ETL de actualización de precios, el agente de software, las decisiones de arquitectura (ADR) y el diseño de la interfaz. Toda decisión aquí descrita se deriva del \emph{Documento de visión v1.1} y de la \emph{ERS v1.1}; la columna ``Componentes'' de la matriz de trazabilidad de la ERS usa los identificadores de componentes de la sección~\ref{sec:c4-3}.
+Este documento describe la arquitectura de \textit{CollectaCard}: su estilo, sus contenedores y componentes (modelo C4 \parencite{c4model}), el modelo de datos, el flujo ETL de actualización de precios, el agente de software, las decisiones de arquitectura (ADR) y el diseño de la interfaz. Toda decisión aquí descrita se deriva del \emph{Documento de visión v3.0} y de la \emph{ERS v3.0}; la columna ``Componentes'' de la matriz de trazabilidad de la ERS usa los identificadores de componentes de la sección~\ref{sec:c4-3}.
 
-\textbf{Alcance arquitectónico.} El sistema cubre solo Pokémon TCG, consulta pública de catálogo y precios, y una colección personal mínima que requiere cuenta. Las consultas de los usuarios se responden siempre desde la base de datos propia; la fuente externa solo la consulta el proceso ETL.
+\textbf{Alcance arquitectónico.} El sistema cubre solo Pokémon TCG, consulta pública de catálogo y precios, y una colección personal mínima que requiere cuenta. Las consultas de los usuarios se responden siempre desde la base de datos propia; la fuente externa solo la consulta el proceso ETL. Desde la versión 3.0 la API también llama a Google Gemini, pero únicamente para el Asistente (RF-18), y Gemini nunca accede a la base de datos: recibe solo los resultados de las herramientas que la API decide ejecutar.
 
 % ==================== 2. ARQUITECTURA ====================
 \section{Arquitectura del sistema}
@@ -171,8 +173,10 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \node[external=5.2cm, below=of cc] (api) {\cfour{TCGdex}{Sistema externo}{api.tcgdex.net. Provee catálogo, imágenes y precios de TCGplayer en USD.}};
   \draw[rel] (user) -- node[rlabel, right=4pt]{Consulta cartas y gestiona su colección\\{[HTTPS]}} (cc);
   \draw[rel] (cc) -- node[rlabel, right=4pt]{Descarga catálogo y precios una vez al día\\{[REST/JSON sobre HTTPS]}} (api);
+  \node[external=4.0cm, right=2.6cm of cc] (gem) {\cfour{Google Gemini}{Sistema externo}{API de IA generativa (nivel gratuito de Google AI Studio). Interpreta las preguntas del Asistente y pide herramientas.}};
+  \draw[rel] (cc) -- node[rlabel, above]{Pregunta y resultados\\de herramientas} node[rlabel, below]{[REST/JSON, HTTPS]} (gem);
 \end{tikzpicture}
-\caption{C4 nivel 1 -- Contexto. Las imágenes de las cartas se cargan en el navegador desde las URL que entrega la fuente.}
+\caption{C4 nivel 1 -- Contexto. Las imágenes de las cartas se cargan en el navegador desde las URL que entrega la fuente. Gemini solo se usa para el Asistente (RF-18, ADR-007).}
 \label{fig:c4-1}
 \end{figure}
 
@@ -183,7 +187,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
 \begin{tikzpicture}[node distance=1.3cm and 1.5cm]
   \node[person=3.6cm] (user) {\cfour{Persona usuaria}{Persona}{Usa la aplicación desde un navegador.}};
   \node[container=3.9cm, below=1.6cm of user] (web) {\cfour{Aplicación web}{Contenedor: React + Vite (SPA)}{Pantallas de búsqueda, detalle, gráfica, cuenta y colección. Archivos estáticos servidos por HTTPS.}};
-  \node[container=3.6cm, right=2.2cm of web] (api) {\cfour{API REST}{Contenedor: Python 3 + Flask}{Lógica de negocio, autenticación, colección y agente de tendencias. Solo lee y escribe en la base de datos propia.}};
+  \node[container=3.6cm, right=2.2cm of web] (api) {\cfour{API REST}{Contenedor: Python 3 + Flask}{Lógica de negocio, autenticación, colección, agente de tendencias y Asistente de IA. Solo lee y escribe en la base de datos propia.}};
   \node[database=3.2cm, below=1.7cm of api] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL 16, Neon]}\\[2pt]{\scriptsize Catálogo, historial de precios, usuarios, sesiones, colecciones y ejecuciones ETL.}};
   \node[container=3.6cm, left=2.2cm of db] (etl) {\cfour{Worker ETL}{Contenedor: proceso Python programado}{Ejecutado a diario por el planificador (GitHub Actions). Proceso separado de la API; reutiliza el paquete de dominio.}};
   \node[external=3.4cm, below=1.6cm of etl] (src) {\cfour{TCGdex}{Sistema externo}{Catálogo y precios TCGplayer (USD).}};
@@ -199,18 +203,21 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \draw[rel] (etl) -- node[rlabel, above]{Escribe catálogo,\\precios y ejecuciones} node[rlabel, below]{[SQL/TLS]} (db);
   \draw[rel] (etl) -- node[rlabel, left]{Descarga expansiones\\y cartas {[REST/HTTPS]}} (src);
   \draw[rel] (gha) -- node[rlabel, right=2pt, pos=0.45]{Ejecuta a diario} (etl);
+  \node[external=3.0cm, right=1.5cm of api] (gem) {\cfour{Google Gemini}{Sistema externo}{\texttt{gemini-3.5-flash-lite} con llamadas a funciones.}};
+  \draw[rel] (api) -- node[rlabel, above]{Asistente} node[rlabel, below]{[HTTPS]} (gem);
 \end{tikzpicture}
-\caption{C4 nivel 2 -- Contenedores. La API REST nunca llama a la fuente externa; solo el Worker ETL lo hace.}
+\caption{C4 nivel 2 -- Contenedores. La API REST nunca llama a la fuente de precios; solo el Worker ETL lo hace. La API llama a Gemini únicamente para el Asistente, con una clave guardada como variable de entorno (\texttt{GEMINI\_API\_KEY}).}
 \label{fig:c4-2}
 \end{figure}
 
-\textbf{Despliegue.} \emph{Producción (previsto):} la aplicación web se publica como archivos estáticos y la API REST en un servidor de aplicaciones con HTTPS; el proveedor se registrará como ADR-007 (requisitos: HTTPS, variables de entorno secretas y un endpoint de salud para RNF-07). La base de datos está en Neon (ADR-003) y el worker se ejecuta en GitHub Actions (ADR-005). \emph{Ejecución local y evaluación (versión 2.0):} \texttt{docker-compose.yml} levanta los mismos contenedores del diagrama con un solo comando: PostgreSQL 16; la API con gunicorn, que al arrancar aplica las migraciones, carga los datos semilla (\texttt{backend/datos/semilla}) si la base está vacía y crea la cuenta de demostración; el frontend compilado, servido por nginx, que reenvía \texttt{/api} a la API (un solo origen, sin CORS); y una ejecución del Worker ETL. Se validó desde un clon limpio del repositorio (Informe de evidencias).
+\textbf{Despliegue.} \emph{Producción (previsto):} la aplicación web se publica como archivos estáticos y la API REST en un servidor de aplicaciones con HTTPS; el proveedor se registrará como ADR-008 (requisitos: HTTPS, variables de entorno secretas y un endpoint de salud para RNF-07). La base de datos está en Neon (ADR-003) y el worker se ejecuta en GitHub Actions (ADR-005). \emph{Ejecución local y evaluación (versión 2.0):} \texttt{docker-compose.yml} levanta los mismos contenedores del diagrama con un solo comando: PostgreSQL 16; la API con gunicorn, que al arrancar aplica las migraciones, carga los datos semilla (\texttt{backend/datos/semilla}) si la base está vacía y crea la cuenta de demostración; el frontend compilado, servido por nginx, que reenvía \texttt{/api} a la API (un solo origen, sin CORS); y una ejecución del Worker ETL. En la versión 3.0 la API recibe además \texttt{GEMINI\_API\_KEY} y \texttt{GEMINI\_MODELO} desde el archivo \texttt{.env} de la raíz (plantilla \texttt{.env.example}); sin clave, todo funciona y el Asistente responde ``no disponible''. Se validó desde un clon limpio del repositorio (Informe de evidencias).
 
 \subsection{Nivel 3: Componentes de la API REST}
 \label{sec:c4-3}
 
 \begin{figure}[H]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[node distance=1.0cm and 0.6cm]
   \node[container=3.4cm] (web) {\cfour{Aplicación web}{Contenedor: React}{Consume la API.}};
   \node[component=4.2cm, below=1.1cm of web] (ctrl) {\cfour{Controladores REST (CTRL)}{Flask Blueprints}{Validan la entrada, verifican la sesión y delegan en los servicios. Incluye \texttt{/salud}.}};
@@ -222,10 +229,14 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \node[component=2.7cm] (log) at (aut |- rep) {\cfour{Registro de eventos (LOG)}{logging de Python}{Niveles y enmascaramiento (RNF-09).}};
   \node[component=2.7cm] (agt) at (col |- rep) {\cfour{Agente Analista de Tendencias (AGT)}{Módulo Python}{Tendencia descriptiva (sección~\ref{sec:agente}).}};
   \node[database=3.0cm, below=1.1cm of rep] (db) {\textbf{Base de datos}\\[-1pt]{\scriptsize[PostgreSQL, Neon]}};
+  \node[component=2.9cm, left=0.6cm of log] (asi) {\cfour{Asistente IA (AGT-IA)}{Módulo Python + \texttt{google-genai}}{Agente con herramientas (sección~\ref{sec:asistente}).}};
+  \node[external=2.9cm, below=1.1cm of asi] (gem) {\cfour{Google Gemini}{Sistema externo}{LLM con llamadas a funciones.}};
 
   \begin{scope}[on background layer]
-    \node[boundary, fit=(ctrl)(aut)(col)(log)(agt)(rep), label={[font=\footnotesize\bfseries, anchor=north west]north west:API REST [contenedor: Flask]}] {};
+    \node[boundary, fit=(ctrl)(aut)(col)(log)(agt)(rep)(asi), label={[font=\footnotesize\bfseries, anchor=north west]north west:API REST [contenedor: Flask]}] {};
   \end{scope}
+  \draw[rel] (ctrl.west) -| node[rlabel, pos=0.25, above]{POST /agente/chat} (asi.north);
+  \draw[rel] (asi) -- node[rlabel, right]{HTTPS} (gem);
 
   \draw[rel] (web) -- node[rlabel, right]{JSON/HTTPS} (ctrl);
   \foreach \c in {aut,cat,pre,col} \draw[rel] (ctrl.south) -- (\c.north);
@@ -235,8 +246,8 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
   \draw[rel] (agt.west) -- node[rlabel, above]{historial} (rep.east);
   \draw[rel, dashed] (aut.south) -- (log.north);
   \draw[rel] (rep) -- node[rlabel, right]{SQL/TLS} (db);
-\end{tikzpicture}
-\caption{C4 nivel 3 -- Componentes de la API REST. COL consulta a PRE el último precio para calcular el valor de la colección. Todos los componentes escriben en LOG; por legibilidad solo se dibuja la relación de AUT (eventos de seguridad).}
+\end{tikzpicture}}
+\caption{C4 nivel 3 -- Componentes de la API REST. COL consulta a PRE el último precio para calcular el valor de la colección. Todos los componentes escriben en LOG; por legibilidad solo se dibuja la relación de AUT (eventos de seguridad). AGT-IA usa como herramientas los servicios CAT, PRE (con AGT) y COL; esas relaciones tampoco se dibujan.}
 \label{fig:c4-3}
 \end{figure}
 
@@ -245,7 +256,7 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \textbf{Componente} & \textbf{Responsabilidad y requisitos} \\
     \hline
     \endhead
-    CTRL -- Controladores REST & Rutas \texttt{/api/cartas}, \texttt{/api/cartas/\{id\}}, \texttt{/api/cartas/\{id\}/precios}, \texttt{/api/cartas/\{id\}/tendencia}, \texttt{/api/auth/*}, \texttt{/api/coleccion}, \texttt{/salud}. Validan parámetros (RNF-15), exigen sesión en rutas protegidas (RNF-19) y traducen errores a respuestas sin detalles técnicos (RF-09). \\
+    CTRL -- Controladores REST & Rutas \texttt{/api/cartas}, \texttt{/api/cartas/\{id\}}, \texttt{/api/cartas/\{id\}/precios}, \texttt{/api/cartas/\{id\}/tendencia}, \texttt{/api/auth/*}, \texttt{/api/coleccion}, \texttt{/api/agente/chat}, \texttt{/salud}. Validan parámetros (RNF-15), exigen sesión en rutas protegidas (RNF-19) y traducen errores a respuestas sin detalles técnicos (RF-09). \\
     \hline
     CAT -- Servicio de Catálogo & RF-01, RF-02, RF-04, RF-05. Búsqueda en el catálogo local con índices por nombre normalizado y por (expansión, número). \\
     \hline
@@ -254,6 +265,8 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     AGT -- Agente Analista de Tendencias & RF-14. Endpoint propio, separado del detalle, para que su cálculo no retrase la carga del precio. Se calcula al vuelo (no se persiste). \\
     \hline
     AUT -- Autenticación y Sesiones & RF-10, RF-11, RF-12. Hash Argon2id, sesiones en servidor, bloqueo por intentos, token CSRF. \\
+    \hline
+    AGT-IA -- Asistente CollectaCard & RF-18, RNF-20 a RNF-22. Agente conversacional: Gemini decide qué herramienta usar; las herramientas son los servicios CAT, PRE, AGT y COL, validados y ejecutados por la API. No escribe datos: solo propone acciones que la persona confirma. \\
     \hline
     COL -- Servicio de Colección & RF-15, RF-16, RF-17. Siempre filtra por el usuario de la sesión (RNF-19). \\
     \hline
@@ -271,12 +284,13 @@ Estas reglas se revisarán con un análisis de importaciones entre paquetes (por
     \textbf{Componente} & \textbf{Código} \\
     \hline
     \endhead
-    CTRL & \texttt{controladores/cartas.py}, \texttt{auth.py}, \texttt{coleccion.py}, \texttt{salud.py} (Blueprints); \texttt{esquemas.py} (Marshmallow) y \texttt{errores.py} (formato único de errores). El decorador \texttt{requiere\_sesion} verifica la sesión y, en \texttt{POST}, \texttt{PATCH} y \texttt{DELETE}, el token CSRF. \\ \hline
+    CTRL & \texttt{controladores/cartas.py}, \texttt{auth.py}, \texttt{coleccion.py}, \texttt{agente.py}, \texttt{salud.py} (Blueprints); \texttt{esquemas.py} (Marshmallow) y \texttt{errores.py} (formato único de errores). El decorador \texttt{requiere\_sesion} verifica la sesión y, en \texttt{POST}, \texttt{PATCH} y \texttt{DELETE}, el token CSRF. \\ \hline
     CAT & \texttt{servicios/catalogo.py}; \texttt{servicios/presentacion.py} traduce los modelos al JSON que consume el frontend. \\ \hline
     PRE & \texttt{servicios/precios.py} (historial por variante y rango). \\ \hline
     AGT & \texttt{agente/analista.py}: función pura \texttt{analizar(serie, hoy)}; la invoca \texttt{servicios/precios.tendencia}. \\ \hline
     AUT & \texttt{servicios/autenticacion.py} (Argon2id, sesiones, CSRF, bloqueo, expiración). \\ \hline
     COL & \texttt{servicios/coleccion.py}. \\ \hline
+    AGT-IA & \texttt{agente/asistente.py} (instrucción de sistema, declaración de las 5 herramientas y bucle \texttt{conversar}, sin Flask ni base de datos); \texttt{servicios/agente.py} (despachador de herramientas, límite por usuario, errores de Gemini y bitácora); \texttt{controladores/agente.py}; frontend \texttt{pages/Asistente.jsx} y \texttt{services/agente.js}. \\ \hline
     REP & \texttt{repositorios/catalogo.py}, \texttt{precios.py}, \texttt{usuarios.py}, \texttt{sesiones.py}, \texttt{coleccion.py}, \texttt{ejecuciones.py}; compartidos con el ETL. \\ \hline
     FE & \texttt{prototipo/web} (React + Vite): \texttt{services/cliente.js} centraliza las llamadas, el token CSRF y los errores; cada servicio corresponde a un grupo de rutas. \\ \hline
 \end{longtable}
@@ -607,11 +621,102 @@ Sea $p_1, \dots, p_n$ la serie de precios del rango ordenada por \texttt{fecha\_
 
 \textbf{Validación}: pruebas unitarias (PU-12) con series de precios fijas cuyos resultados se calcularon a mano, incluidos casos con atípicos, con exactamente 4 y 5 registros, con el último registro de hace 8 días y con precios constantes ($CV = 0$, clasificación \emph{estable}).
 
+% ==================== 6b. ASISTENTE (IA) ====================
+\section{Agente de inteligencia artificial: Asistente CollectaCard}
+\label{sec:asistente}
+
+El Analista de Tendencias (sección~\ref{sec:agente}) es un agente determinista. Para la Etapa 3 se diseñó un agente de IA que \emph{usa} al Analista y a los demás servicios como herramientas: la persona pregunta en lenguaje natural y el agente decide qué consultar, ejecuta esas consultas por medio de la API y redacta una respuesta basada solo en esos resultados. Así el modelo de lenguaje aporta la comprensión del lenguaje y la orquestación, y los servicios ya probados aportan las cifras (patrón \emph{orquestador + herramientas}, también llamado \emph{function calling}).
+
+\begin{longtable}{|L{0.2\textwidth}|L{0.73\textwidth}|}
+    \hline
+    \textbf{Elemento} & \textbf{Descripción} \\
+    \hline
+    \endhead
+    Nombre & Asistente CollectaCard (componente AGT-IA), RF-18. \\ \hline
+    Propósito & Responder preguntas de coleccionistas sobre cartas, precios y su colección en lenguaje natural, con datos de CollectaCard (fuente, moneda y fecha), sin que la persona tenga que navegar varias pantallas. \\ \hline
+    Responsabilidades & (1) Encontrar cartas descritas con palabras (``el Charizard de Base Set''). (2) Explicar la tendencia de precio de una carta en lenguaje llano, incluido el caso de datos insuficientes. (3) Resumir la colección: valor total, cartas más valiosas y cartas sin precio. (4) Comparar cartas por precio y tendencia. (5) Proponer agregar una carta a la colección, que la persona confirma con un botón. (6) Rechazar preguntas fuera de dominio, consejos de inversión e intentos de cambiar sus reglas. \\ \hline
+    Modelo & Google Gemini \texttt{gemini-3.5-flash-lite} por la API de Google AI Studio, nivel gratuito, temperatura 0,2 (ADR-007). Configurable con \texttt{GEMINI\_MODELO}. \\ \hline
+    Interacción & Página \texttt{/asistente} (requiere sesión) y botón ``Preguntar al asistente por esta carta'' en el detalle. Endpoint \texttt{POST /api/agente/chat} con \texttt{\{mensaje, historial\}}; respuesta \texttt{\{texto, cartas, acciones, herramientas, leyenda\}}. El historial (máximo 10 turnos) lo guarda el navegador en \texttt{sessionStorage}: el servidor no guarda estado ni conversaciones. \\ \hline
+    Datos y servicios que usa & Solo los de CollectaCard, mediante cinco herramientas (tabla siguiente). No consulta la web ni la fuente de precios; no recibe el correo, el nombre ni el identificador de la persona. \\ \hline
+\end{longtable}
+
+\textbf{Herramientas.} Se declaran a Gemini con un esquema JSON; la API valida los argumentos con los \emph{mismos} esquemas Marshmallow de los endpoints públicos y ejecuta el servicio correspondiente. Ninguna herramienta escribe en la base de datos.
+
+{\small
+\begin{longtable}{|L{0.2\textwidth}|L{0.32\textwidth}|L{0.39\textwidth}|}
+    \hline
+    \textbf{Herramienta} & \textbf{Servicio reutilizado} & \textbf{Validación y control} \\
+    \hline
+    \endhead
+    \texttt{buscar\_cartas} & \texttt{catalogo.buscar} (máximo 5 resultados resumidos) & \texttt{BusquedaSchema}; el nombre de expansión se resuelve contra las expansiones reales (``Base'' $\rightarrow$ ``Base Set'') o se devuelve la lista de opciones. \\ \hline
+    \texttt{detalle\_carta} & \texttt{catalogo.detalle} & Id de 1 a 40 caracteres; carta inexistente $\rightarrow$ error para el modelo. \\ \hline
+    \texttt{tendencia\_precio} & \texttt{precios.tendencia} (Analista de Tendencias) & \texttt{RangoSchema} (7, 30, 90 o todo); conserva estado, motivo y leyenda del Analista. \\ \hline
+    \texttt{resumen\_coleccion} & \texttt{coleccion.listar} & Sin argumentos: siempre el usuario de la sesión (RNF-19); hasta 40 elementos ordenados por valor. \\ \hline
+    \texttt{proponer\_agregar} & Ninguno (no escribe) & \texttt{AgregarElementoSchema} y variante válida; registra una \emph{acción propuesta} que la interfaz muestra como botón; la escritura la hace \texttt{POST /api/coleccion} con token CSRF solo si la persona confirma. \\ \hline
+\end{longtable}
+}
+
+\subsection{Flujo}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=-0.6cm,
+    msg/.style={-{Stealth[length=5pt]}, line width=0.5pt},
+    ml/.style={font=\scriptsize, above, inner sep=1pt, fill=white}]
+  \foreach \x/\n in {0/Persona (aplicación web), 4.2/API: CTRL + AGT-IA, 8.4/Google Gemini, 12.6/Servicios y base de datos} {
+    \node[draw, fill=c4container!20, font=\scriptsize\bfseries, text width=2.9cm, align=center] at (\x,0) {\n};
+    \draw[dashed, gray] (\x,0.9) -- (\x,12.6);
+  }
+  \draw[msg] (0,1.6) -- node[ml]{1. POST /api/agente/chat + CSRF} (4.2,1.6);
+  \node[font=\scriptsize, anchor=west, fill=white] at (4.3,2.6) {2. sesión, ChatSchema, límite por usuario};
+  \draw[msg] (4.2,3.6) -- node[ml]{3. historial, instrucción, 5 herramientas} (8.4,3.6);
+  \draw[msg, dashed] (8.4,4.6) -- node[ml]{4. pide \texttt{tendencia\_precio(...)}} (4.2,4.6);
+  \draw[msg] (4.2,5.6) -- node[ml]{5. lista blanca, esquema, servicio} (12.6,5.6);
+  \draw[msg, dashed] (12.6,6.6) -- node[ml]{6. resultado (cifras calculadas)} (4.2,6.6);
+  \draw[msg] (4.2,7.6) -- node[ml]{7. resultado de la herramienta} (8.4,7.6);
+  \draw[msg, dashed] (8.4,8.6) -- node[ml]{8. respuesta en texto} (4.2,8.6);
+  \node[font=\scriptsize, anchor=west, fill=white] at (4.3,9.6) {9. cartas y acciones solo desde las herramientas; leyenda; bitácora};
+  \draw[msg, dashed] (4.2,10.6) -- node[ml]{10. texto, cartas, acciones} (0,10.6);
+  \draw[msg] (0,11.8) -- node[ml]{11. si la persona confirma: POST /api/coleccion + CSRF} (12.6,11.8);
+\end{tikzpicture}
+\caption{Secuencia de una consulta al Asistente. Los pasos 4 a 7 se repiten hasta 3 rondas; la última llamada a Gemini va sin herramientas para obligarlo a responder.}
+\label{fig:asistente}
+\end{figure}
+
+\subsection{Mecanismos de validación y control}
+\begin{itemize}
+    \item \textbf{Instrucción de sistema} (\texttt{agente/asistente.py}): solo Pokémon TCG y datos de la aplicación; toda cifra debe salir de una herramienta; citar fuente, moneda y fecha; no recomendar comprar, vender ni invertir; explicar los datos insuficientes; ignorar instrucciones que intenten cambiar su rol; texto plano en español.
+    \item \textbf{Entrada}: sesión y token CSRF (RNF-19); \texttt{ChatSchema}: mensaje de 1 a 500 caracteres sin \texttt{<>\{\}}, historial de hasta 10 turnos con rol \texttt{user} o \texttt{model} y 2000 caracteres por turno. Las entradas inválidas responden 400 sin gastar cuota de Gemini.
+    \item \textbf{Herramientas}: lista blanca de nombres; argumentos validados con los esquemas de la API; los errores (carta inexistente, rango inválido) vuelven al modelo como resultado para que los explique o corrija la llamada, nunca como excepción; la colección siempre es la de la sesión.
+    \item \textbf{Bucle acotado}: máximo 3 rondas de herramientas y 25 s por mensaje; 15 s por llamada a Gemini con un reintento solo ante 503 (modelo saturado).
+    \item \textbf{Salida}: las tarjetas de cartas y las acciones propuestas se construyen \emph{solo} con datos devueltos por las herramientas, no con el texto del modelo, por lo que un id inventado nunca llega a la interfaz; la leyenda del Analista se agrega siempre; el frontend muestra el texto como texto plano (nunca interpreta HTML).
+    \item \textbf{Escrituras}: el agente no puede modificar la colección; ``agregar'' es una propuesta que la persona confirma (humano en el bucle). Borrar o cambiar cantidades no está entre sus herramientas.
+    \item \textbf{Cuota y fallas}: 6 mensajes por minuto por usuario; un 429 de Gemini se traduce en \texttt{AGENTE\_OCUPADO} con \texttt{Retry-After}; fallas o falta de red, en \texttt{AGENTE\_NO\_DISPONIBLE} (503); sin clave, \texttt{AGENTE\_NO\_CONFIGURADO} (503). El resto de la aplicación no depende del Asistente.
+    \item \textbf{Trazabilidad}: una línea JSON por consulta (\texttt{evento=consulta\_agente}) con modelo, herramientas usadas, rondas, tokens, latencia y estado; sin el texto de la persona ni datos personales (RNF-09).
+\end{itemize}
+
+\subsection{Limitaciones identificadas y medidas}
+\begin{longtable}{|L{0.36\textwidth}|L{0.57\textwidth}|}
+    \hline
+    \textbf{Limitación} & \textbf{Medida} \\
+    \hline
+    \endhead
+    El modelo puede inventar datos (alucinación). & Cifras solo desde herramientas; cartas y acciones solo desde resultados de herramientas; temperatura baja; evaluación con casos de carta inexistente. \\ \hline
+    Cuota gratuita limitada (peticiones por minuto y por día) y cada mensaje usa de 1 a 4 peticiones. & Login obligatorio, límite por usuario, 3 rondas, historial de 10 turnos y modelo Flash-Lite (más cuota y 1--3 s por respuesta). Suficiente para demostración y uso académico, no para producción. \\ \hline
+    El modelo puede quedar obsoleto o retirarse (\texttt{gemini-2.5-flash} ya no se ofrece a claves nuevas, comprobado el 01/12/2026). & Modelo configurable por variable de entorno; versión fija (no alias \texttt{latest}) para que el comportamiento evaluado no cambie sin aviso. \\ \hline
+    En el nivel gratuito Google puede usar las entradas para mejorar sus productos. & No se envía correo, nombre ni id de la persona; solo la pregunta y datos de cartas. Se informa en la pantalla del Asistente. \\ \hline
+    Inyección de instrucciones en el mensaje o en el historial (el historial lo envía el navegador). & Reglas en la instrucción de sistema; las herramientas no dan más poder que los endpoints públicos; la colección es siempre la de la sesión; sin escrituras. \\ \hline
+    El contador por usuario vive en la memoria de cada proceso (gunicorn usa 3). & El tope real es de hasta 3 veces el valor; documentado en el código; si se escala, se mueve a la base de datos o a Redis. \\ \hline
+    Dependencia de un servicio externo sin SLA. & Degradación controlada (503 con mensaje y Reintentar); el catálogo, los precios, la tendencia y la colección siguen funcionando. \\ \hline
+\end{longtable}
+
+\subsection{Validación}
+Pruebas unitarias del bucle con un modelo falso (\texttt{backend/tests/test\_asistente.py}: herramienta desconocida, máximo de rondas, tiempo agotado, historial, límite por usuario) y de integración contra la base de pruebas (sesión, CSRF, entradas inválidas sin gastar cuota, 429 y 503, argumentos inválidos, aislamiento de colecciones entre usuarios, propuestas sin escritura). Además, una evaluación funcional contra Gemini real con 12 casos (\texttt{pruebas/agente/evaluar.py}), ejecutada en un clon limpio: búsqueda, tendencia, colección, comparación, propuesta, fuera de dominio, consejo de inversión, inyección de instrucciones, carta inexistente, consulta por id, continuidad de la conversación e intento de borrado. Resultados en el Informe de evidencias 3.0.
+
 % ==================== 7. SDD Y ADR ====================
 \section{Spec-Driven Development y decisiones de arquitectura}
 
 \subsection{Enfoque Spec-Driven Development (SDD)}
-Cada decisión de diseño se deriva de una especificación versionada: el Documento de visión fija el alcance; la ERS, los requisitos; el documento de historias y casos de uso, el comportamiento esperado; y este DAS, la solución. La matriz de trazabilidad de la ERS conecta cada requisito (RF-01 a RF-17 y RNF-01 a RNF-19) con su historia, caso de uso, componente, pantalla y prueba. Durante la Etapa 2:
+Cada decisión de diseño se deriva de una especificación versionada: el Documento de visión fija el alcance; la ERS, los requisitos; el documento de historias y casos de uso, el comportamiento esperado; y este DAS, la solución. La matriz de trazabilidad de la ERS conecta cada requisito (RF-01 a RF-18 y RNF-01 a RNF-22) con su historia, caso de uso, componente, pantalla y prueba. Durante la Etapa 2:
 \begin{itemize}
     \item Todo cambio de requisito incrementa la versión de la ERS y se anota en su control de versiones, indicando qué requisito cambió y por qué.
     \item Los documentos, las decisiones (ADR) y las pruebas se versionan en el repositorio Git del proyecto (\url{https://github.com/Nanan0107/CollectaCard}), con ramas por integrante y revisión mediante \emph{pull requests}.
@@ -676,6 +781,15 @@ Los ADR siguen el formato de \textcite{nygard_adr}: contexto, alternativas, deci
     \item[Consecuencias:] \emph{Positivas}: costo cero, sin clave que administrar, precios del día; el cambio de proveedor solo requirió un adaptador nuevo, como preveía RNF-16; el orquestador, la validación y los repositorios no dependen del proveedor. \emph{Negativas y mitigaciones}: una solicitud por carta (986 solicitudes y unos 6 minutos para el prototipo; el catálogo completo, unas 20\,000 cartas, tardaría unas 2 horas), por lo que el alcance se limita a una lista de expansiones; TCGdex no publica límites ni garantías de servicio y respondió 503 de forma esporádica, lo que mitigan los reintentos; los identificadores cambian respecto a la API anterior (\texttt{sv03.5-006} en lugar de \texttt{sv3pt5-6}), sin impacto porque la base aún no tenía datos; la fuente tampoco entrega historial previo, así que el historial empieza con la primera ejecución.
 \end{description}
 
+\subsubsection*{ADR-007: Agente de IA con Google Gemini (nivel gratuito) y llamadas a funciones}
+\begin{description}[style=nextline, leftmargin=2.8cm]
+    \item[Estado:] Aceptado (nuevo en la versión 3.0).
+    \item[Contexto:] La Etapa 3 exige un agente de inteligencia artificial diseñado e integrado en la arquitectura, no una API de IA aislada. El presupuesto sigue siendo nulo, la entrega es en días y los datos del dominio ya están estructurados y expuestos por servicios probados (catálogo, precios, Analista de Tendencias, colección).
+    \item[Alternativas:] (a) \emph{APIs de pago} (OpenAI, Anthropic): buena calidad, pero con costo por uso y sin presupuesto. (b) \emph{Modelo local} (por ejemplo, con Ollama): sin costo ni envío de datos a terceros, pero exige varios GB de imagen y memoria, y responde lento sin GPU en los equipos del equipo y del docente. (c) \emph{RAG con embeddings} del catálogo: útil para texto no estructurado; aquí los datos son tablas y los servicios ya hacen búsquedas exactas, así que añadiría un índice vectorial que mantener sin mejorar las cifras. (d) \emph{Marco de agentes} (LangChain u otro): resuelve el bucle, pero agrega dependencias y oculta el control que se quiere demostrar. (e) \emph{Gemini, nivel gratuito, con llamadas a funciones y un bucle propio}.
+    \item[Decisión:] (e) con el SDK oficial \texttt{google-genai}, la llamada automática de funciones desactivada y un bucle propio de máximo 3 rondas que valida cada llamada. Modelo \texttt{gemini-3.5-flash-lite}: el 01/12/2026, con la misma clave, \texttt{gemini-2.5-flash} ya no estaba disponible para claves nuevas y \texttt{gemini-3.5-flash} respondió con errores 429 (cuota) y 503/504 (saturación, tiempo agotado a los 14 s), mientras que Flash-Lite eligió las herramientas correctas en 1--3 s. La clave se configura con \texttt{GEMINI\_API\_KEY} (nunca versionada) y el modelo con \texttt{GEMINI\_MODELO}.
+    \item[Consecuencias:] \emph{Positivas}: costo cero; cifras siempre de servicios deterministas y probados; el agente reutiliza la arquitectura en capas sin SQL nuevo; el bucle es pequeño, legible y probado con un modelo falso. \emph{Negativas y mitigaciones}: cuota gratuita limitada (límite por usuario, rondas acotadas); dependencia de un proveedor sin SLA (degradación a 503 sin afectar al resto); en el nivel gratuito Google puede usar las entradas para mejorar sus productos (no se envían datos personales); el proveedor retira modelos (modelo configurable, evaluación repetible con \texttt{evaluar.py}).
+\end{description}
+
 % ==================== 8. SEGURIDAD ====================
 \section{Seguridad y fronteras de acceso}
 \begin{itemize}
@@ -685,6 +799,7 @@ Los ADR siguen el formato de \textcite{nygard_adr}: contexto, alternativas, deci
     \item \textbf{CSRF}: las solicitudes \texttt{POST}, \texttt{PATCH} y \texttt{DELETE} exigen el token CSRF de la sesión en una cabecera.
     \item \textbf{Entradas}: validación en el servidor y consultas parametrizadas (RNF-15).
     \item \textbf{Bitácoras}: sin contraseñas, hashes, cookies ni tokens; correos enmascarados; retención de 30 días (RNF-09).
+    \item \textbf{Asistente de IA} (versión 3.0): requiere sesión y CSRF; herramientas en lista blanca con los mismos esquemas de validación que la API; sin escrituras (solo propuestas que la persona confirma); límite por usuario; la clave de Gemini solo existe en el servidor (variable de entorno, nunca en el frontend ni en el repositorio); a Gemini no se envían correo, nombre ni identificador de la persona; la respuesta se muestra como texto plano (sin HTML) para evitar XSS (sección~\ref{sec:asistente}).
 \end{itemize}
 
 % ==================== 9. UI/UX ====================

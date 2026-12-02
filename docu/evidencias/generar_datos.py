@@ -64,7 +64,7 @@ def repositorio() -> str:
     for a in git("log", "--no-merges", "--format=%an", f"{INICIO_ETAPA2}..{REFERENCIA}").splitlines():
         etapa2[nombre(a)] = etapa2.get(nombre(a), 0) + 1
     salida += [r"\begin{longtable}{|L{0.4\textwidth}|L{0.22\textwidth}|L{0.25\textwidth}|}",
-               r"\hline \rowcolor{cab}\textbf{Integrante} & \textbf{Commits (total)} & \textbf{Commits en la Etapa 2} \\ \hline \endhead"]
+               r"\hline \rowcolor{cab}\textbf{Integrante} & \textbf{Commits (total)} & \textbf{Commits desde la Etapa 2} \\ \hline \endhead"]
     for n in sorted(totales, key=lambda x: -totales[x]):
         salida.append(f"{tex(n)} & {totales[n]} & {etapa2.get(n, 0)} \\\\ \\hline")
     salida.append(r"\end{longtable}")

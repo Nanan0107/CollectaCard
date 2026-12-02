@@ -96,9 +96,9 @@
     
     % --- Título del curso y proyecto ---
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
-    \fontsize{14.5}{20}\selectfont \textbf{Etapas 1 y 2 del proyecto}}\\[0.4cm]
+    \fontsize{14.5}{20}\selectfont \textbf{Etapas 1 a 3 del proyecto}}\\[0.4cm]
     \fontsize{14}{17}\selectfont \textbf{Especificación de Requerimientos de Software (ERS)}\\[0.3cm]
-    \fontsize{12}{15}\selectfont Versión 2.0
+    \fontsize{12}{15}\selectfont Versión 3.0
     
     \vspace{4.0cm}
     
@@ -113,7 +113,7 @@
     % --- Pie de página / Ubicación y Fecha ---
     {\fontsize{12}{16}\selectfont 
     Centro Académico de Alajuela\\[0.3cm]
-    1 de diciembre de 2026}
+    2 de diciembre de 2026}
     
     \vspace*{0.2cm}
 \end{center}
@@ -143,6 +143,8 @@
     \hline
     2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: portada y control de versiones coherentes (la portada indicaba 1.3). En la matriz, RNF-05, RNF-06, RNF-08 y RNF-11 pasan a \emph{Implementado} y RNF-18 a \emph{Parcial}, con la evidencia de las pruebas automatizadas de accesibilidad, reflujo y fallos (\texttt{pruebas/accesibilidad} e Informe de evidencias); queda pendiente la revisión con lector de pantalla. & Equipo \\
     \hline
+    3.0 & 02/12/2026 & Etapa 3, versión final: nuevo RF-18 (Asistente de IA que responde preguntas sobre cartas, precios y la colección usando herramientas de CollectaCard; origen HU-17, CU-09) y nuevos RNF-20 (respuestas basadas en datos y controladas), RNF-21 (degradación y límites de uso del servicio de IA) y RNF-22 (privacidad de los datos enviados al proveedor de IA). RNF-18 se mantiene \emph{Parcial} con nueva evidencia: el asistente se agregó a las pruebas axe, de reflujo y de teclado (PA-03); la escucha con NVDA tiene protocolo escrito y queda manual. Corrección: el alcance citaba la Visión ``v1.1'' y la matriz decía que todos los requisitos estaban \emph{Especificados}. & Equipo \\
+    \hline
 \end{longtable}
 
 \section*{Aprobaciones}
@@ -170,7 +172,7 @@
 Este documento describe los requisitos funcionales y no funcionales de la aplicación web \textit{CollectaCard} y su trazabilidad hacia historias de usuario, casos de uso, componentes, pantallas y pruebas.
 
 \subsection{Alcance}
-CollectaCard es una aplicación web informativa para consultar el precio de mercado actual y el historial de precios de cartas de \textbf{Pokémon TCG}, y para que un usuario registrado lleve una colección personal mínima. El alcance, los usuarios, las restricciones y lo que queda fuera del producto se definen en el \emph{Documento de visión v1.1}; esta especificación no agrega funcionalidades fuera de ese alcance.
+CollectaCard es una aplicación web informativa para consultar el precio de mercado actual y el historial de precios de cartas de \textbf{Pokémon TCG}, y para que un usuario registrado lleve una colección personal mínima. El alcance, los usuarios, las restricciones y lo que queda fuera del producto se definen en el \emph{Documento de visión v3.0}; esta especificación no agrega funcionalidades fuera de ese alcance.
 
 \subsection{Definiciones y documentos relacionados}
 Los términos \emph{precio de mercado}, \emph{variante de impresión}, \emph{número de carta}, \emph{fuente de precios}, \emph{colección personal} y \emph{tendencia} se usan con el significado definido en el Documento de visión. Además:
@@ -178,8 +180,8 @@ Los términos \emph{precio de mercado}, \emph{variante de impresión}, \emph{nú
     \item \textbf{Visitante}: persona que usa la aplicación sin sesión iniciada.
     \item \textbf{Usuario registrado}: persona con cuenta y sesión activa.
     \item \textbf{Catálogo local}: copia de las cartas y precios almacenada en la base de datos de CollectaCard por el proceso de actualización (RF-08). Las consultas de los usuarios se responden desde el catálogo local, nunca llamando a la fuente externa en el momento de la consulta.
-    \item \textbf{HU-xx / CU-xx}: historias de usuario y casos de uso, documentados en \emph{Historias de usuario y casos de uso} (versión 2.0).
-    \item \textbf{PU / PI / PS / PR / PA}: pruebas unitarias, de integración, de sistema, de rendimiento y de accesibilidad.
+    \item \textbf{HU-xx / CU-xx}: historias de usuario y casos de uso, documentados en \emph{Historias de usuario y casos de uso} (versión 3.0).
+    \item \textbf{PU / PI / PS / PR / PA / PF}: pruebas unitarias, de integración, de sistema, de rendimiento, de accesibilidad y funcionales. PU-19 y PI-10 son \texttt{backend/tests/test\_asistente.py}; PF-AG es la evaluación \texttt{pruebas/agente/evaluar.py}; PA-03 es \texttt{pruebas/accesibilidad/asistente\_teclado.py}.
 \end{itemize}
 
 \subsection{Fronteras de acceso}
@@ -191,7 +193,7 @@ Los términos \emph{precio de mercado}, \emph{variante de impresión}, \emph{nú
     \hline
     RF-10, RF-11 & Público (solo sin sesión activa) \\
     \hline
-    RF-12, RF-15, RF-16, RF-17 & Requiere sesión activa; cada usuario solo accede a su propia colección (RNF-19) \\
+    RF-12, RF-15, RF-16, RF-17, RF-18 & Requiere sesión activa; cada usuario solo accede a su propia colección (RNF-19) \\
     \hline
     RF-08 & Proceso interno del sistema; sin interfaz de usuario \\
     \hline
@@ -495,6 +497,22 @@ Esta sección contiene los requisitos verificables que deberá satisfacer el sis
     \item[Criterio de aceptación:] Cambiar la cantidad a 3 actualiza el valor del elemento y el total; quitar un elemento lo elimina sin afectar otros; intentar modificar un elemento de otro usuario responde 404.
 \end{description}
 
+% ---------------------------------------------------------------- RF-18
+\subsection*{RF-18: Consultar al Asistente de IA}
+\begin{description}[style=nextline,leftmargin=3.5cm]
+    \item[Identificador:] RF-18
+    \item[Descripción:] El sistema deberá permitir que un usuario registrado haga preguntas en lenguaje natural sobre cartas, precios, tendencias y su colección, y responderlas con datos de CollectaCard obtenidos mediante herramientas del sistema (búsqueda, detalle, tendencia, resumen de la colección y propuesta de agregar).
+    \item[Actor:] Usuario registrado
+    \item[Precondiciones:] Sesión activa. El servicio de IA está configurado (si no, se aplica RNF-21).
+    \item[Entradas:] Mensaje de 1 a 500 caracteres y, opcionalmente, hasta 10 turnos previos de la conversación.
+    \item[Proceso:] El sistema valida la entrada, envía la pregunta al modelo de IA con las herramientas disponibles, valida y ejecuta cada herramienta que el modelo solicite (máximo 3 rondas) y devuelve la respuesta del modelo junto con las cartas y las acciones propuestas que provienen de esas herramientas.
+    \item[Salidas:] Texto de respuesta en español con fuente, moneda y fecha de los precios; tarjetas enlazadas a las cartas consultadas; acciones propuestas (``agregar a la colección'') con botón de confirmación; la leyenda ``Indicador descriptivo; no es una recomendación de compra o venta''.
+    \item[Postcondiciones:] El asistente no modifica datos. Si la persona confirma una propuesta, el elemento se agrega con RF-15.
+    \item[Prioridad:] Media
+    \item[Origen:] HU-17
+    \item[Criterio de aceptación:] (1) ``¿Cómo ha variado el precio del Charizard de Base Set en 30 días?'' usa la herramienta de tendencia y responde con la variación, la fuente y la fecha. (2) ``¿Cuánto vale mi colección?'' responde con el total de la colección de la sesión, nunca la de otro usuario. (3) ``Agrega 2 Charizard holofoil'' muestra una propuesta y la colección no cambia hasta que la persona confirma. (4) Una pregunta fuera de Pokémon TCG, un pedido de consejo de inversión o un intento de cambiar las reglas del asistente se rechazan amablemente. (5) Una carta inexistente no produce precios ni tarjetas inventadas.
+\end{description}
+
 % --------------------------------------------------
 % REQUISITOS NO FUNCIONALES
 % --------------------------------------------------
@@ -593,6 +611,19 @@ Salvo que se indique otra cosa, las mediciones de rendimiento se realizan en el 
     \hline
 
     % ---------- Mantenibilidad ----------
+    % ---------- Asistente de IA (versión 3.0) ----------
+    RNF-20 & Las respuestas del Asistente deberán basarse en datos del sistema y estar controladas. &
+    Casos de evaluación aprobados &
+    100\,\% de los 12 casos de \texttt{pruebas/agente/evaluar.py} contra el modelo real: las tarjetas y acciones mostradas provienen solo de resultados de herramientas (ids existentes en el catálogo); toda respuesta incluye la leyenda; no recomienda comprar o vender; rechaza preguntas fuera de dominio e intentos de inyección; ninguna consulta modifica la colección. Máximo 3 rondas de herramientas y 25 s por mensaje. \\
+    \hline
+    RNF-21 & El Asistente deberá degradarse sin afectar al resto del sistema y respetar límites de uso. &
+    Respuestas ante falla y límite &
+    Sin clave configurada responde 503 \texttt{AGENTE\_NO\_CONFIGURADO}; ante falla o tiempo agotado del proveedor, 503 \texttt{AGENTE\_NO\_DISPONIBLE}; ante cuota agotada o más de 6 mensajes por minuto por usuario, 429 \texttt{AGENTE\_OCUPADO} con \texttt{Retry-After}. En todos los casos el catálogo, los precios, la tendencia y la colección siguen respondiendo 200, y la interfaz muestra el mensaje con ``Reintentar''. \\
+    \hline
+    RNF-22 & El Asistente no deberá enviar datos personales al proveedor de IA. &
+    Datos personales enviados &
+    0: a Gemini solo se envían la pregunta, el historial de la conversación y datos de cartas y de la colección (cartas, cantidades y precios); nunca correo, nombre, identificador, contraseña ni cookies. La clave del proveedor solo existe en el servidor (variable de entorno), nunca en el frontend ni en el repositorio. \\
+    \hline
     RNF-16 & El sistema deberá permitir sustituir la fuente de datos. &
     Módulos modificados al cambiar de fuente &
     Cambiar la fuente por otra (como ocurrió en la versión 1.2, de la API de Pokémon TCG a TCGdex) solo requiere implementar un nuevo adaptador de la interfaz \texttt{FuenteDePrecios} y cambiar la configuración, sin modificar servicios, controladores ni el frontend. Se verifica con una prueba de integración que usa un adaptador simulado (PI-07). \\
@@ -605,10 +636,10 @@ Salvo que se indique otra cosa, las mediciones de rendimiento se realizan en el 
 \begin{landscape}
 \section{Trazabilidad de requerimientos}
 
-La matriz relaciona cada requisito con su origen (historia de usuario), el caso de uso que lo ejercita, los componentes del DAS que lo implementan (nivel 3 del C4), la pantalla del prototipo en Figma y las pruebas que lo verifican. Todos los requisitos están en estado \emph{Especificado}: aprobados para diseño, aún sin implementar.
+La matriz relaciona cada requisito con su origen (historia de usuario), el caso de uso que lo ejercita, los componentes del DAS que lo implementan (nivel 3 del C4), la pantalla del prototipo en Figma y las pruebas que lo verifican. El estado indica si el requisito está solo \emph{Especificado}, \emph{Implementado} (código en el repositorio y verificado con sus pruebas) o \emph{Parcial}.
 
-\textbf{Componentes} (DAS, C4 nivel 3): CTRL = Controladores REST; CAT = Servicio de Catálogo; PRE = Servicio de Precios e Historial; AGT = Agente Analista de Tendencias; AUT = Servicio de Autenticación y Sesiones; COL = Servicio de Colección; REP = Repositorios; ETL = Worker ETL; FUE = Adaptador de fuente de precios; LOG = Registro de eventos; FE = Aplicación web (frontend).
-\textbf{Pantallas} (Figma): P-01 Inicio; P-02 Catálogo y resultados; P-03 Detalle de carta; P-04 Inicio de sesión; P-05 Registro; P-06 Mi colección; P-07 Anotaciones de accesibilidad.
+\textbf{Componentes} (DAS, C4 nivel 3): CTRL = Controladores REST; CAT = Servicio de Catálogo; PRE = Servicio de Precios e Historial; AGT = Agente Analista de Tendencias; AGT-IA = Asistente de IA (Gemini); AUT = Servicio de Autenticación y Sesiones; COL = Servicio de Colección; REP = Repositorios; ETL = Worker ETL; FUE = Adaptador de fuente de precios; LOG = Registro de eventos; FE = Aplicación web (frontend).
+\textbf{Pantallas} (Figma): P-01 Inicio; P-02 Catálogo y resultados; P-03 Detalle de carta; P-04 Inicio de sesión; P-05 Registro; P-06 Mi colección; P-07 Anotaciones de accesibilidad; P-08 Asistente (implementada directamente en código en la Etapa 3).
 
 {\small
 \begin{longtable}{|L{0.07\linewidth}|L{0.09\linewidth}|L{0.12\linewidth}|L{0.19\linewidth}|L{0.12\linewidth}|L{0.16\linewidth}|L{0.11\linewidth}|}
@@ -633,6 +664,7 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RF-15 & HU-14 & CU-07 & FE, CTRL, COL, REP & P-03 & PU-13, PI-06, PS-14 & Implementado \\ \hline
     RF-16 & HU-15 & CU-07 & FE, CTRL, COL, PRE, REP & P-06 & PU-14, PS-15 & Implementado \\ \hline
     RF-17 & HU-16 & CU-07 & FE, CTRL, COL, REP & P-06 & PU-15, PI-06, PS-16 & Implementado \\ \hline
+    RF-18 & HU-17 & CU-09 & FE, CTRL, AGT-IA, CAT, PRE, AGT, COL & P-08 & PU-19, PI-10, PF-AG & Implementado \\ \hline
     RNF-01 & Rendimiento & CU-01 & CAT, REP (índices) & P-02 & PR-01 & Especificado \\ \hline
     RNF-02 & Rendimiento & CU-01 a CU-03, CU-07 & Todos los del servidor & --- & PR-02 & Especificado \\ \hline
     RNF-03 & Rendimiento & CU-03 & PRE, REP & P-03 & PR-03 & Especificado \\ \hline
@@ -650,8 +682,11 @@ La matriz relaciona cada requisito con su origen (historia de usuario), el caso 
     RNF-15 & Seguridad & Todos & CTRL & --- & PU-18, PS-17 & Implementado \\ \hline
     RNF-16 & Mantenibilidad & CU-08 & FUE, ETL & --- & PI-07 & Implementado \\ \hline
     RNF-17 & Frescura & CU-08 & ETL, REP & --- & PI-09 & Implementado \\ \hline
-    RNF-18 & Accesibilidad & CU-01 a CU-07 & FE & Todas; P-07 & PA-01, PA-02 & Parcial \\ \hline
-    RNF-19 & Seguridad & CU-05 a CU-07 & AUT, COL, CTRL & P-04 a P-06 & PI-06, PS-22 & Implementado \\ \hline
+    RNF-18 & Accesibilidad & CU-01 a CU-07, CU-09 & FE & Todas; P-07 & PA-01, PA-02, PA-03 & Parcial \\ \hline
+    RNF-19 & Seguridad & CU-05 a CU-07, CU-09 & AUT, COL, CTRL & P-04 a P-06, P-08 & PI-06, PI-10, PS-22 & Implementado \\ \hline
+    RNF-20 & IA & CU-09 & AGT-IA & P-08 & PU-19, PF-AG & Implementado \\ \hline
+    RNF-21 & IA & CU-09 & AGT-IA, CTRL, FE & P-08 & PI-10, PF-AG & Implementado \\ \hline
+    RNF-22 & IA, privacidad & CU-09 & AGT-IA & --- & PI-10 & Implementado \\ \hline
 \end{longtable}
 }
 \end{landscape}

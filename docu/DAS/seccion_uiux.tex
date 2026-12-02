@@ -72,12 +72,15 @@ En la versión 1.0, el texto pequeño de las cartas usaba negro al 60\,\% de opa
 \mockup{p05_registro}{0.75\textwidth}{P-05 Crear cuenta (RF-11): nombre visible, correo, contraseña con su regla y confirmación.}
 \mockup{p06_coleccion}{0.8\textwidth}{P-06 Mi colección (RF-15 a RF-17): total estimado destacado, cantidad editable, último precio con fecha (aviso si es antiguo), valor por elemento y elementos sin precio excluidos del total.}
 
+\mockup{p08_asistente}{0.8\textwidth}{P-08 Asistente (RF-18, versión 3.0; captura de la aplicación real, no de Figma): respuesta del agente en texto plano, propuesta ``agregar a la colección'' con botón de confirmación (humano en el bucle), tarjeta de la carta consultada, enlazada a su detalle, y la leyenda de que no es una recomendación. La conversación es una región \texttt{role=log} con \texttt{aria-live}; el campo ``Tu pregunta'' indica los caracteres restantes.}
+
 \subsection{Diseño responsivo (RNF-11)}
 Puntos de quiebre: \textbf{$<$ 768 px} (móvil: menú colapsado, buscador a todo el ancho, filtros en un botón con contador, resultados como lista con miniatura para mantener el texto legible, detalle en una columna, gráfica compacta con texto de al menos 12 px); \textbf{768--1199 px} (tableta: navegación compacta, carta e información lado a lado, gráfica a ancho completo); \textbf{$\geq$ 1200 px} (escritorio: navegación superior y columna de filtros en el catálogo).
 
 \mockup{m02_catalogo_movil}{0.4\textwidth}{M-02 Catálogo en móvil (390 px).}
 \mockup{m03_detalle_movil}{0.3\textwidth}{M-03 Detalle en móvil (390 px).}
 \mockup{t03_detalle_tableta}{0.6\textwidth}{T-03 Detalle en tableta (768 px).}
+\mockup{m08_asistente_movil}{0.4\textwidth}{M-08 Asistente en móvil (390 px): las tarjetas pasan a una por línea, como en el catálogo.}
 
 \subsection{Accesibilidad: qué demuestra el prototipo y qué se verificará}
 La pantalla anotada (figura siguiente) documenta el orden de tabulación, el rol y el nombre accesible previstos para cada elemento del detalle. Aun así, un prototipo de Figma no demuestra la accesibilidad del producto (la lectura de pantalla de Figma describe el lienzo, no la aplicación). El prototipo fija las decisiones de diseño (contraste medido, texto además de color, tabla equivalente a la gráfica, mensajes de estado), y la accesibilidad de la aplicación se verificará en la Etapa 2 con:
@@ -96,6 +99,7 @@ Las pruebas PA-01 y PA-02 se ejecutaron sobre la aplicación integrada, levantad
     \item \textbf{PA-02} (teclado): 18 comprobaciones de enlace de salto, foco visible, menú móvil, panel de filtros y diálogo de confirmación, todas correctas tras corregir el cierre con Escape del menú y de los filtros, el destino del foco al quitar un elemento y el foco inicial del diálogo (en «Cancelar»). La revisión con lector de pantalla (NVDA u Orca) queda pendiente.
     \item \textbf{Reflujo} (RNF-11): sin desplazamiento horizontal en 8 pantallas y 8 anchos, de 320 px (equivalente a zoom al 400 \%) a 1280 px.
     \item \textbf{Estados de fallo} (RF-09, E4): con la API detenida, cada pantalla muestra «No pudimos conectar con el servidor» con Reintentar, y se recupera al volver la API.
+    \item \textbf{Versión 3.0 (Asistente)}: axe en 15 pantallas (incluidos el Asistente vacío, con conversación y en móvil) sin violaciones; reflujo 72 de 72; PA-03, teclado del Asistente, 20 de 20 (Enter envía, Mayús+Enter agrega línea, estado y validación anunciados, confirmación operable y foco tras ``Nueva conversación''). Se corrigió una violación \texttt{listitem} (la región viva estaba sobre la lista) y las tarjetas en móvil (pasan a una columna). El protocolo con NVDA está escrito en \texttt{pruebas/accesibilidad/README.md}.
 \end{itemize}
 
 \subsection{Imágenes y contenido de las cartas}

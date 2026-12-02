@@ -1,0 +1,20 @@
+       tabla       | filas  
+-------------------+--------
+ expansiones       |      5
+ cartas            |    986
+ historico_precios | 144902
+ usuarios          |      1
+ coleccion_items   |      6
+ ejecuciones_etl   |      6
+(6 rows)
+
+ id_ejecucion | estado  |      inicio      | procesadas | insertadas | omitidas | fallidas 
+--------------+---------+------------------+------------+------------+----------+----------
+            1 | exitosa | 2026-11-19 23:55 |        102 |        101 |        0 |        0
+            2 | exitosa | 2026-11-19 23:56 |        986 |       1456 |        0 |        0
+            3 | exitosa | 2026-11-21 05:20 |        986 |       1557 |        0 |        0
+            4 | exitosa | 2026-11-21 05:26 |          0 |          0 |        0 |        0
+            5 | exitosa | 2026-11-22 04:41 |        102 |        101 |        0 |        0
+            6 | exitosa | 2026-12-01 23:54 |        986 |       1557 |        0 |        0
+(6 rows)
+

@@ -1,0 +1,12 @@
+{"ts": "2026-12-01T23:55:00.952+00:00", "nivel": "WARNING", "modulo": "etl.cliente_http", "mensaje": "Fallo en cards/base1-62 (HTTP 503); reintento 1 en 2.2 s"}
+{"ts": "2026-12-01T23:55:03.522+00:00", "nivel": "WARNING", "modulo": "etl.cliente_http", "mensaje": "Fallo en cards/base1-62 (HTTP 503); reintento 2 en 4.6 s"}
+{"ts": "2026-12-01T23:55:08.433+00:00", "nivel": "WARNING", "modulo": "etl.cliente_http", "mensaje": "Fallo en cards/base1-62 (HTTP 503); reintento 3 en 8.3 s"}
+{"ts": "2026-12-01T23:55:37.536+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Lote 1 (base1) confirmado: 102 cartas, 101 precios nuevos, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-01T23:57:19.356+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Lote 2 (swsh7) confirmado: 237 cartas, 369 precios nuevos, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-01T23:58:44.822+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Lote 3 (sv03.5) confirmado: 207 cartas, 360 precios nuevos, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-02T00:00:48.931+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Lote 4 (sv08) confirmado: 252 cartas, 417 precios nuevos, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-02T00:01:02.553+00:00", "nivel": "WARNING", "modulo": "etl.cliente_http", "mensaje": "Fallo en cards/me01-027 (HTTP 503); reintento 1 en 2.1 s"}
+{"ts": "2026-12-02T00:01:05.196+00:00", "nivel": "WARNING", "modulo": "etl.cliente_http", "mensaje": "Fallo en cards/me01-027 (HTTP 503); reintento 2 en 4.6 s"}
+{"ts": "2026-12-02T00:02:26.455+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Lote 5 (me01) confirmado: 188 cartas, 310 precios nuevos, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-02T00:02:26.460+00:00", "nivel": "INFO", "modulo": "etl.orquestador", "mensaje": "Ejecución 6 exitosa: 986 procesadas, 1557 precios insertados, 0 omitidos, 0 fallidas."}
+{"ts": "2026-12-02T00:02:26.461+00:00", "nivel": "INFO", "modulo": "__main__", "mensaje": "Fuente: 996 solicitudes, 5 reintentos, 0 respuestas 429."}

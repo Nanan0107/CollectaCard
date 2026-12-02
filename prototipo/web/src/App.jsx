@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Registro from './pages/Registro';
 import Coleccion from './pages/Coleccion';
 import NoEncontrado from './pages/NoEncontrado';
+import Asistente from './pages/Asistente';
 
 function AlCambiarRuta() {
   const { pathname } = useLocation();
@@ -42,6 +43,14 @@ export default function App() {
               element={
                 <RutaProtegida>
                   <Coleccion />
+                </RutaProtegida>
+              }
+            />
+            <Route
+              path="/asistente"
+              element={
+                <RutaProtegida>
+                  <Asistente />
                 </RutaProtegida>
               }
             />

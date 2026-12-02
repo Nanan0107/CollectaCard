@@ -4,6 +4,7 @@
 # - db:  PostgreSQL 16 (en producción, Neon; ADR-003).
 # - api: aplica migraciones, carga los datos semilla si la base está vacía, crea la cuenta demo y sirve la API.
 # - web: frontend compilado servido por nginx, que reenvía /api a la API.
+# - Asistente IA: copie .env.example a .env y ponga su GEMINI_API_KEY (Google AI Studio, gratuita).
 # - etl: una ejecución del Worker ETL al arrancar, para traer los precios del día desde TCGdex (~6 min).
 #        Si TCGdex no responde, la aplicación sigue funcionando con los datos semilla.
 
@@ -30,6 +31,9 @@ services:
       DATABASE_URL: postgresql+psycopg://collectacard:collectacard@db:5432/collectacard
       SECRET_KEY: solo-para-ejecucion-local
       COOKIE_SEGURA: "0"   # HTTP local; en producción con HTTPS se deja en 1
+      # Asistente (ADR-007): se lee del archivo .env de esta carpeta. Sin clave, el chat responde "no disponible".
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
     depends_on:
       db:
         condition: service_healthy

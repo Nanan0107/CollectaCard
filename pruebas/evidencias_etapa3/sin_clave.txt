@@ -1,0 +1,2 @@
+﻿chat sin clave: 503 {'error': {'codigo': 'AGENTE_NO_CONFIGURADO', 'mensaje': 'El asistente no está disponible en este momento.'}}
+catálogo: 200 colección: 200

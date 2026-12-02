@@ -1,6 +1,6 @@
-inicio    alertas=['No pudimos cargar las cartas destacadas. Intenta de nuevo o usa el buscador. Reintentar'] | reintentar=1
+﻿inicio    alertas=['No pudimos cargar las cartas destacadas. Intenta de nuevo o usa el buscador. Reintentar'] | reintentar=1
 catalogo  alertas=['No pudimos conectar con el servidor. Intenta de nuevo. Reintentar'] | reintentar=1
 detalle   alertas=['No pudimos conectar con el servidor. Intenta de nuevo.'] | reintentar=1
 login     alertas=['No pudimos conectar con el servidor. Intenta de nuevo.'] | reintentar=0
 detalle con la API caída: No pudimos cargar esta carta | No pudimos conectar con el servidor. Intenta de nuevo. | Reintentar
-detalle tras pulsar Reintentar: Catálogo | Charizard | Charizard | Fuego | Base Set · 4/102 · Rare · Pokémon (Stage2) | Precio de mercado | US
+detalle tras pulsar Reintentar: Catálogo | Charizard | Imagen no disponible | Charizard · Base Set 4/102 | Charizard | Fuego | Base Set · 4/10

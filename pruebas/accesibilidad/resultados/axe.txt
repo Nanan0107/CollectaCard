@@ -9,4 +9,7 @@ no_encontrada: 0 violaciones, 25 reglas aprobadas
 detalle_tabla: 0 violaciones, 33 reglas aprobadas
 registro_errores: 0 violaciones, 25 reglas aprobadas
 coleccion: 0 violaciones, 28 reglas aprobadas
+asistente_vacio: 0 violaciones, 27 reglas aprobadas
+asistente_conversacion: 0 violaciones, 27 reglas aprobadas
 movil_catalogo: 0 violaciones, 26 reglas aprobadas
+movil_asistente: 0 violaciones, 27 reglas aprobadas

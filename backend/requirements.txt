@@ -8,3 +8,6 @@ argon2-cffi>=25,<26
 python-dotenv>=1.1,<2
 pytest>=9,<10
 gunicorn>=23,<24
+# Asistente con Gemini (ADR-007); httpx lo trae el SDK y se usa para detectar fallos de red.
+google-genai>=1.30,<2
+httpx>=0.28,<1

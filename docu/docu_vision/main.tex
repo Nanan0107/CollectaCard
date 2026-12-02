@@ -64,9 +64,9 @@
     
     % --- Título del curso y proyecto ---
     {\fontsize{14}{17}\selectfont \textit{\textbf{Diseño de Software}}\\[0.4cm]
-    \fontsize{16}{20}\selectfont \textbf{Etapas 1 y 2 del proyecto}}\\[0.4cm]
+    \fontsize{16}{20}\selectfont \textbf{Etapas 1 a 3 del proyecto}}\\[0.4cm]
     \fontsize{14}{17}\selectfont \textbf{Documento de visión}\\[0.3cm]
-    \fontsize{12}{15}\selectfont Versión 2.0
+    \fontsize{12}{15}\selectfont Versión 3.0
     
     \vspace{4.0cm}
     
@@ -81,7 +81,7 @@
     % --- Pie de página / Ubicación y Fecha ---
     {\fontsize{13}{16}\selectfont 
     Centro Académico de Alajuela\\[0.3cm]
-    1 de diciembre de 2026}
+    2 de diciembre de 2026}
     
     \vspace*{0.2cm}
 \end{center}
@@ -100,6 +100,8 @@
     1.2 & 19/11/2026 & Etapa 2: la fuente de catálogo y precios pasa a TCGdex (ADR-006 del DAS); definiciones de precio de mercado y fuente de precios, y restricciones de la fuente, actualizadas. & Equipo \\
     \hline
     2.0 & 01/12/2026 & Corrección de la revisión de la Etapa 2: todos los documentos del proyecto pasan a la versión 2.0, con portada y control de versiones coherentes; se actualiza la lista de artefactos. El contenido de la visión no cambia. & Equipo \\
+    \hline
+    3.0 & 02/12/2026 & Etapa 3, versión final: el alcance incluye el \emph{Asistente CollectaCard}, un agente de inteligencia artificial que responde preguntas en lenguaje natural con los datos de la aplicación; se agregan su frontera de acceso, sus restricciones (servicio externo de IA en nivel gratuito, privacidad) y el registro de cambios v2.0 $\rightarrow$ v3.0. & Equipo \\
     \hline
 \end{longtable}
 
@@ -120,12 +122,12 @@ El documento detalla:
   \item Criterios de aceptación del producto.
 \end{itemize}
 
-Forma parte del conjunto de artefactos del proyecto, todos en la versión 2.0:
+Forma parte del conjunto de artefactos del proyecto, todos en la versión 3.0:
 \begin{itemize}
   \item \textbf{Especificación de Requerimientos de Software (ERS)}: requisitos funcionales y no funcionales, y su trazabilidad.
   \item \textbf{Historias de usuario y casos de uso}: necesidades de los usuarios y flujos de interacción.
-  \item \textbf{Documento de Arquitectura de Software (DAS)}: arquitectura C4, modelo de datos, flujo ETL, agente, decisiones (ADR) y diseño UI/UX.
-  \item \textbf{Registros de cambios} (v1.0 $\rightarrow$ v1.1 y v1.1 $\rightarrow$ v2.0): correcciones aplicadas tras cada revisión y cambios de arquitectura.
+  \item \textbf{Documento de Arquitectura de Software (DAS)}: arquitectura C4, modelo de datos, flujo ETL, agentes (Analista de Tendencias y Asistente de IA), decisiones (ADR) y diseño UI/UX.
+  \item \textbf{Registros de cambios} (v1.0 $\rightarrow$ v1.1, v1.1 $\rightarrow$ v2.0 y v2.0 $\rightarrow$ v3.0): correcciones aplicadas tras cada revisión y cambios de arquitectura.
   \item \textbf{Informe de evidencias}: verificación de la solución integrada, del repositorio, de los datos, del ETL, de las pruebas y de la accesibilidad.
 \end{itemize}
 
@@ -165,6 +167,7 @@ CollectaCard es una aplicación web \textbf{informativa} para personas interesad
   \item \textbf{Indicador de tendencia} (agente analista): resumen descriptivo de la variación del precio en el periodo, con los datos usados para calcularlo.
   \item \textbf{Colección personal mínima} (requiere cuenta): agregar o quitar cartas, indicar la variante y la cantidad, y ver el valor total estimado según el último precio disponible.
   \item \textbf{Cuenta de usuario}: registro, inicio y cierre de sesión.
+  \item \textbf{Asistente CollectaCard} (requiere cuenta, versión 3.0): agente de inteligencia artificial al que se le pregunta en lenguaje natural por cartas, precios, tendencias y la propia colección. Responde solo con datos de CollectaCard, que obtiene usando las funciones anteriores como herramientas, cita fuente y fecha, no recomienda comprar ni vender y solo \emph{propone} agregar cartas a la colección: la persona confirma.
 \end{enumerate}
 
 \subsection{Usuarios identificados}
@@ -188,6 +191,8 @@ Criterio de éxito común a los tres perfiles: encontrar la carta buscada y cono
     \hline
     Colección personal (consultar, agregar, modificar, quitar) & Sí & Contiene datos del usuario; cada persona solo puede ver y modificar su propia colección. \\
     \hline
+    Asistente CollectaCard & Sí & Consulta la colección de la persona y consume una cuota limitada de un servicio externo de IA. \\
+    \hline
 \end{longtable}
 
 \subsection{Restricciones}
@@ -196,6 +201,7 @@ Criterio de éxito común a los tres perfiles: encontrar la carta buscada y cono
   \item El sistema debe ser una aplicación web accesible desde navegadores modernos sin requerir instalación.
   \item El catálogo y los precios provienen de TCGdex (\url{https://tcgdex.dev}), una API abierta y gratuita que republica los precios de TCGplayer \parencite{tcgdex}. En el prototipo el catálogo se limita a una lista configurable de expansiones, porque la fuente exige una solicitud por carta.
   \item TCGdex no publica límites de uso ni garantías de servicio. La fuente está aislada detrás de una interfaz para poder sustituirla; así se reemplazó en la versión 1.2 la API de Pokémon TCG, que dejó de actualizar precios y se apagará el 1 de marzo de 2027 \parencite{pokemontcg_deprecacion} (ver ADR-004 y ADR-006 en el DAS).
+  \item El Asistente usa la API de Google Gemini en su nivel gratuito (ADR-007 del DAS): tiene límites de peticiones por minuto y por día, no ofrece garantías de servicio y su clave se configura en el servidor. Si no está disponible, el resto del producto funciona igual.
 \end{itemize}
 
 \textbf{Restricciones de datos}
@@ -210,13 +216,14 @@ Criterio de éxito común a los tres perfiles: encontrar la carta buscada y cono
 \begin{itemize}
   \item El proyecto es académico e independiente, sin afiliación con Nintendo, The Pokémon Company, TCGplayer ni los responsables de la API. La interfaz muestra un aviso de no afiliación.
   \item El producto no tiene fines comerciales: no se monetiza (sin anuncios, suscripciones ni comisiones) y no permite comprar, vender ni intercambiar cartas.
-  \item El producto no ofrece asesoría financiera. El indicador de tendencia es descriptivo y lo indica explícitamente.
+  \item El producto no ofrece asesoría financiera. El indicador de tendencia es descriptivo y lo indica explícitamente; el Asistente tampoco recomienda comprar, vender ni invertir.
+  \item En el nivel gratuito, Google puede usar las entradas para mejorar sus productos; por eso al Asistente no se le envían datos personales (correo, nombre ni identificador), y la pantalla lo informa.
   \item Las imágenes y los datos de las cartas se usan según los términos de la fuente y con atribución visible.
 \end{itemize}
 
 \textbf{Restricciones de tiempo y recursos}
 \begin{itemize}
-  \item El presupuesto es nulo, por lo que se usan servicios gratuitos (API sin clave, plan gratuito de base de datos).
+  \item El presupuesto es nulo, por lo que se usan servicios gratuitos (API sin clave, plan gratuito de base de datos y nivel gratuito de la API de IA).
   \item Por tiempo, solo se soporta la franquicia Pokémon TCG.
 \end{itemize}
 

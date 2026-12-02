@@ -45,6 +45,9 @@ export default function Encabezado() {
       <NavLink to="/coleccion" className="nav__enlace">
         Mi colección
       </NavLink>
+      <NavLink to="/asistente" className="nav__enlace">
+        Asistente
+      </NavLink>
     </>
   );
 
@@ -101,6 +104,9 @@ export default function Encabezado() {
           </NavLink>
           <NavLink to="/coleccion" className="menu-movil__enlace">
             Mi colección
+          </NavLink>
+          <NavLink to="/asistente" className="menu-movil__enlace">
+            Asistente
           </NavLink>
           {usuario ? (
             <button type="button" className="menu-movil__enlace" onClick={cerrarSesion}>

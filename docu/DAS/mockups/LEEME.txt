@@ -26,3 +26,5 @@ v1.2 · Detalle de carta (tableta 768)                               -> t03_deta
 v1.2 · Anotaciones de accesibilidad (Detalle)                       -> p07_accesibilidad.png
 
 p04b_login_error.png es de la v1.1: en la v1.2 el estado de error está dentro de p04_login.png.
+
+Versión 3.0: p08_asistente.png y m08_asistente_movil.png son capturas de la aplicación real (Firefox, 1366 y 390 px), no de Figma.

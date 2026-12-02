@@ -1,4 +1,4 @@
-"""Configuración por variables de entorno (ADR-002). Los secretos nunca se versionan."""
+﻿"""Configuración por variables de entorno (ADR-002). Los secretos nunca se versionan."""
 import os
 from urllib.parse import parse_qs, urlsplit
 
@@ -47,3 +47,7 @@ class Config:
     # Cookie de sesión (RNF-19): HttpOnly y SameSite=Lax siempre; Secure salvo en desarrollo local sin HTTPS.
     COOKIE_SESION = "cc_sesion"
     COOKIE_SEGURA = os.environ.get("COOKIE_SEGURA", "1") != "0"
+    # Asistente (RF-18, ADR-007): sin clave la API funciona y el chat responde 503 AGENTE_NO_CONFIGURADO.
+    GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+    # Versión fija (no el alias "latest") para que el comportamiento evaluado no cambie sin aviso.
+    GEMINI_MODELO = os.environ.get("GEMINI_MODELO") or "gemini-3.5-flash-lite"
