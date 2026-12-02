@@ -2235,3 +2235,150 @@ a {
 .seccion-inicio__aviso p {
   margin: 0;
 }
+
+/* ---------- Asistente (RF-18) ---------- */
+.asistente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 960px;
+}
+
+.asistente__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.asistente__intro {
+  color: var(--texto-secundario);
+  max-width: 62ch;
+}
+
+.asistente__conversacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.asistente__sugerencias ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin: var(--esp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asistente__sugerencia {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--azul-oscuro);
+  background: var(--blanco);
+  border: 1.5px solid var(--azul-principal);
+  border-radius: var(--radio-md);
+  cursor: pointer;
+}
+
+.asistente__sugerencia:hover {
+  background: var(--tipo-agua);
+}
+
+.asistente__mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mensaje {
+  padding: 12px 16px;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-md);
+  background: var(--blanco);
+  overflow-wrap: anywhere;
+}
+
+.mensaje--usuario {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--crema);
+}
+
+.mensaje__autor {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto-secundario);
+}
+
+.mensaje__texto {
+  white-space: pre-line;
+}
+
+.mensaje__accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-top: var(--esp-3);
+  padding: 10px 12px;
+  background: var(--aviso-fondo);
+  border-radius: 8px;
+}
+
+.mensaje__cartas {
+  margin-top: var(--esp-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mensaje__leyenda {
+  margin-top: var(--esp-3);
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.asistente__pensando {
+  font-weight: 600;
+  color: var(--azul-oscuro);
+}
+
+.asistente__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.asistente__formulario {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.asistente__campo {
+  width: 100%;
+  resize: vertical;
+  min-height: 64px;
+  font: inherit;
+}
+
+.asistente__formulario .boton {
+  justify-self: end;
+}
+
+@media (max-width: 720px) {
+  .mensaje--usuario {
+    max-width: 100%;
+  }
+
+  .mensaje__cartas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -8,7 +8,18 @@ from .db import crear_fabrica_sesiones, crear_motor
 from .errores import ErrorApi, registrar_manejadores
 
 
-def create_app(config: type = Config, fabrica_sesiones=None) -> Flask:
+def _cliente_gemini(clave: str):
+    """Cliente de Gemini (ADR-007) o None si no hay clave: el resto de la aplicación funciona igual."""
+    if not clave:
+        return None
+    from google import genai
+    from google.genai import types
+    # 15 s por llamada; un reintento solo ante 503 (modelo saturado). Un 429 (cuota) nunca se reintenta.
+    reintento = types.HttpRetryOptions(attempts=2, initial_delay=1, http_status_codes=[503])
+    return genai.Client(api_key=clave, http_options=types.HttpOptions(timeout=15_000, retry_options=reintento))
+
+
+def create_app(config: type = Config, fabrica_sesiones=None, agente_cliente=None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config)
     app.json.sort_keys = False
@@ -17,6 +28,7 @@ def create_app(config: type = Config, fabrica_sesiones=None) -> Flask:
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     app.extensions["db_sesiones"] = fabrica_sesiones or crear_fabrica_sesiones(crear_motor(url_bd()))
+    app.extensions["agente_cliente"] = agente_cliente or _cliente_gemini(app.config.get("GEMINI_API_KEY", ""))
 
     @app.before_request
     def _rechazar_caracter_nulo():
@@ -42,9 +54,10 @@ def create_app(config: type = Config, fabrica_sesiones=None) -> Flask:
             respuesta.headers["Cache-Control"] = "no-store"
         return respuesta
 
-    from .controladores import auth, cartas, coleccion, salud
+    from .controladores import agente, auth, cartas, coleccion, salud
 
     app.register_blueprint(salud.bp)
+    app.register_blueprint(agente.bp, url_prefix="/api/agente")
     app.register_blueprint(cartas.bp, url_prefix="/api/cartas")
     app.register_blueprint(auth.bp, url_prefix="/api/auth")
     app.register_blueprint(coleccion.bp, url_prefix="/api/coleccion")

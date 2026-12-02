@@ -77,6 +77,27 @@ class AgregarElementoSchema(_Base):
     cantidad = fields.Integer(load_default=1, validate=validate.Range(min=1, max=999, error="La cantidad debe estar entre 1 y 999."))
 
 
+class TurnoSchema(_Base):
+    rol = fields.String(required=True, validate=validate.OneOf(("user", "model")))
+    texto = fields.String(required=True, validate=validate.Length(min=1, max=2000))
+
+
+class ChatSchema(_Base):
+    """POST /api/agente/chat (RF-18): el historial lo guarda el navegador; se acota para cuidar la cuota de Gemini."""
+
+    mensaje = fields.String(required=True, validate=validate.Length(min=1, max=500, error="El mensaje debe tener entre 1 y 500 caracteres."),
+                            error_messages={"required": "Escribe un mensaje."})
+    historial = fields.List(fields.Nested(TurnoSchema), load_default=list,
+                            validate=validate.Length(max=10, error="El historial admite como máximo 10 turnos."))
+
+    @validates("mensaje")
+    def _mensaje_valido(self, valor, **_):
+        if not valor.strip():
+            raise ValidationError("Escribe un mensaje.")
+        if re.search(r"[<>{}]", valor):
+            raise ValidationError("El mensaje contiene caracteres no permitidos.")
+
+
 class CambiarCantidadSchema(_Base):
     """PATCH /api/coleccion/<carta>/<variante> (RF-17)."""
 

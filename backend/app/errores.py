@@ -9,9 +9,10 @@ log = logging.getLogger(__name__)
 
 
 class ErrorApi(Exception):
-    def __init__(self, codigo: str, mensaje: str, estado: int = 400, campos: dict | None = None):
+    def __init__(self, codigo: str, mensaje: str, estado: int = 400, campos: dict | None = None, cabeceras: dict | None = None):
         super().__init__(mensaje)
         self.codigo, self.mensaje, self.estado, self.campos = codigo, mensaje, estado, campos
+        self.cabeceras = cabeceras or {}  # p. ej. Retry-After en 429
 
 
 def respuesta_error(codigo: str, mensaje: str, estado: int, campos: dict | None = None):
@@ -24,7 +25,8 @@ def respuesta_error(codigo: str, mensaje: str, estado: int, campos: dict | None 
 def registrar_manejadores(app) -> None:
     @app.errorhandler(ErrorApi)
     def _error_api(e: ErrorApi):
-        return respuesta_error(e.codigo, e.mensaje, e.estado, e.campos)
+        cuerpo, estado = respuesta_error(e.codigo, e.mensaje, e.estado, e.campos)
+        return cuerpo, estado, e.cabeceras
 
     @app.errorhandler(ValidationError)
     def _validacion(e: ValidationError):

@@ -8,4 +8,5 @@ python -m scripts.semilla importar
 echo "Preparando la cuenta de demostración..."
 python -m scripts.crear_usuario_demo
 echo "Iniciando la API en el puerto 5000..."
-exec gunicorn --workers 3 --bind 0.0.0.0:5000 --access-logfile - wsgi:app
+# --timeout 60: el asistente puede encadenar varias llamadas a Gemini (máximo ~40 s, ver app/agente/asistente.py).
+exec gunicorn --workers 3 --timeout 60 --bind 0.0.0.0:5000 --access-logfile - wsgi:app

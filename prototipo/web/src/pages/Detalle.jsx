@@ -253,6 +253,9 @@ export default function Detalle() {
           </section>
 
           <PanelTendencia cartaId={carta.id} variante={variante} rango={rango} etiquetaRango={etiquetaRango} />
+          <Boton variante="contorno" to={`/asistente?carta=${encodeURIComponent(carta.id)}&nombre=${encodeURIComponent(carta.nombre)}`}>
+            Preguntar al asistente por esta carta
+          </Boton>
         </div>
       </div>
     </div>
