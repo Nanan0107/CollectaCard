@@ -40,7 +40,8 @@ class Cliente:
 
 
 def coleccion(c):
-    return c.pedir("GET", "/api/coleccion")[1]["resumen"]
+    """Contenido de la colección (no su valor: el ETL puede actualizar precios durante la evaluación)."""
+    return sorted((e["cartaId"], e["claveVariante"], e["cantidad"]) for e in c.pedir("GET", "/api/coleccion")[1]["elementos"])
 
 
 def caso(nombre, mensaje, *verificaciones):
