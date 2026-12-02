@@ -165,7 +165,7 @@ Pruebas automatizadas en Firefox contra el sistema levantado con Docker Compose.
 \section{Asistente CollectaCard (agente de IA)}
 \label{sec:asistente}
 % ==================================================
-\textbf{Pruebas automáticas} (\texttt{backend/tests/test\_asistente.py}, 23 pruebas, incluidas en el total de la sección~\ref{sec:pruebas}). Usan un modelo falso que devuelve llamadas a herramientas predefinidas, por lo que no gastan cuota ni dependen de la red:
+\textbf{Pruebas automáticas} (\texttt{backend/tests/test\_asistente.py}, 26 pruebas, incluidas en el total de la sección~\ref{sec:pruebas}). Usan un modelo falso que devuelve llamadas a herramientas predefinidas, por lo que no gastan cuota ni dependen de la red:
 \begin{itemize}
     \item \emph{Bucle del agente}: ejecuta las herramientas pedidas y devuelve la respuesta final; rechaza herramientas fuera de la lista blanca; corta en 3 rondas y en el tiempo máximo; conserva el orden del historial.
     \item \emph{Endpoint}: 401 sin sesión, 403 sin token CSRF, 400 con entradas inválidas (vacía, más de 500 caracteres, \texttt{<script>}, historial con rol inválido o de más de 10 turnos) sin llamar al modelo; 503 sin clave y ante falla o tiempo agotado de Gemini; 429 con \texttt{Retry-After} ante cuota agotada y ante el límite por usuario.

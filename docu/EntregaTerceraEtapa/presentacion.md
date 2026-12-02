@@ -65,7 +65,7 @@ Reparto sugerido: tres bloques de unos 3 a 4 minutos. Todos deben poder explicar
 
 ### Trazabilidad en una frase (para cerrar)
 
-«El problema (Visión) se convirtió en HU-17 y RF-18 (ERS). El RF-18 se diseñó como el componente AGT-IA (DAS, ADR-007), se implementó en `servicios/agente.py`, se verificó con 23 pruebas y 12 casos, y lo están viendo funcionar.»
+«El problema (Visión) se convirtió en HU-17 y RF-18 (ERS). El RF-18 se diseñó como el componente AGT-IA (DAS, ADR-007), se implementó en `servicios/agente.py`, se verificó con 26 pruebas y 12 casos, y lo están viendo funcionar.»
 
 ---
 

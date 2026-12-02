@@ -117,7 +117,7 @@ La Etapa 3 exige un agente de IA diseñado e integrado en la arquitectura. En la
 \section{Cambios de calidad y de operación}
 % ==================================================
 \begin{cambios}
-\cambio{Pruebas del backend}{169 pruebas.}{195 pruebas (23 nuevas del Asistente con un modelo falso: bucle, controles, endpoint y aislamiento de colecciones).}{RNF-20, RNF-21.}
+\cambio{Pruebas del backend}{169 pruebas.}{195 pruebas (26 nuevas del Asistente con un modelo falso: bucle, controles, endpoint y aislamiento de colecciones).}{RNF-20, RNF-21.}
 \cambio{Evaluación del agente}{No existía.}{\texttt{pruebas/agente/evaluar.py}: 12 casos contra el modelo real con verificación automática; 12/12 en un clon limpio.}{Validar el comportamiento real del LLM.}
 \cambio{Accesibilidad}{axe en 12 pantallas, reflujo 64/64, teclado 18/18.}{axe en 15 pantallas (0 violaciones), reflujo 72/72, teclado 18/18, teclado del Asistente 20/20, contraste 29/29; las pruebas pueden usar un Firefox en Docker (\texttt{SELENIUM\_REMOTO}); protocolo NVDA escrito.}{RNF-18; observación de la Etapa 2.}
 \cambio{Fin de línea de los scripts}{Un clon en Windows convertía \texttt{iniciar\_api.sh} a CRLF y la API no arrancaba.}{\texttt{.gitattributes} fuerza LF en \texttt{*.sh}.}{Defecto encontrado en la validación desde cero.}

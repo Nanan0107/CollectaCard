@@ -12,7 +12,7 @@ Respuestas preparadas para el **Momento 3: Preguntas y defensa técnica** del en
 | Historias y casos de uso | HU-01 a HU-17, CU-01 a CU-09 |
 | Decisiones | ADR-001 a ADR-007 (DAS 3.0); el alojamiento se registrará como ADR-008 |
 | Datos | 5 expansiones, 986 cartas, unos 145 000 precios, 6 ejecuciones del ETL |
-| Pruebas backend | 195 en verde (`pytest`), 23 del Asistente |
+| Pruebas backend | 195 en verde (`pytest`), 26 del Asistente |
 | Evaluación del agente | 12/12 casos contra Gemini real, más 3/3 controles de entrada |
 | Accesibilidad | axe: 15 pantallas, 0 violaciones; reflujo 72/72; teclado 18/18; teclado del Asistente 20/20; contraste 29/29 |
 | Modelo de IA | `gemini-3.5-flash-lite`, nivel gratuito, temperatura 0,2, 3 rondas máx., 25 s máx. |
@@ -181,7 +181,7 @@ Gemini porque es gratuito y tiene llamadas a funciones (ADR-007). Si falla:
 La pregunta, el historial de la conversación y datos de cartas y colección (cartas, cantidades y precios). **Nunca** correo, nombre, id, contraseña ni cookies (RNF-22). La clave vive solo en el servidor (`GEMINI_API_KEY` en `.env`, ignorado por Git). En el nivel gratuito Google puede usar las entradas para mejorar sus productos, y lo informamos en la pantalla.
 
 **¿Cómo lo probaron?**
-- **23 pruebas automáticas** con un modelo falso, sin red ni cuota (`backend/tests/test_asistente.py`).
+- **26 pruebas automáticas** con un modelo falso, sin red ni cuota (`backend/tests/test_asistente.py`).
 - **Evaluación contra Gemini real** de 12 casos con verificación automática: búsqueda, tendencia, colección, comparación, propuesta, fuera de dominio, consejo de inversión, inyección, carta inexistente, consulta por id, continuidad e intento de borrado. Resultado **12/12** en un clon limpio, con respuestas de 0,8 a 2,6 s (`pruebas/agente/resultados/evaluacion.md`).
 
 **¿Cómo se observa en producción?**
