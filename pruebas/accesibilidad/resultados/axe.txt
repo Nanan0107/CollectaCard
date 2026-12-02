@@ -1,4 +1,4 @@
-﻿inicio: 0 violaciones, 25 reglas aprobadas
+inicio: 0 violaciones, 25 reglas aprobadas
 catalogo: 0 violaciones, 26 reglas aprobadas
 busqueda: 0 violaciones, 26 reglas aprobadas
 sin_resultados: 0 violaciones, 26 reglas aprobadas

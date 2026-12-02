@@ -99,7 +99,8 @@ export default function Asistente() {
           <h1>Asistente</h1>
           <p className="asistente__intro">
             Pregunta por cartas, precios y tu colección. Responde con los datos de CollectaCard (TCGplayer vía TCGdex, USD);
-            no da recomendaciones de compra o venta.
+            no da recomendaciones de compra o venta. Funciona con Google Gemini: tus preguntas se envían a Google sin tu
+            nombre ni tu correo, así que no escribas datos personales.
           </p>
         </div>
         {turnos.length > 0 && (
